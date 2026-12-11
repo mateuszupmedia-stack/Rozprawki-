@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyKlocki – nauka Pythona z klocków i wyjaśnień | klasa 8</title>
+  <meta name="description" content="Układaj programy z klocków, oglądaj kod w Pythonie z wyjaśnieniem każdej linijki, schemat blokowy i listę kroków. Lekcje informatyki dla klasy 8: zmienne, warunki, pętle, funkcje, listy, algorytmy.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">▣</span>
+      <span class="brand-name">Py<b>Klocki</b></span>
+    </div>
+    <label class="lesson-pick">
+      <span class="sr-only">Wybierz temat lekcji</span>
+      <select id="lessonSelect" aria-label="Temat lekcji"></select>
+    </label>
+    <nav class="actions" aria-label="Plik">
+      <button type="button" id="btnNew" class="btn ghost" title="Wyczyść obszar roboczy">Nowy</button>
+      <button type="button" id="btnSave" class="btn ghost" title="Zapisz projekt do pliku">Zapisz</button>
+      <button type="button" id="btnOpen" class="btn ghost" title="Wczytaj projekt z pliku">Wczytaj</button>
+      <button type="button" id="btnDownloadPy" class="btn ghost" title="Pobierz kod jako plik .py do IDLE">Pobierz .py</button>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <!-- Panel lekcji -->
+    <aside class="lesson" id="lessonPanel" aria-labelledby="lessonTitle">
+      <div class="lesson-head">
+        <span class="lesson-nr" id="lessonNr">9</span>
+        <div>
+          <p class="lesson-group" id="lessonGroup"></p>
+          <h1 id="lessonTitle">Temat</h1>
+        </div>
+      </div>
+      <p class="lesson-goal" id="lessonGoal"></p>
+      <details class="theory" open>
+        <summary>Co warto wiedzieć</summary>
+        <ul id="lessonTheory"></ul>
+      </details>
+      <h2 class="ex-heading">Przykłady <small>kliknij, aby wczytać klocki</small></h2>
+      <ol class="examples" id="examplesList"></ol>
+      <section class="task" id="taskBox" hidden aria-live="polite">
+        <h3>Spróbuj samodzielnie</h3>
+        <p id="taskText"></p>
+      </section>
+    </aside>
+
+    <!-- Obszar klocków -->
+    <section class="workspace-wrap" aria-label="Obszar klocków">
+      <div id="blocklyDiv"></div>
+    </section>
+
+    <!-- Kod, wyjaśnienia, schemat, konsola -->
+    <section class="right" aria-label="Kod i wynik">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-tab="code" aria-selected="true">Kod + wyjaśnienia</button>
+        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false">Lista kroków</button>
+        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false">Schemat blokowy</button>
+      </div>
+      <div class="tab-tools">
+        <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
+        <label class="switch"><input type="checkbox" id="toggleTips" checked> słowniczek</label>
+        <button type="button" class="btn small ghost" id="btnCopy">Kopiuj kod</button>
+      </div>
+      <div class="panel active" id="panel-code" role="tabpanel">
+        <div class="code-lines" id="codeLines"></div>
+      </div>
+      <div class="panel" id="panel-steps" role="tabpanel">
+        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim (lekcja 9).</p>
+        <ol class="steps" id="stepsList"></ol>
+      </div>
+      <div class="panel" id="panel-flow" role="tabpanel">
+        <div class="flow-legend">
+          <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
+          <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
+        </div>
+        <div id="flowchart"></div>
+      </div>
+
+      <div class="console">
+        <div class="console-bar">
+          <strong>Konsola</strong>
+          <div>
+            <button type="button" class="btn run" id="btnRun">▶ Uruchom</button>
+            <button type="button" class="btn small ghost" id="btnStop" disabled>■ Stop</button>
+            <button type="button" class="btn small ghost" id="btnClear">Wyczyść</button>
+          </div>
+        </div>
+        <pre class="console-out" id="consoleOut" aria-live="polite" tabindex="0"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/blockly_compressed.js"></script>
+  <script src="vendor/blockly-pl.js"></script>
+  <script src="vendor/python_compressed.js"></script>
+  <script src="vendor/skulpt.min.js"></script>
+  <script src="vendor/skulpt-stdlib.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
