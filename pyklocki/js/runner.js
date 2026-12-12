@@ -94,18 +94,26 @@
       inputfun: (p) => o.input ? o.input(p) : '',
       inputfunTakesPrompt: true,
       execLimit: o.limitMs || Number.POSITIVE_INFINITY,
-      yieldLimit: 100,
+      yieldLimit: 40,
       killableWhile: true, killableFor: true,
       debugging: !!o.trace,
       breakpoints: () => !!o.trace
     });
     Sk.execLimit = o.limitMs || Number.POSITIVE_INFINITY;
+    Sk.lastYield = Date.now();
+    const checkStop = () => { if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); } };
     const handlers = {
-      '*': () => { if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); } }
+      // Co ~40 ms oddajemy sterowanie przeglądarce (setTimeout = prawdziwa przerwa),
+      // dzięki temu strona nie zamarza, a przycisk Stop zawsze reaguje.
+      'Sk.yield': (susp) => {
+        checkStop();
+        return new Promise((res) => setTimeout(res, 0)).then(() => { checkStop(); Sk.lastYield = Date.now(); return susp.resume(); });
+      },
+      '*': () => { checkStop(); }
     };
     if (o.trace) {
       handlers['Sk.debug'] = (susp) => {
-        if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); }
+        checkStop();
         let fr = null, depth = -1;
         for (let s = susp; s; s = s.child) if (s.$lineno !== undefined) { fr = s; depth++; }
         if (!fr) return null;
@@ -172,14 +180,33 @@
   // Konsola tekstowa z polem input() – używana w trybie klocków i edytora
   function PyConsole(pre) {
     let stopFlag = false; let running = false;
+    // Wyjście programu zbieramy i dopisujemy raz na klatkę obrazu – nawet pętla
+    // wypisująca tysiące linii nie zablokuje strony. Pokazujemy ostatnie MAX_NODES wpisów.
+    // Konsola trzyma najwyżej MAX_CHARS znaków – starsze linie są usuwane.
+    let pending = ''; let frame = 0; let total = 0; const MAX_CHARS = 60000, MAX_NODES = 800;
+    const append = (text, cls) => {
+      if (text.length > MAX_CHARS) text = text.slice(-MAX_CHARS);
+      const span = document.createElement('span'); if (cls) span.className = cls; span.textContent = text;
+      pre.appendChild(span); total += text.length;
+      while ((total > MAX_CHARS || pre.childNodes.length > MAX_NODES) && pre.firstChild !== span) {
+        const first = pre.firstChild, len = first.textContent.length, over = total - MAX_CHARS;
+        if (pre.childNodes.length <= MAX_NODES && len > over) {
+          first.textContent = '…' + first.textContent.slice(over + 1); total -= over; break;  // tylko przycinamy najstarszy wpis
+        }
+        total -= len; pre.removeChild(first);
+      }
+      pre.scrollTop = pre.scrollHeight;
+    };
+    const flush = () => { frame = 0; if (pending) { const t = pending; pending = ''; append(t); } };
     const api = {
       write(text, cls) {
-        const span = document.createElement('span'); if (cls) span.className = cls; span.textContent = text;
-        pre.appendChild(span); pre.scrollTop = pre.scrollHeight;
+        if (!cls) { pending += text; if (!frame) frame = requestAnimationFrame(flush); return; }
+        flush(); append(text, cls);
       },
-      clear() { pre.textContent = ''; },
+      clear() { pending = ''; total = 0; pre.textContent = ''; },
       askInput(prompt) {
         return new Promise((resolve, reject) => {
+          flush();
           if (prompt) api.write(prompt, 'prompt');
           const field = document.createElement('input');
           field.type = 'text'; field.className = 'console-input'; field.setAttribute('aria-label', 'Odpowiedź dla programu');
@@ -201,7 +228,7 @@
         running = true; stopFlag = false;
         api.write('▶ Start programu\n', 'info');
         const r = await run(Object.assign({ code, output: (t) => api.write(t), input: api.askInput, shouldStop: () => stopFlag }, extra || {}));
-        running = false;
+        running = false; flush();
         if (r.ok) api.write('■ Koniec programu\n', 'info');
         else if (r.stopped) api.write('\n■ Zatrzymano program.\n', 'info');
         else {

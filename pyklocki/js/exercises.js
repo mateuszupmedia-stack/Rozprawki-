@@ -176,6 +176,7 @@
         <div class="ex-actions">
           <button type="button" class="btn run" id="ctCheck">✔ Sprawdź</button>
           <button type="button" class="btn ghost" id="ctRun">▶ Uruchom</button>
+          <button type="button" class="btn ghost" id="ctStop" disabled>■ Stop</button>
           <button type="button" class="btn ghost" id="ctReset">↺ Od nowa</button>
           ${ex.hint ? '<button type="button" class="btn ghost" id="ctHint">💡 Podpowiedź</button>' : ''}
           <button type="button" class="btn ghost btn-solution" id="ctSol">Pokaż rozwiązanie</button>
@@ -191,10 +192,14 @@
     const ed = PyEditor($('exEd'), { value: draft || start, onChange: (v) => { try { localStorage.setItem(draftKey, v); } catch (e) { /* brak miejsca */ } } });
     const cons = PyConsole($('ctConsole'));
     $('ctRun').addEventListener('click', async () => {
+      if (cons.running) return;
       $('ctConsole').hidden = false; ed.clearMarks();
+      $('ctRun').disabled = true; $('ctStop').disabled = false;
       const r = await cons.runCode(ed.getValue() + (ex.harness || ''));
+      $('ctRun').disabled = false; $('ctStop').disabled = true;
       if (r && !r.ok && r.errorLine) ed.mark(r.errorLine, 'err');
     });
+    $('ctStop').addEventListener('click', () => cons.stop());
     $('ctReset').addEventListener('click', () => { if (confirm('Przywrócić kod startowy?')) { ed.setValue(start); try { localStorage.removeItem(draftKey); } catch (e) { /* brak */ } } });
     if (ex.hint) $('ctHint').addEventListener('click', () => { $('ctHintText').hidden = false; });
     $('ctSol').addEventListener('click', () => {

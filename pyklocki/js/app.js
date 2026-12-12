@@ -337,6 +337,7 @@
   $('btnStop').addEventListener('click', () => consoleApi.stop());
   $('btnClear').addEventListener('click', () => consoleApi.clear());
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && PyApp.view() === 'blocks') runBlocks(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PyApp.view() === 'blocks' && consoleApi.running) consoleApi.stop(); });
 
   // ---------- Zapis / wczytywanie ----------
   function save() {

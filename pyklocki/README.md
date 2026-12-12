@@ -96,6 +96,13 @@ W `js/exercises-data.js` dopisz obiekt, np. zadanie z testami (wynik wzorcowy li
 
 Luki w zadaniu `fill` zapisujesz jako `[[odpowiedź]]` (kilka dopuszczalnych: `[[a|b]]`).
 
+## Zatrzymywanie programu
+
+- Przycisk **■ Stop** (lub klawisz **Esc**) działa w klockach, edytorze i ćwiczeniach – także przy pętli bez końca i podczas czekania na `input()`.
+- Program co ~40 ms oddaje sterowanie przeglądarce, więc strona nie zamarza. Konsola pokazuje ostatnie ~60 000 znaków wyniku.
+- W `vendor/skulpt.min.js` jest mała łatka: `range()` nie tworzy od razu całej listy liczb (jak w prawdziwym Pythonie), więc `range(10**9)` nie zawiesza strony.
+- Tryb „Krok po kroku” sam przerywa śledzenie po 1500 krokach.
+
 ## Ograniczenia
 
 - Python działa przez Skulpt (podzbiór Pythona 3) – wystarcza do materiału SP, ale nie wszystkie biblioteki są dostępne.

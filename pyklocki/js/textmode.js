@@ -47,6 +47,7 @@
   $('edRun').addEventListener('click', () => run(false));
   $('edTrace').addEventListener('click', () => run(true));
   $('edStop').addEventListener('click', () => cons.stop());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PyApp.view() === 'editor' && cons.running) cons.stop(); });
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && PyApp.view() === 'editor') { e.preventDefault(); run(false); } });
 
   // ---------- przykłady z bieżącej lekcji ----------

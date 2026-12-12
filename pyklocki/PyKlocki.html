@@ -515,7 +515,7 @@ body.big .lesson h1 { font-size: 22px; }
           <div>
             <button type="button" class="btn run small" id="btnRun" title="Ctrl+Enter">▶ Uruchom</button>
             <button type="button" class="btn small ghost" id="btnTrace" title="Wykonaj program krok po kroku i pokaż wartości zmiennych">🔍 Krok po kroku</button>
-            <button type="button" class="btn small ghost" id="btnStop" disabled>■ Stop</button>
+            <button type="button" class="btn small ghost" id="btnStop" disabled title="Zatrzymaj program (Esc)">■ Stop</button>
             <button type="button" class="btn small ghost" id="btnClear">Wyczyść</button>
           </div>
         </div>
@@ -530,7 +530,7 @@ body.big .lesson h1 { font-size: 22px; }
       <div class="ed-toolbar">
         <button type="button" class="btn run" id="edRun" title="Ctrl+Enter">▶ Uruchom</button>
         <button type="button" class="btn ghost" id="edTrace">🔍 Śledź krok po kroku</button>
-        <button type="button" class="btn ghost" id="edStop" disabled>■ Stop</button>
+        <button type="button" class="btn ghost" id="edStop" disabled title="Zatrzymaj program (Esc)">■ Stop</button>
         <span class="sep"></span>
         <label class="ed-ex"><span class="sr-only">Wczytaj przykład</span>
           <select id="edExamples" aria-label="Wczytaj przykład"></select>
@@ -3981,14 +3981,14 @@ typeof a)return Sk.builtin.none.none$;if("function"===typeof a)return new Sk.bui
 Sk.builtin.bool)return a.v?!0:!1;if(a instanceof Sk.builtin.int_||a instanceof Sk.builtin.float_||a instanceof Sk.builtin.lng)return Sk.builtin.asnum$(a);if("number"===typeof a||"boolean"===typeof a||"string"===typeof a)return a;if(void 0!==a)return a.v};Sk.exportSymbol("Sk.ffi.remapToJs",Sk.ffi.remapToJs);Sk.ffi.callback=function(a){return void 0===a?a:function(){return Sk.misceval.apply(a,void 0,void 0,void 0,Array.prototype.slice.call(arguments,0))}};Sk.exportSymbol("Sk.ffi.callback",Sk.ffi.callback);
 Sk.ffi.stdwrap=function(a,c){a=new a;a.v=c;return a};Sk.exportSymbol("Sk.ffi.stdwrap",Sk.ffi.stdwrap);Sk.ffi.basicwrap=function(a){if(a instanceof Sk.builtin.int_||a instanceof Sk.builtin.float_||a instanceof Sk.builtin.lng)return Sk.builtin.asnum$(a);if("number"===typeof a||"boolean"===typeof a)return a;if("string"===typeof a)return new Sk.builtin.str(a);Sk.asserts.fail("unexpected type for basicwrap")};Sk.exportSymbol("Sk.ffi.basicwrap",Sk.ffi.basicwrap);Sk.ffi.unwrapo=function(a){if(void 0!==a)return a.v};
 Sk.exportSymbol("Sk.ffi.unwrapo",Sk.ffi.unwrapo);Sk.ffi.unwrapn=function(a){return null===a?null:a.v};Sk.exportSymbol("Sk.ffi.unwrapn",Sk.ffi.unwrapn)},function(m,q){function a(a,b,e){a=void 0===a?a:Sk.misceval.asIndexOrThrow(a);b=void 0===b?b:Sk.misceval.asIndexOrThrow(b);e=void 0===e?e:Sk.misceval.asIndexOrThrow(e);if(void 0===b&&void 0===e)b=a,a=0,e=1;else if(void 0===e)e=1;else if(0===e)throw new Sk.builtin.ValueError("range() step argument must not be zero");const d=[];if("number"===typeof a&&
-"number"===typeof b&&"number"===typeof e)if(0<e)for(var f=a;f<b;f+=e)d.push(new Sk.builtin.int_(f));else for(f=a;f>b;f+=e)d.push(new Sk.builtin.int_(f));else{a=f=JSBI.BigInt(a);e=JSBI.BigInt(e);b=JSBI.BigInt(b);if(JSBI.greaterThan(e,JSBI.__ZERO))for(;JSBI.lessThan(f,b);)d.push(new Sk.builtin.int_(c(f))),f=JSBI.add(f,e);else for(;JSBI.greaterThan(f,b);)d.push(new Sk.builtin.int_(c(f))),f=JSBI.add(f,e);a=c(a);e=c(e);b=c(b)}return new Sk.builtin.range_(a,b,e,d)}function c(a){return JSBI.lessThan(a,JSBI.__MAX_SAFE)&&
-JSBI.greaterThan(a,JSBI.__MIN_SAFE)?JSBI.toNumber(a):a}Sk.builtin.range_=Sk.abstr.buildNativeClass("range",{constructor:function(a,b,c,d){this.start=a;this.stop=b;this.step=c;this.v=d},slots:{tp$getattr:Sk.generic.getAttr,tp$as_sequence_or_mapping:!0,tp$doc:"range(stop) -> range object\nrange(start, stop[, step]) -> range object\n\nReturn an object that produces a sequence of integers from start (inclusive)\nto stop (exclusive) by step.  range(i, j) produces i, i+1, i+2, ..., j-1.\nstart defaults to 0, and stop is omitted!  range(4) produces 0, 1, 2, 3.\nThese are exactly the valid indices for a list of 4 elements.\nWhen step is given, it specifies the increment (or decrement).",
-tp$new(b,c){Sk.abstr.checkNoKwargs("range",c);Sk.abstr.checkArgsLen("range",b,1,3);return a(b[0],b[1],b[2])},$r(){let a="range("+this.start+", "+this.stop;1!=this.step&&(a+=", "+this.step);return new Sk.builtin.str(a+")")},tp$richcompare(a,b){if("Eq"!==b&&"NotEq"!==b||a.ob$type!==Sk.builtin.range_)return Sk.builtin.NotImplemented.NotImplemented$;a=new Sk.builtin.list(a.v);return(new Sk.builtin.list(this.v)).tp$richcompare(a,b)},tp$iter(){return new b(this)},nb$bool(){return 0!==this.v.length},sq$contains(a){const b=
-this.v;for(let c=0;c<b.length;c++)if(Sk.misceval.richCompareBool(a,b[c],"Eq"))return!0;return!1},sq$length(){return this.v.length},mp$subscript(a){if(Sk.misceval.isIndex(a)){a=Sk.misceval.asIndexSized(a);0>a&&(a=this.v.length+a);if(0>a||a>=this.v.length)throw new Sk.builtin.IndexError("range object index out of range");return this.v[a]}if(a.constructor===Sk.builtin.slice){const b=[],c=this.v;a.sssiter$(c.length,a=>{b.push(c[a])});let {start:d,stop:e,step:f}=a.slice$indices(c.length);d=Sk.misceval.asIndex(c[d])||
+"number"===typeof b&&"number"===typeof e)return new Sk.builtin.range_(a,b,e,null);else{var f;a=f=JSBI.BigInt(a);e=JSBI.BigInt(e);b=JSBI.BigInt(b);if(JSBI.greaterThan(e,JSBI.__ZERO))for(;JSBI.lessThan(f,b);)d.push(new Sk.builtin.int_(c(f))),f=JSBI.add(f,e);else for(;JSBI.greaterThan(f,b);)d.push(new Sk.builtin.int_(c(f))),f=JSBI.add(f,e);a=c(a);e=c(e);b=c(b)}return new Sk.builtin.range_(a,b,e,d)}function c(a){return JSBI.lessThan(a,JSBI.__MAX_SAFE)&&
+JSBI.greaterThan(a,JSBI.__MIN_SAFE)?JSBI.toNumber(a):a}Sk.builtin.range_=Sk.abstr.buildNativeClass("range",{constructor:function(a,b,c,d){this.start=a;this.stop=b;this.step=c;this.$v=d},slots:{tp$getattr:Sk.generic.getAttr,tp$as_sequence_or_mapping:!0,tp$doc:"range(stop) -> range object\nrange(start, stop[, step]) -> range object\n\nReturn an object that produces a sequence of integers from start (inclusive)\nto stop (exclusive) by step.  range(i, j) produces i, i+1, i+2, ..., j-1.\nstart defaults to 0, and stop is omitted!  range(4) produces 0, 1, 2, 3.\nThese are exactly the valid indices for a list of 4 elements.\nWhen step is given, it specifies the increment (or decrement).",
+tp$new(b,c){Sk.abstr.checkNoKwargs("range",c);Sk.abstr.checkArgsLen("range",b,1,3);return a(b[0],b[1],b[2])},$r(){let a="range("+this.start+", "+this.stop;1!=this.step&&(a+=", "+this.step);return new Sk.builtin.str(a+")")},tp$richcompare(a,b){if("Eq"!==b&&"NotEq"!==b||a.ob$type!==Sk.builtin.range_)return Sk.builtin.NotImplemented.NotImplemented$;a=new Sk.builtin.list(a.v);return(new Sk.builtin.list(this.v)).tp$richcompare(a,b)},tp$iter(){return new b(this)},nb$bool(){return 0!==(null==this.$v?Math.max(0,Math.ceil((this.stop-this.start)/this.step)):this.$v.length)},sq$contains(a){if(null==this.$v&&a instanceof Sk.builtin.int_&&"number"===typeof a.v){const b=a.v;return 0<this.step?b>=this.start&&b<this.stop&&0==(b-this.start)%this.step:b<=this.start&&b>this.stop&&0==(this.start-b)%-this.step}const b=
+this.v;for(let c=0;c<b.length;c++)if(Sk.misceval.richCompareBool(a,b[c],"Eq"))return!0;return!1},sq$length(){return (null==this.$v?Math.max(0,Math.ceil((this.stop-this.start)/this.step)):this.$v.length)},mp$subscript(a){if(Sk.misceval.isIndex(a)){a=Sk.misceval.asIndexSized(a);const n=(null==this.$v?Math.max(0,Math.ceil((this.stop-this.start)/this.step)):this.$v.length);0>a&&(a=n+a);if(0>a||a>=n)throw new Sk.builtin.IndexError("range object index out of range");return null==this.$v?new Sk.builtin.int_(this.start+a*this.step):this.v[a]}if(a.constructor===Sk.builtin.slice){const b=[],c=this.v;a.sssiter$(c.length,a=>{b.push(c[a])});let {start:d,stop:e,step:f}=a.slice$indices(c.length);d=Sk.misceval.asIndex(c[d])||
 this.start;e=Sk.misceval.asIndex(c[e])||this.stop;f="number"===typeof this.step?f*this.step:JSBI.multiply(this.step,JSBI.BigInt(f));return new Sk.builtin.range_(d,e,f,b)}throw new Sk.builtin.TypeError("range indices must be integers or slices, not "+Sk.abstr.typeName(a));}},getsets:{start:{$get(){return new Sk.builtin.int_(this.start)}},step:{$get(){return new Sk.builtin.int_(this.step)}},stop:{$get(){return new Sk.builtin.int_(this.stop)}}},methods:{__reversed__:{$meth(){return new e(this)},$flags:{NoArgs:!0},
 $textsig:null,$doc:"Return a reverse iterator."},count:{$meth(a){let b=0;for(let c=0;c<this.v.length;c++)Sk.misceval.richCompareBool(a,this.v[c],"Eq")&&b++;return new Sk.builtin.int_(b)},$flags:{OneArg:!0},$textsig:null,$doc:"rangeobject.count(value) -> integer -- return number of occurrences of value"},index:{$meth(a){for(let b=0;b<this.v.length;b++)if(Sk.misceval.richCompareBool(a,this.v[b],"Eq"))return new Sk.builtin.int_(b);throw new Sk.builtin.ValueError(Sk.misceval.objectRepr(a)+"is not in range");
-},$flags:{OneArg:!0},$textsig:null,$doc:"rangeobject.index(value, [start, [stop]]) -> integer -- return index of value.\nRaise ValueError if the value is not present."}},proto:{sk$asarray(){return this.v.slice(0)}},flags:{sk$acceptable_as_base_class:!1}});var b=Sk.abstr.buildIteratorClass("range_iterator",{constructor:function(a){this.$index=0;this.$seq=a.v},iternext(){return this.$seq[this.$index++]},methods:{__length_hint__:Sk.generic.iterLengthHintWithArrayMethodDef},flags:{sk$acceptable_as_base_class:!1}}),
-e=Sk.abstr.buildIteratorClass("range_reverseiterator",{constructor:function(a){this.$seq=a.v;this.$index=this.$seq.length-1},iternext(){return this.$seq[this.$index--]},methods:{__length_hint__:Sk.generic.iterReverseLengthHintMethodDef},flags:{sk$acceptable_as_base_class:!1}});Sk.builtin.range=Sk.builtin.xrange=function(b,c,e){b=a(b,c,e);return new Sk.builtin.list(b.v)}},function(m,q){Sk.builtin.enumerate=Sk.abstr.buildIteratorClass("enumerate",{constructor:function(a,c){if(!(this instanceof Sk.builtin.enumerate))throw TypeError("Failed to construct 'enumerate': Please use the 'new' operator");
+},$flags:{OneArg:!0},$textsig:null,$doc:"rangeobject.index(value, [start, [stop]]) -> integer -- return index of value.\nRaise ValueError if the value is not present."}},proto:{sk$asarray(){return this.v.slice(0)}},flags:{sk$acceptable_as_base_class:!1}});var b=Sk.abstr.buildIteratorClass("range_iterator",{constructor:function(a){this.$index=0;null==a.$v?(this.$r=a,this.$cur=a.start):this.$seq=a.v},iternext(){if(this.$r){const a=this.$r;if(0<a.step?this.$cur<a.stop:this.$cur>a.stop){const b=new Sk.builtin.int_(this.$cur);this.$cur+=a.step;return b}return}return this.$seq[this.$index++]},methods:{__length_hint__:{$meth:function(){if(this.$r){const a=this.$r;return new Sk.builtin.int_(Math.max(0,Math.ceil((a.stop-this.$cur)/a.step)))}return new Sk.builtin.int_(this.$seq.length-this.$index)},$flags:{NoArgs:!0}}},flags:{sk$acceptable_as_base_class:!1}}),
+e=Sk.abstr.buildIteratorClass("range_reverseiterator",{constructor:function(a){this.$seq=a.v;this.$index=this.$seq.length-1},iternext(){return this.$seq[this.$index--]},methods:{__length_hint__:Sk.generic.iterReverseLengthHintMethodDef},flags:{sk$acceptable_as_base_class:!1}});Object.defineProperty(Sk.builtin.range_.prototype,"v",{get(){if(null==this.$v){const a=[],b=this.start,c=this.stop,e=this.step;if(0<e)for(let f=b;f<c;f+=e)a.push(new Sk.builtin.int_(f));else for(let f=b;f>c;f+=e)a.push(new Sk.builtin.int_(f));this.$v=a}return this.$v},set(a){this.$v=a},configurable:!0});Sk.builtin.range=Sk.builtin.xrange=function(b,c,e){b=a(b,c,e);return new Sk.builtin.list(b.v)}},function(m,q){Sk.builtin.enumerate=Sk.abstr.buildIteratorClass("enumerate",{constructor:function(a,c){if(!(this instanceof Sk.builtin.enumerate))throw TypeError("Failed to construct 'enumerate': Please use the 'new' operator");
 this.$iterable=a;this.$index=c;return this},iternext(a){const c=Sk.misceval.chain(this.$iterable.tp$iternext(a),a=>{if(void 0!==a)return new Sk.builtin.tuple([new Sk.builtin.int_(this.$index++),a])});return a?c:Sk.misceval.retryOptionalSuspensionOrThrow(c)},slots:{tp$doc:"Return an enumerate object.\n\n  iterable\n    an object supporting iteration\n\nThe enumerate object yields pairs containing a count (from start, which\ndefaults to zero) and a value yielded by the iterable argument.\n\nenumerate is useful for obtaining an indexed list:\n    (0, seq[0]), (1, seq[1]), (2, seq[2]), ...",
 tp$new(a,c){let [b,e]=Sk.abstr.copyKeywordsToNamedArgs("enumerate",["iterable","start"],a,c,[new Sk.builtin.int_(0)]);b=Sk.abstr.iter(b);e=Sk.misceval.asIndexOrThrow(e);if(this===Sk.builtin.enumerate.prototype)return new Sk.builtin.enumerate(b,e);a=new this.constructor;Sk.builtin.enumerate.call(a,b,e);return a}}});Sk.exportSymbol("Sk.builtin.enumerate",Sk.builtin.enumerate)},function(m,q){Sk.builtin.filter_=Sk.abstr.buildIteratorClass("filter",{constructor:function(a,c){this.$func=a;this.$iterable=
 c},iternext(a){const c=Sk.misceval.iterFor(this.$iterable,a=>Sk.misceval.chain(this.check$filter(a),a=>a?new Sk.misceval.Break(a):void 0));return a?c:Sk.misceval.retryOptionalSuspensionOrThrow(c)},slots:{tp$doc:"Return an iterator yielding those items of iterable for which function(item)\nis true. If function is None, return the items that are true.",tp$new(a,c){let [b,e]=Sk.abstr.copyKeywordsToNamedArgs("filter",["predicate","iterable"],a,c,[]);b=Sk.builtin.checkNone(b)?null:b;e=Sk.abstr.iter(e);
@@ -4489,18 +4489,26 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
       inputfun: (p) => o.input ? o.input(p) : '',
       inputfunTakesPrompt: true,
       execLimit: o.limitMs || Number.POSITIVE_INFINITY,
-      yieldLimit: 100,
+      yieldLimit: 40,
       killableWhile: true, killableFor: true,
       debugging: !!o.trace,
       breakpoints: () => !!o.trace
     });
     Sk.execLimit = o.limitMs || Number.POSITIVE_INFINITY;
+    Sk.lastYield = Date.now();
+    const checkStop = () => { if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); } };
     const handlers = {
-      '*': () => { if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); } }
+      // Co ~40 ms oddajemy sterowanie przeglądarce (setTimeout = prawdziwa przerwa),
+      // dzięki temu strona nie zamarza, a przycisk Stop zawsze reaguje.
+      'Sk.yield': (susp) => {
+        checkStop();
+        return new Promise((res) => setTimeout(res, 0)).then(() => { checkStop(); Sk.lastYield = Date.now(); return susp.resume(); });
+      },
+      '*': () => { checkStop(); }
     };
     if (o.trace) {
       handlers['Sk.debug'] = (susp) => {
-        if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); }
+        checkStop();
         let fr = null, depth = -1;
         for (let s = susp; s; s = s.child) if (s.$lineno !== undefined) { fr = s; depth++; }
         if (!fr) return null;
@@ -4567,14 +4575,33 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
   // Konsola tekstowa z polem input() – używana w trybie klocków i edytora
   function PyConsole(pre) {
     let stopFlag = false; let running = false;
+    // Wyjście programu zbieramy i dopisujemy raz na klatkę obrazu – nawet pętla
+    // wypisująca tysiące linii nie zablokuje strony. Pokazujemy ostatnie MAX_NODES wpisów.
+    // Konsola trzyma najwyżej MAX_CHARS znaków – starsze linie są usuwane.
+    let pending = ''; let frame = 0; let total = 0; const MAX_CHARS = 60000, MAX_NODES = 800;
+    const append = (text, cls) => {
+      if (text.length > MAX_CHARS) text = text.slice(-MAX_CHARS);
+      const span = document.createElement('span'); if (cls) span.className = cls; span.textContent = text;
+      pre.appendChild(span); total += text.length;
+      while ((total > MAX_CHARS || pre.childNodes.length > MAX_NODES) && pre.firstChild !== span) {
+        const first = pre.firstChild, len = first.textContent.length, over = total - MAX_CHARS;
+        if (pre.childNodes.length <= MAX_NODES && len > over) {
+          first.textContent = '…' + first.textContent.slice(over + 1); total -= over; break;  // tylko przycinamy najstarszy wpis
+        }
+        total -= len; pre.removeChild(first);
+      }
+      pre.scrollTop = pre.scrollHeight;
+    };
+    const flush = () => { frame = 0; if (pending) { const t = pending; pending = ''; append(t); } };
     const api = {
       write(text, cls) {
-        const span = document.createElement('span'); if (cls) span.className = cls; span.textContent = text;
-        pre.appendChild(span); pre.scrollTop = pre.scrollHeight;
+        if (!cls) { pending += text; if (!frame) frame = requestAnimationFrame(flush); return; }
+        flush(); append(text, cls);
       },
-      clear() { pre.textContent = ''; },
+      clear() { pending = ''; total = 0; pre.textContent = ''; },
       askInput(prompt) {
         return new Promise((resolve, reject) => {
+          flush();
           if (prompt) api.write(prompt, 'prompt');
           const field = document.createElement('input');
           field.type = 'text'; field.className = 'console-input'; field.setAttribute('aria-label', 'Odpowiedź dla programu');
@@ -4596,7 +4623,7 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
         running = true; stopFlag = false;
         api.write('▶ Start programu\n', 'info');
         const r = await run(Object.assign({ code, output: (t) => api.write(t), input: api.askInput, shouldStop: () => stopFlag }, extra || {}));
-        running = false;
+        running = false; flush();
         if (r.ok) api.write('■ Koniec programu\n', 'info');
         else if (r.stopped) api.write('\n■ Zatrzymano program.\n', 'info');
         else {
@@ -6354,6 +6381,7 @@ window.PyTeacherGuide = [
   $('btnStop').addEventListener('click', () => consoleApi.stop());
   $('btnClear').addEventListener('click', () => consoleApi.clear());
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && PyApp.view() === 'blocks') runBlocks(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PyApp.view() === 'blocks' && consoleApi.running) consoleApi.stop(); });
 
   // ---------- Zapis / wczytywanie ----------
   function save() {
@@ -6452,6 +6480,7 @@ window.PyTeacherGuide = [
   $('edRun').addEventListener('click', () => run(false));
   $('edTrace').addEventListener('click', () => run(true));
   $('edStop').addEventListener('click', () => cons.stop());
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PyApp.view() === 'editor' && cons.running) cons.stop(); });
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && PyApp.view() === 'editor') { e.preventDefault(); run(false); } });
 
   // ---------- przykłady z bieżącej lekcji ----------
@@ -6729,6 +6758,7 @@ window.PyTeacherGuide = [
         <div class="ex-actions">
           <button type="button" class="btn run" id="ctCheck">✔ Sprawdź</button>
           <button type="button" class="btn ghost" id="ctRun">▶ Uruchom</button>
+          <button type="button" class="btn ghost" id="ctStop" disabled>■ Stop</button>
           <button type="button" class="btn ghost" id="ctReset">↺ Od nowa</button>
           ${ex.hint ? '<button type="button" class="btn ghost" id="ctHint">💡 Podpowiedź</button>' : ''}
           <button type="button" class="btn ghost btn-solution" id="ctSol">Pokaż rozwiązanie</button>
@@ -6744,10 +6774,14 @@ window.PyTeacherGuide = [
     const ed = PyEditor($('exEd'), { value: draft || start, onChange: (v) => { try { localStorage.setItem(draftKey, v); } catch (e) { /* brak miejsca */ } } });
     const cons = PyConsole($('ctConsole'));
     $('ctRun').addEventListener('click', async () => {
+      if (cons.running) return;
       $('ctConsole').hidden = false; ed.clearMarks();
+      $('ctRun').disabled = true; $('ctStop').disabled = false;
       const r = await cons.runCode(ed.getValue() + (ex.harness || ''));
+      $('ctRun').disabled = false; $('ctStop').disabled = true;
       if (r && !r.ok && r.errorLine) ed.mark(r.errorLine, 'err');
     });
+    $('ctStop').addEventListener('click', () => cons.stop());
     $('ctReset').addEventListener('click', () => { if (confirm('Przywrócić kod startowy?')) { ed.setValue(start); try { localStorage.removeItem(draftKey); } catch (e) { /* brak */ } } });
     if (ex.hint) $('ctHint').addEventListener('click', () => { $('ctHintText').hidden = false; });
     $('ctSol').addEventListener('click', () => {
