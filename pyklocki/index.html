@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PyKlocki – nauka Pythona z klocków i wyjaśnień | klasa 8</title>
-  <meta name="description" content="Układaj programy z klocków, oglądaj kod w Pythonie z wyjaśnieniem każdej linijki, schemat blokowy i listę kroków. Lekcje informatyki dla klasy 8: zmienne, warunki, pętle, funkcje, listy, algorytmy.">
+  <title>PyKlocki – nauka Pythona z klocków, edytor i ćwiczenia | klasa 8</title>
+  <meta name="description" content="Nauka Pythona dla klasy 8: klocki z wyjaśnieniem każdej linijki, edytor kodu z terminalem, śledzenie zmiennych krok po kroku, ćwiczenia sprawdzane automatycznie i panel nauczyciela.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,21 +13,22 @@
       <span class="logo" aria-hidden="true">▣</span>
       <span class="brand-name">Py<b>Klocki</b></span>
     </div>
+    <nav class="views" aria-label="Tryby pracy">
+      <button type="button" class="view-tab active" data-view="blocks">🧩 Klocki</button>
+      <button type="button" class="view-tab" data-view="editor">⌨️ Edytor</button>
+      <button type="button" class="view-tab" data-view="exercises">✅ Ćwiczenia</button>
+      <button type="button" class="view-tab" data-view="cheat">📘 Ściągawka</button>
+      <button type="button" class="view-tab teacher-only" data-view="teacher" hidden>🎓 Nauczyciel</button>
+    </nav>
     <label class="lesson-pick">
-      <span class="sr-only">Wybierz temat lekcji</span>
+      <span class="sr-only">Temat lekcji</span>
       <select id="lessonSelect" aria-label="Temat lekcji"></select>
     </label>
-    <nav class="actions" aria-label="Plik">
-      <button type="button" id="btnNew" class="btn ghost" title="Wyczyść obszar roboczy">Nowy</button>
-      <button type="button" id="btnSave" class="btn ghost" title="Zapisz projekt do pliku">Zapisz</button>
-      <button type="button" id="btnOpen" class="btn ghost" title="Wczytaj projekt z pliku">Wczytaj</button>
-      <button type="button" id="btnDownloadPy" class="btn ghost" title="Pobierz kod jako plik .py do IDLE">Pobierz .py</button>
-      <input type="file" id="fileInput" accept=".json,application/json" hidden>
-    </nav>
+    <button type="button" class="btn ghost" id="btnBig" title="Duży tekst – do rzutnika" aria-pressed="false">A+</button>
   </header>
 
-  <main class="layout">
-    <!-- Panel lekcji -->
+  <!-- ==================== KLOCKI ==================== -->
+  <main class="view active layout" id="view-blocks">
     <aside class="lesson" id="lessonPanel" aria-labelledby="lessonTitle">
       <div class="lesson-head">
         <span class="lesson-nr" id="lessonNr">9</span>
@@ -47,30 +48,36 @@
         <h3>Spróbuj samodzielnie</h3>
         <p id="taskText"></p>
       </section>
+      <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
     </aside>
 
-    <!-- Obszar klocków -->
     <section class="workspace-wrap" aria-label="Obszar klocków">
-      <div id="blocklyDiv"></div>
+      <div class="ws-toolbar">
+        <button type="button" id="btnNew" class="btn small ghost" title="Wyczyść obszar roboczy">Nowy</button>
+        <button type="button" id="btnSave" class="btn small ghost" title="Zapisz projekt do pliku">Zapisz</button>
+        <button type="button" id="btnOpen" class="btn small ghost" title="Wczytaj projekt z pliku">Wczytaj</button>
+        <button type="button" id="btnDownloadPy" class="btn small ghost" title="Pobierz kod jako plik .py do IDLE">Pobierz .py</button>
+        <button type="button" id="btnToEditor" class="btn small accent" title="Przenieś ten program do edytora tekstowego">⌨️ Otwórz w edytorze</button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+      <div class="ws-area"><div id="blocklyDiv"></div></div>
     </section>
 
-    <!-- Kod, wyjaśnienia, schemat, konsola -->
     <section class="right" aria-label="Kod i wynik">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" class="tab active" data-tab="code" aria-selected="true">Kod + wyjaśnienia</button>
         <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false">Lista kroków</button>
-        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false">Schemat blokowy</button>
+        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false">Schemat</button>
+        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false">Śledzenie</button>
       </div>
-      <div class="tab-tools">
+      <div class="tab-tools" id="codeTools">
         <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
         <label class="switch"><input type="checkbox" id="toggleTips" checked> słowniczek</label>
         <button type="button" class="btn small ghost" id="btnCopy">Kopiuj kod</button>
       </div>
-      <div class="panel active" id="panel-code" role="tabpanel">
-        <div class="code-lines" id="codeLines"></div>
-      </div>
+      <div class="panel active" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
       <div class="panel" id="panel-steps" role="tabpanel">
-        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim (lekcja 9).</p>
+        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
         <ol class="steps" id="stepsList"></ol>
       </div>
       <div class="panel" id="panel-flow" role="tabpanel">
@@ -80,12 +87,17 @@
         </div>
         <div id="flowchart"></div>
       </div>
+      <div class="panel" id="panel-trace" role="tabpanel">
+        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> pod spodem – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
+        <div id="blocksTrace"></div>
+      </div>
 
       <div class="console">
         <div class="console-bar">
           <strong>Konsola</strong>
           <div>
-            <button type="button" class="btn run" id="btnRun">▶ Uruchom</button>
+            <button type="button" class="btn run small" id="btnRun" title="Ctrl+Enter">▶ Uruchom</button>
+            <button type="button" class="btn small ghost" id="btnTrace" title="Wykonaj program krok po kroku i pokaż wartości zmiennych">🔍 Krok po kroku</button>
             <button type="button" class="btn small ghost" id="btnStop" disabled>■ Stop</button>
             <button type="button" class="btn small ghost" id="btnClear">Wyczyść</button>
           </div>
@@ -95,13 +107,83 @@
     </section>
   </main>
 
+  <!-- ==================== EDYTOR ==================== -->
+  <main class="view" id="view-editor" hidden>
+    <section class="ed-main">
+      <div class="ed-toolbar">
+        <button type="button" class="btn run" id="edRun" title="Ctrl+Enter">▶ Uruchom</button>
+        <button type="button" class="btn ghost" id="edTrace">🔍 Śledź krok po kroku</button>
+        <button type="button" class="btn ghost" id="edStop" disabled>■ Stop</button>
+        <span class="sep"></span>
+        <label class="ed-ex"><span class="sr-only">Wczytaj przykład</span>
+          <select id="edExamples" aria-label="Wczytaj przykład"></select>
+        </label>
+        <span class="sep"></span>
+        <button type="button" class="btn small ghost" id="edNew">Nowy</button>
+        <button type="button" class="btn small ghost" id="edOpen">Otwórz .py</button>
+        <button type="button" class="btn small ghost" id="edSave">Zapisz .py</button>
+        <input type="file" id="edFile" accept=".py,.txt,text/x-python,text/plain" hidden>
+      </div>
+      <div class="ed-host" id="edHost"></div>
+      <p class="ed-help">Tab – wcięcie (4 spacje), Shift+Tab – cofnij wcięcie, Enter po dwukropku – automatyczne wcięcie, Ctrl+Enter – uruchom, Ctrl+Z – cofnij.</p>
+    </section>
+    <section class="right" aria-label="Wynik programu">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-etab="console" aria-selected="true">Konsola</button>
+        <button type="button" role="tab" class="tab" data-etab="repl" aria-selected="false">Terminal &gt;&gt;&gt;</button>
+        <button type="button" role="tab" class="tab" data-etab="trace" aria-selected="false">Śledzenie zmiennych</button>
+      </div>
+      <div class="epanel active" id="epanel-console"><pre class="console-out" id="edConsole" tabindex="0" aria-live="polite"></pre></div>
+      <div class="epanel" id="epanel-repl">
+        <div class="repl" id="repl">
+          <pre class="repl-out" id="replOut" aria-live="polite"></pre>
+          <div class="repl-line"><span class="repl-ps" id="replPs">&gt;&gt;&gt;</span><input type="text" id="replIn" spellcheck="false" autocomplete="off" aria-label="Polecenie Pythona"></div>
+        </div>
+        <div class="repl-bar">
+          <span>Wpisz polecenie i Enter. Strzałki ↑↓ – historia. Po linii z dwukropkiem wpisuj kolejne linie, pusta linia kończy blok.</span>
+          <button type="button" class="btn small ghost" id="replReset">Restart</button>
+        </div>
+      </div>
+      <div class="epanel" id="epanel-trace"><div id="edTraceBox"><p class="empty">Kliknij „🔍 Śledź krok po kroku”, aby zobaczyć tabelę zmiennych.</p></div></div>
+    </section>
+  </main>
+
+  <!-- ==================== ĆWICZENIA ==================== -->
+  <main class="view" id="view-exercises" hidden>
+    <aside class="ex-side">
+      <h2 id="exLessonTitle">Ćwiczenia</h2>
+      <div class="progress"><div class="progress-bar" id="exProgressBar"></div></div>
+      <p class="progress-text" id="exProgressText"></p>
+      <ol class="ex-list" id="exList"></ol>
+      <p class="ex-total" id="exTotal"></p>
+    </aside>
+    <section class="ex-main" id="exMain" aria-live="polite"></section>
+  </main>
+
+  <!-- ==================== ŚCIĄGAWKA ==================== -->
+  <main class="view doc-view" id="view-cheat" hidden>
+    <div class="doc" id="cheatDoc"></div>
+  </main>
+
+  <!-- ==================== NAUCZYCIEL ==================== -->
+  <main class="view doc-view" id="view-teacher" hidden>
+    <div class="doc" id="teacherDoc"></div>
+  </main>
+
   <script src="vendor/blockly_compressed.js"></script>
   <script src="vendor/blockly-pl.js"></script>
   <script src="vendor/python_compressed.js"></script>
   <script src="vendor/skulpt.min.js"></script>
   <script src="vendor/skulpt-stdlib.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/editor.js"></script>
   <script src="js/blocks.js"></script>
   <script src="js/lessons.js"></script>
+  <script src="js/exercises-data.js"></script>
+  <script src="js/teacher-data.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/textmode.js"></script>
+  <script src="js/exercises.js"></script>
+  <script src="js/reference.js"></script>
 </body>
 </html>

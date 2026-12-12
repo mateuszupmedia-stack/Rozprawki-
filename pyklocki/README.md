@@ -1,14 +1,24 @@
-# PyKlocki – Python z klocków i wyjaśnień (klasa 8)
+# PyKlocki – nauka Pythona w klasie 8
 
-Aplikacja w przeglądarce w stylu EduBlocks: uczeń układa program z klocków, a obok widzi:
+Aplikacja w przeglądarce do lekcji 9–22: od klocków (jak EduBlocks) do zwykłego kodu w Pythonie.
 
-- **kod w Pythonie** – z numerami linii i kolorowaniem składni,
-- **wyjaśnienie każdej linijki po polsku** – z konkretnymi wartościami (np. „zmienna i przyjmie wartości 0, 1, 2, 3, 4”),
-- **słowniczek** – krótkie podpowiedzi do symboli (`%`, `//`, `==`, `range()`…),
-- **listę kroków** (opis słowny algorytmu) i **schemat blokowy** generowany z klocków (lekcja 9),
-- **konsolę** – program uruchamia się w przeglądarce, `input()` działa w konsoli, błędy są tłumaczone na polski z podpowiedzią.
+## Tryby pracy
 
-Kliknięcie linii kodu podświetla odpowiadający jej klocek i na odwrót.
+| Tryb | Do czego służy |
+|------|----------------|
+| 🧩 **Klocki** | Układanie programu z klocków. Obok: kod Pythona z **wyjaśnieniem każdej linijki**, lista kroków, schemat blokowy, konsola. |
+| ⌨️ **Edytor** | Zwykły kod Pythona (dla bardziej zaawansowanych): edytor z numerami linii i kolorowaniem, konsola, **terminal `>>>`** jak Shell w IDLE. Przycisk „Otwórz w edytorze” przenosi program z klocków. |
+| 🔍 **Krok po kroku** | W klockach i w edytorze: program wykonuje się linia po linii, a **tabela śledzenia** pokazuje wartości zmiennych (zmienione – podświetlone). Odtwarzanie ▶ / ◀. |
+| ✅ **Ćwiczenia** | 77 zadań sprawdzanych automatycznie: quiz, „co wypisze program?”, uzupełnij luki, popraw błąd, ułóż w kolejności, napisz program (testy). Postęp zapisuje się w przeglądarce, rozwiązanie odblokowuje się po 3 nieudanych próbach. |
+| 📘 **Ściągawka** | Najważniejsze polecenia z przykładami do uruchomienia, tabela typowych błędów, praca w IDLE. |
+| 🎓 **Nauczyciel** | Plan lekcji, typowe błędy uczniów, pytania do klasy z odpowiedziami, **rozwiązania wszystkich zadań „Spróbuj samodzielnie”** i **klucz do ćwiczeń**. Drukowanie klucza. |
+
+### Jak otworzyć panel nauczyciela
+
+Otwórz `index.html?nauczyciel`. Zakładka 🎓 pojawi się i zostanie zapamiętana na tym komputerze (`index.html?uczen` albo przycisk w panelu ją ukrywa).
+To **nie jest zabezpieczenie hasłem** (aplikacja działa bez serwera) – nie podawaj uczniom tego adresu.
+
+Przycisk **A+** powiększa tekst – przydaje się przy rzutniku.
 
 ## Uruchomienie
 
@@ -48,9 +58,16 @@ Każdy przykład ma opis i zadanie „Spróbuj samodzielnie”.
 pyklocki/
 ├── index.html      – układ strony
 ├── style.css       – wygląd
-├── js/blocks.js    – klocki, generator Pythona, wyjaśnienia, dane schematu
-├── js/lessons.js   – lekcje, teoria i przykłady (łatwo dopisać własne)
-├── js/app.js       – logika: obszar roboczy, panele, uruchamianie, zapis
+├── js/runner.js         – uruchamianie Pythona, testy, śledzenie zmiennych, terminal
+├── js/editor.js         – edytor kodu (bez bibliotek)
+├── js/blocks.js         – klocki, generator Pythona, wyjaśnienia, dane schematu
+├── js/lessons.js        – lekcje, teoria i przykłady
+├── js/exercises-data.js – ćwiczenia (łatwo dopisać własne)
+├── js/teacher-data.js   – plan lekcji, błędy, pytania, rozwiązania
+├── js/app.js            – nawigacja + tryb Klocki
+├── js/textmode.js       – tryb Edytor i terminal
+├── js/exercises.js      – tryb Ćwiczenia
+├── js/reference.js      – Ściągawka i panel nauczyciela
 └── vendor/         – Blockly (Google, Apache 2.0) i Skulpt (Python w JS, MIT)
 ```
 
@@ -63,7 +80,21 @@ W `js/lessons.js` w tablicy `examples` danej lekcji dopisz obiekt, budując prog
   blocks: P([forR('i', n(1), n(6), [print2(v('i'), ar(v('i'), '**', n(2)))])]) }
 ```
 
+### Jak dodać własne ćwiczenie
+
+W `js/exercises-data.js` dopisz obiekt, np. zadanie z testami (wynik wzorcowy liczy się z rozwiązania):
+
+```js
+{ lesson: 13, type: 'write', title: 'Liczby nieparzyste', prompt: 'Wczytaj n i wypisz liczby nieparzyste od 1 do n.',
+  starter: 'n = int(input())\n', solution: 'n = int(input())\nfor i in range(1, n + 1, 2):\n    print(i)',
+  tests: [[7], [10]], check: 'numbers', hint: 'range z krokiem 2.' }
+```
+
+Luki w zadaniu `fill` zapisujesz jako `[[odpowiedź]]` (kilka dopuszczalnych: `[[a|b]]`).
+
 ## Ograniczenia
 
 - Python działa przez Skulpt (podzbiór Pythona 3) – wystarcza do materiału SP, ale nie wszystkie biblioteki są dostępne.
 - Klocek „Własny kod” pozwala wpisać dowolną instrukcję – dla niej wyjaśnienie jest ogólne.
+- Postęp ćwiczeń zapisuje się tylko w przeglądarce danego komputera (bez kont i serwera). Nauczyciel nie widzi wyników uczniów zdalnie.
+- W terminalu `>>>` polecenie `input()` otwiera okienko przeglądarki.

@@ -1,15 +1,76 @@
 /* =========================================================
-   PyKlocki – logika aplikacji: obszar klocków, panele,
-   uruchamianie Pythona (Skulpt), zapis i wczytywanie.
+   PyKlocki – powłoka aplikacji (zakładki, wybór lekcji,
+   tryb dużego tekstu) oraz tryb KLOCKI.
    ========================================================= */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const esc = PyUtil.esc;
   const C = PyBlocks.colours;
   const STORAGE_KEY = 'pyklocki.v1';
 
-  // ---------- Przybornik (toolbox) ----------
+  // =========================================================
+  //  POWŁOKA: lekcja, zakładki, A+
+  // =========================================================
+  const listeners = { lesson: [], view: [] };
+  let currentLesson = PyLessons[0];
+  let currentView = 'blocks';
+
+  const PyApp = window.PyApp = {
+    lesson: () => currentLesson,
+    view: () => currentView,
+    on(ev, fn) { listeners[ev].push(fn); },
+    // opts.keepBlocks – nie podmieniaj klocków (np. przy przywracaniu pracy)
+    setLesson(nr, opts) {
+      currentLesson = PyLessons.find((l) => l.nr === +nr) || PyLessons[0];
+      $('lessonSelect').value = currentLesson.nr;
+      try { localStorage.setItem('pyklocki.lesson', currentLesson.nr); } catch (e) { /* brak dostępu */ }
+      listeners.lesson.forEach((fn) => fn(currentLesson, opts || {}));
+    },
+    showView(name) {
+      currentView = name;
+      document.querySelectorAll('.view-tab').forEach((t) => t.classList.toggle('active', t.dataset.view === name));
+      document.querySelectorAll('.view').forEach((v) => { const on = v.id === 'view-' + name; v.hidden = !on; v.classList.toggle('active', on); });
+      listeners.view.forEach((fn) => fn(name));
+    },
+    // kod Pythona wygenerowany z przykładu (bez pokazywania klocków)
+    exampleCode(lesson, i) {
+      const tmp = new Blockly.Workspace();
+      const blocks = JSON.parse(JSON.stringify(lesson.examples[i].blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
+      Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
+      const code = PyBlocks.analyze(tmp).code; tmp.dispose(); return code;
+    }
+  };
+
+  (function fillLessonSelect() {
+    const sel = $('lessonSelect'); const groups = {};
+    PyLessons.forEach((l) => {
+      if (!groups[l.group]) { groups[l.group] = document.createElement('optgroup'); groups[l.group].label = l.group; sel.appendChild(groups[l.group]); }
+      const o = document.createElement('option'); o.value = l.nr; o.textContent = l.nr + '. ' + l.title; groups[l.group].appendChild(o);
+    });
+    sel.addEventListener('change', () => PyApp.setLesson(sel.value));
+  })();
+
+  document.querySelectorAll('.view-tab').forEach((t) => t.addEventListener('click', () => PyApp.showView(t.dataset.view)));
+
+  // Panel nauczyciela – pokazuje się po wejściu z adresem ...index.html?nauczyciel
+  // (zapamiętywany na danym komputerze; ...index.html?uczen ukrywa go z powrotem)
+  (function teacherGate() {
+    const params = new URLSearchParams(location.search);
+    let on = params.has('nauczyciel');
+    try {
+      if (params.has('nauczyciel')) localStorage.setItem('pyklocki.teacher', '1');
+      if (params.has('uczen')) localStorage.removeItem('pyklocki.teacher');
+      on = localStorage.getItem('pyklocki.teacher') === '1';
+    } catch (e) { /* brak dostępu – tylko parametr w adresie */ }
+    if (on) document.querySelectorAll('.teacher-only').forEach((el) => { el.hidden = false; });
+    PyApp.isTeacher = on;
+  })();
+
+  // =========================================================
+  //  TRYB KLOCKI
+  // =========================================================
   const sh = (type, fields) => ({ shadow: { type, fields } });
   const num = (x) => sh('py_num', { NUM: x });
   const txt = (s) => sh('py_text', { TEXT: s });
@@ -77,7 +138,6 @@
     ]
   };
 
-  // ---------- Obszar roboczy ----------
   const ws = Blockly.inject('blocklyDiv', {
     toolbox,
     renderer: 'zelos',
@@ -94,34 +154,30 @@
     })
   });
 
-  // ---------- Stan ----------
-  let currentLesson = PyLessons[0];
+  // duży tekst (rzutnik)
+  $('btnBig').addEventListener('click', () => {
+    const on = document.body.classList.toggle('big');
+    $('btnBig').setAttribute('aria-pressed', on);
+    ws.setScale(on ? 1.1 : 0.8);
+    try { localStorage.setItem('pyklocki.big', on ? '1' : ''); } catch (e) { /* brak dostępu */ }
+    setTimeout(() => Blockly.svgResize(ws), 50);
+  });
+
   let lastAnalysis = { code: '', lines: [] };
-  let snapshot = ''; // stan klocków zaraz po wczytaniu przykładu
+  let snapshot = '';
   const takeSnapshot = () => { snapshot = JSON.stringify(Blockly.serialization.workspaces.save(ws)); };
   const isDirty = () => JSON.stringify(Blockly.serialization.workspaces.save(ws)) !== snapshot;
-  let loading = false;
+  const consoleApi = PyConsole($('consoleOut'));
 
   // ---------- Panel lekcji ----------
-  function fillLessonSelect() {
-    const sel = $('lessonSelect'); const groups = {};
-    PyLessons.forEach((l) => {
-      if (!groups[l.group]) { groups[l.group] = document.createElement('optgroup'); groups[l.group].label = l.group; sel.appendChild(groups[l.group]); }
-      const o = document.createElement('option'); o.value = l.nr; o.textContent = l.nr + '. ' + l.title; groups[l.group].appendChild(o);
-    });
-    sel.addEventListener('change', () => showLesson(+sel.value, true));
-  }
-
-  function showLesson(nr, loadFirst) {
-    currentLesson = PyLessons.find((l) => l.nr === nr) || PyLessons[0];
-    $('lessonSelect').value = currentLesson.nr;
-    $('lessonNr').textContent = currentLesson.nr;
-    $('lessonGroup').textContent = currentLesson.group;
-    $('lessonTitle').textContent = currentLesson.title;
-    $('lessonGoal').textContent = currentLesson.goal;
-    $('lessonTheory').innerHTML = currentLesson.theory.map((t) => '<li>' + t + '</li>').join('');
+  function showLesson(lesson, loadFirst) {
+    $('lessonNr').textContent = lesson.nr;
+    $('lessonGroup').textContent = lesson.group;
+    $('lessonTitle').textContent = lesson.title;
+    $('lessonGoal').textContent = lesson.goal;
+    $('lessonTheory').innerHTML = lesson.theory.map((t) => '<li>' + t + '</li>').join('');
     const ol = $('examplesList'); ol.innerHTML = '';
-    currentLesson.examples.forEach((ex, i) => {
+    lesson.examples.forEach((ex, i) => {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'example';
@@ -132,53 +188,37 @@
     $('taskBox').hidden = true;
     if (loadFirst) loadExample(0, true);
   }
+  PyApp.on('lesson', (l, opts) => showLesson(l, !opts.keepBlocks));
+  $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
 
   function loadExample(i, silent) {
-    const ex = currentLesson.examples[i];
+    const ex = PyApp.lesson().examples[i];
     if (!silent && isDirty() && ws.getAllBlocks(false).length && !confirm('Wczytać przykład „' + ex.title + '”? Obecne klocki zostaną zastąpione.\n(Jeśli chcesz je zachować, najpierw kliknij „Zapisz”.)')) return;
-    loading = true;
     ws.clear();
     const blocks = JSON.parse(JSON.stringify(ex.blocks));
-    let y = 20;
-    blocks.forEach((b) => { b.x = 20; b.y = y; y += 40; });
+    blocks.forEach((b, k) => { b.x = 20; b.y = 20 + k * 40; });
     Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, ws);
     ws.cleanUp();
     ws.scrollCenter();
-    loading = false; takeSnapshot();
+    takeSnapshot();
     document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
     $('taskText').textContent = ex.task; $('taskBox').hidden = false;
-    $('consoleOut').textContent = '';
+    consoleApi.clear();
+    $('blocksTrace').innerHTML = '';
     update();
   }
 
   // ---------- Kod + wyjaśnienia ----------
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const KW = new Set(['if', 'elif', 'else', 'for', 'while', 'in', 'def', 'return', 'break', 'continue', 'and', 'or', 'not', 'import', 'from', 'pass', 'True', 'False', 'None']);
-  const BI = new Set(['print', 'input', 'int', 'str', 'float', 'len', 'range', 'sum', 'min', 'max', 'abs', 'sorted', 'round', 'list']);
-  function highlight(line) {
-    const re = /(#.*$)|(f?"(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|(\s+)|(.)/g;
-    let out = '', m;
-    while ((m = re.exec(line))) {
-      if (m[1]) out += `<span class="tk-com">${esc(m[1])}</span>`;
-      else if (m[2]) out += `<span class="tk-str">${esc(m[2])}</span>`;
-      else if (m[3]) out += `<span class="tk-num">${m[3]}</span>`;
-      else if (m[4]) out += KW.has(m[4]) ? `<span class="tk-kw">${m[4]}</span>` : BI.has(m[4]) ? `<span class="tk-bi">${m[4]}</span>` : esc(m[4]);
-      else out += esc(m[0]);
-    }
-    return out;
-  }
-
   function renderCode(a) {
     const box = $('codeLines');
     if (!a.lines.length) { box.innerHTML = '<p class="empty">Przeciągnij klocki z lewej strony – tutaj pojawi się kod w Pythonie i wyjaśnienie każdej linijki.</p>'; return; }
-    let nr = 0;
-    box.innerHTML = a.lines.map((ln) => {
-      nr++;
+    box.innerHTML = a.lines.map((ln, idx) => {
+      const nr = idx + 1;
       if (ln.blank) return `<div class="row blank"><span class="ln">${nr}</span><code></code></div>`;
       const ind = ln.code.match(/^\s*/)[0].length;
       const tips = ln.tips && ln.tips.length ? `<div class="tips">${ln.tips.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : '';
-      const ex = ln.explain ? `<div class="explain" style="margin-left:${ind}ch">${esc(ln.explain)}${tips}</div>` : (tips ? `<div class="explain" style="margin-left:${ind}ch">${tips}</div>` : '');
-      return `<div class="row" data-id="${ln.blockId || ''}"><span class="ln">${nr}</span><div class="cell"><code>${highlight(ln.code)}</code>${ex}</div></div>`;
+      const ex = ln.explain || tips ? `<div class="explain" style="margin-left:${ind}ch">${esc(ln.explain || '')}${tips}</div>` : '';
+      return `<div class="row" data-id="${ln.blockId || ''}" data-line="${nr}"><span class="ln">${nr}</span><div class="cell"><code>${PyUtil.highlight(ln.code)}</code>${ex}</div></div>`;
     }).join('');
   }
 
@@ -193,9 +233,7 @@
   }
 
   // ---------- Schemat blokowy ----------
-  function flowSeq(nodes) {
-    return nodes.map((nd) => `<div class="fc-step">${flowNode(nd)}</div>`).join('');
-  }
+  const flowSeq = (nodes) => nodes.map((nd) => `<div class="fc-step">${flowNode(nd)}</div>`).join('');
   function flowNode(nd) {
     switch (nd.kind) {
       case 'io': return `<div class="fc-node io"><span>${esc(nd.text)}</span></div>`;
@@ -230,19 +268,18 @@
       save();
     }, 120);
   }
-
   ws.addChangeListener((e) => {
     if (e.type === Blockly.Events.SELECTED) { markSelected(); return; }
     if (e.isUiEvent) return;
     update();
   });
 
-  // Powiązanie: klocek ↔ linijka kodu
+  // klocek ↔ linijka
   function stmtAncestor(b) { while (b && b.outputConnection && b.getParent()) b = b.getParent(); return b; }
   function markSelected() {
     const sel = Blockly.getSelected && Blockly.getSelected();
     const b = sel && sel.type ? stmtAncestor(sel) : null;
-    document.querySelectorAll('[data-id]').forEach((el) => el.classList.toggle('selected', !!b && el.dataset.id === b.id));
+    document.querySelectorAll('#view-blocks [data-id]').forEach((el) => el.classList.toggle('selected', !!b && el.dataset.id === b.id));
     const first = b && document.querySelector('#codeLines .row.selected');
     if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
@@ -257,138 +294,92 @@
   }
   bindRowEvents($('codeLines')); bindRowEvents($('stepsList'));
 
-  // ---------- Zakładki i przełączniki ----------
-  document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => { t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab); });
-    document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab.dataset.tab));
-    if (tab.dataset.tab === 'flow') renderFlow();
-  }));
+  // ---------- Zakładki panelu ----------
+  function showTab(name) {
+    document.querySelectorAll('#view-blocks .tab').forEach((t) => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#view-blocks .panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + name));
+    $('codeTools').style.visibility = name === 'code' ? 'visible' : 'hidden';
+    if (name === 'flow') renderFlow();
+  }
+  document.querySelectorAll('#view-blocks .tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
   $('toggleExplain').addEventListener('change', (e) => document.body.classList.toggle('no-explain', !e.target.checked));
   $('toggleTips').addEventListener('change', (e) => document.body.classList.toggle('no-tips', !e.target.checked));
-  $('btnCopy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(lastAnalysis.code); flash($('btnCopy'), 'Skopiowano ✓'); }
-    catch (e) { flash($('btnCopy'), 'Nie udało się'); }
-  });
   function flash(btn, text) { const old = btn.textContent; btn.textContent = text; setTimeout(() => { btn.textContent = old; }, 1400); }
+  PyApp.flash = flash;
+  $('btnCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(lastAnalysis.code); flash($('btnCopy'), 'Skopiowano ✓'); } catch (e) { flash($('btnCopy'), 'Nie udało się'); }
+  });
 
-  // ---------- Konsola i uruchamianie (Skulpt) ----------
-  const out = $('consoleOut');
-  let running = false, stopRequested = false;
-  function write(text, cls) {
-    const span = document.createElement('span'); if (cls) span.className = cls; span.textContent = text;
-    out.appendChild(span); out.scrollTop = out.scrollHeight;
-  }
-  function askInput(prompt) {
-    return new Promise((resolve, reject) => {
-      if (prompt) write(prompt, 'prompt');
-      const field = document.createElement('input');
-      field.type = 'text'; field.className = 'console-input'; field.setAttribute('aria-label', 'Odpowiedź dla programu');
-      out.appendChild(field); field.focus();
-      const finish = () => {
-        const val = field.value; field.remove(); write(val + '\n', 'typed');
-        document.removeEventListener('pyklocki-stop', onStop); resolve(val);
-      };
-      const onStop = () => { field.remove(); reject(new Error('stop')); };
-      document.addEventListener('pyklocki-stop', onStop);
-      field.addEventListener('keydown', (e) => { if (e.key === 'Enter') finish(); });
-    });
-  }
-
-  const HINTS = [
-    [/NameError/, 'Python nie zna tej nazwy. Sprawdź, czy zmienna/funkcja została wcześniej utworzona i czy nazwa jest napisana identycznie (wielkość liter ma znaczenie).'],
-    [/ZeroDivisionError/, 'Dzielenie przez zero jest niedozwolone. Sprawdź, czy dzielnik nie jest równy 0.'],
-    [/TypeError.*(str|concatenate|unsupported operand)/, 'Mieszasz tekst i liczby. Wartość z input() to tekst – użyj int(...), aby zamienić ją na liczbę, albo str(...), aby liczbę zamienić na tekst.'],
-    [/TypeError/, 'Niewłaściwy typ danych lub zła liczba argumentów funkcji.'],
-    [/IndexError/, 'Indeks spoza listy. Pamiętaj: indeksy liczymy od 0, a ostatni ma numer len(lista) - 1.'],
-    [/ValueError/, 'Nie da się zamienić tej wartości – np. int("abc"). Wpisz liczbę całkowitą.'],
-    [/IndentationError/, 'Błąd wcięć – sprawdź, czy klocki są poprawnie włożone do środka bloków.'],
-    [/SyntaxError/, 'Błąd składni – sprawdź klocki „Własny kod” i puste pola.'],
-    [/TimeLimitError|time limit/i, 'Program działał za długo – może pętla nigdy się nie kończy? Sprawdź warunek pętli while.']
-  ];
-
-  async function run() {
-    if (running) return;
-    const code = lastAnalysis.code = PyBlocks.analyze(ws).code;
-    out.textContent = '';
-    if (!code.trim()) { write('Brak programu – ułóż klocki.\n', 'info'); return; }
-    running = true; stopRequested = false;
-    $('btnRun').disabled = true; $('btnStop').disabled = false;
-    write('▶ Start programu\n', 'info');
-    Sk.configure({
-      output: (t) => write(t),
-      read: (x) => { if (Sk.builtinFiles === undefined || Sk.builtinFiles.files[x] === undefined) throw new Error("Brak pliku: '" + x + "'"); return Sk.builtinFiles.files[x]; },
-      inputfun: askInput,
-      inputfunTakesPrompt: true,
-      __future__: Sk.python3,
-      execLimit: null,
-      yieldLimit: 100,
-      killableWhile: true,
-      killableFor: true
-    });
-    try {
-      await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, code, true), {
-        '*': () => { if (stopRequested) throw new Error('stop'); }
-      });
-      write('■ Koniec programu\n', 'info');
-    } catch (err) {
-      const msg = String(err && err.toString ? err.toString() : err);
-      if (stopRequested || /\bstop\b/.test(msg)) write('\n■ Zatrzymano program.\n', 'info');
-      else {
-        write('\n✖ Błąd: ' + msg.replace(/ on line (\d+)/, ' (linia $1)') + '\n', 'err');
-        const hint = HINTS.find(([re]) => re.test(msg));
-        if (hint) write('💡 ' + hint[1] + '\n', 'hint');
-        const m = msg.match(/on line (\d+)/); if (m) markErrorLine(+m[1]);
-      }
-    } finally {
-      running = false; $('btnRun').disabled = false; $('btnStop').disabled = true;
-    }
-  }
+  // ---------- Uruchamianie i śledzenie ----------
   function markErrorLine(nr) {
-    const rows = document.querySelectorAll('#codeLines .row'); const r = rows[nr - 1];
+    const r = document.querySelector(`#codeLines .row[data-line="${nr}"]`);
     if (r) { r.classList.add('error'); r.scrollIntoView({ block: 'center' }); setTimeout(() => r.classList.remove('error'), 4000); }
   }
-  $('btnRun').addEventListener('click', run);
-  $('btnStop').addEventListener('click', () => { stopRequested = true; document.dispatchEvent(new Event('pyklocki-stop')); });
-  $('btnClear').addEventListener('click', () => { out.textContent = ''; });
-  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') run(); });
+  async function runBlocks(trace) {
+    if (consoleApi.running) return;
+    lastAnalysis = PyBlocks.analyze(ws);
+    $('btnRun').disabled = $('btnTrace').disabled = true; $('btnStop').disabled = false;
+    const r = await consoleApi.runCode(lastAnalysis.code, trace ? { trace: true } : null);
+    $('btnRun').disabled = $('btnTrace').disabled = false; $('btnStop').disabled = true;
+    if (!r) return;
+    if (!r.ok && r.errorLine) markErrorLine(r.errorLine);
+    if (trace) {
+      showTab('trace');
+      PyTrace.render($('blocksTrace'), r.steps, lastAnalysis.code.split('\n'), (line) => {
+        const row = lastAnalysis.lines[line - 1];
+        document.querySelectorAll('#codeLines .row').forEach((el) => el.classList.toggle('selected', +el.dataset.line === line));
+        if (row && row.blockId) { const b = ws.getBlockById(row.blockId); if (b) { b.select(); ws.centerOnBlock(b.id); } }
+      }, r.ok ? null : r.error);
+    }
+  }
+  $('btnRun').addEventListener('click', () => runBlocks(false));
+  $('btnTrace').addEventListener('click', () => runBlocks(true));
+  $('btnStop').addEventListener('click', () => consoleApi.stop());
+  $('btnClear').addEventListener('click', () => consoleApi.clear());
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && PyApp.view() === 'blocks') runBlocks(false); });
 
   // ---------- Zapis / wczytywanie ----------
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lesson: currentLesson.nr, ws: Blockly.serialization.workspaces.save(ws) })); } catch (e) { /* brak miejsca lub tryb prywatny */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lesson: PyApp.lesson().nr, ws: Blockly.serialization.workspaces.save(ws) })); } catch (e) { /* brak miejsca */ }
   }
   function download(name, content, type) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  $('btnSave').addEventListener('click', () => download('projekt-pyklocki.json', JSON.stringify({ app: 'PyKlocki', lesson: currentLesson.nr, ws: Blockly.serialization.workspaces.save(ws) }, null, 1), 'application/json'));
+  PyApp.download = download;
+  $('btnSave').addEventListener('click', () => download('projekt-pyklocki.json', JSON.stringify({ app: 'PyKlocki', lesson: PyApp.lesson().nr, ws: Blockly.serialization.workspaces.save(ws) }, null, 1), 'application/json'));
   $('btnDownloadPy').addEventListener('click', () => download('program.py', PyBlocks.analyze(ws).code, 'text/x-python'));
+  $('btnToEditor').addEventListener('click', () => { if (PyApp.openInEditor) PyApp.openInEditor(PyBlocks.analyze(ws).code); });
   $('btnOpen').addEventListener('click', () => $('fileInput').click());
   $('fileInput').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (data.lesson) showLesson(data.lesson, false);
-      loading = true; Blockly.serialization.workspaces.load(data.ws || data, ws); loading = false; takeSnapshot(); update();
-    } catch (err) { loading = false; alert('Nie udało się wczytać pliku. Czy to na pewno projekt PyKlocki (.json)?'); }
+      Blockly.serialization.workspaces.load(data.ws || data, ws); takeSnapshot(); update();
+    } catch (err) { alert('Nie udało się wczytać pliku. Czy to na pewno projekt PyKlocki (.json)?'); }
     e.target.value = '';
   });
   $('btnNew').addEventListener('click', () => {
     if (ws.getAllBlocks(false).length && !confirm('Wyczyścić obszar roboczy? Niezapisane klocki znikną.')) return;
-    ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); update();
+    ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
   });
 
-  // ---------- Start ----------
-  fillLessonSelect();
-  let restored = false;
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved && saved.ws) {
-      showLesson(saved.lesson, false);
-      loading = true; Blockly.serialization.workspaces.load(saved.ws, ws); loading = false;
-      restored = ws.getAllBlocks(false).length > 0; update();
-    }
-  } catch (e) { loading = false; }
-  if (!restored) showLesson(PyLessons[0].nr, true);
+  PyApp.on('view', (name) => { if (name === 'blocks') setTimeout(() => Blockly.svgResize(ws), 0); });
   window.addEventListener('resize', () => Blockly.svgResize(ws));
+
+  // ---------- Start (po załadowaniu wszystkich modułów) ----------
+  window.addEventListener('DOMContentLoaded', () => {
+    let saved = null, savedLesson = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); savedLesson = localStorage.getItem('pyklocki.lesson'); } catch (e) { /* brak dostępu */ }
+    let restored = false;
+    if (saved && saved.ws && saved.ws.blocks) {
+      try { Blockly.serialization.workspaces.load(saved.ws, ws); restored = ws.getAllBlocks(false).length > 0; } catch (e) { ws.clear(); }
+    }
+    PyApp.setLesson(savedLesson || (saved && saved.lesson) || PyLessons[0].nr, { keepBlocks: restored });
+    if (restored) update(); // snapshot pusty → przywrócona praca traktowana jako zmieniona
+    try { if (localStorage.getItem('pyklocki.big') === '1') $('btnBig').click(); } catch (e) { /* brak dostępu */ }
+    const hashView = location.hash.replace('#', '');
+    if (['editor', 'exercises', 'cheat'].includes(hashView) || (hashView === 'teacher' && PyApp.isTeacher)) PyApp.showView(hashView);
+  });
 })();
