@@ -580,3 +580,6 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
 @media (max-width: 760px) { .turtle-panel { transform: scale(.75); transform-origin: bottom right; } }
 @media print { .turtle-panel { display: none !important; } }
 .pt-q { white-space: pre-line; }
+.course-pick + .lesson-pick select { max-width: 21vw; min-width: 180px; }
+#btnClearAll { white-space: nowrap; }
+@media (max-width: 1600px) { .course-label { display: none; } }

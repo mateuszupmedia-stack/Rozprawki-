@@ -46,6 +46,10 @@ Przy pierwszym uruchomieniu pojawia się okno **„Wybierz klasę”**. Późnie
 
 Tematy wspólne (np. pętla for, Euklides) są w obu kursach. Nowe tematy licealne mają po 4 przykłady, 5–6 ćwiczeń i pełny materiał dla nauczyciela. Kursy i nowe lekcje są w pliku `js/lo-data.js`; kolejność tematów i grupy zmienisz w tablicy `PyCourses`. Robotykę (Arduino) pominięto, bo wymaga sprzętu.
 
+## Nowy uczeń – przycisk 🧹 Wyczyść
+
+Przycisk **🧹 Wyczyść** na górnym pasku usuwa z komputera wszystkie rozwiązania i postęp: klocki, kod w edytorze, szkice i wyniki ćwiczeń oraz postęp w trybie Lekcja. Zostają ustawienia komputera: wybrana klasa, temat, duży tekst i tryb nauczyciela. Kliknij go na koniec lekcji albo gdy przy komputerze siada kolejny uczeń.
+
 ## Grafika żółwia (turtle)
 
 Program z `import turtle` rysuje w okienku **🐢 Rysunek żółwia** (prawy dolny róg; ⤢ powiększa, ✕ zamyka) – działa w Klockach, Edytorze, Ćwiczeniach i Lekcji. W przyborniku jest kategoria **Żółw** (forward/backward, left/right, penup/pendown, kolory, wypełnianie, okrąg, goto). Temat **23. Grafika żółwia** (7 przykładów, 7 ćwiczeń) jest w kursach SP kl. 8 i LO kl. II jako temat dodatkowy. Ćwiczenia z żółwiem sprawdzają pozycję i kierunek żółwia na końcu programu.

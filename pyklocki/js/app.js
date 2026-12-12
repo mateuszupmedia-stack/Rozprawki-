@@ -99,6 +99,19 @@
     if (!dlg.open) dlg.showModal();
   }
   PyApp.chooseCourse = courseChooser;
+
+  // „🧹 Wyczyść” – nowy uczeń przy komputerze: usuwa rozwiązania, szkice i postęp.
+  // Zostają ustawienia komputera: wybrana klasa, temat, tryb nauczyciela, duży tekst.
+  const KEEP = ['pyklocki.course', 'pyklocki.lesson', 'pyklocki.teacher', 'pyklocki.big'];
+  $('btnClearAll').addEventListener('click', () => {
+    if (!confirm('Nowy uczeń?\n\nZostaną usunięte z tego komputera: wszystkie rozwiązania, klocki, kod w edytorze i postęp w lekcjach oraz ćwiczeniach.\n\nWybrana klasa i temat zostaną.')) return;
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('pyklocki.') && !KEEP.includes(k)).forEach((k) => localStorage.removeItem(k));
+      sessionStorage.clear();
+    } catch (e) { /* brak dostępu */ }
+    PyApp.clearing = true; // nic już nie zapisujemy przed przeładowaniem
+    location.href = location.pathname + location.search; // świeży start (bez #widoku)
+  });
   // zamknięcie okna (Esc) też zapamiętuje bieżącą klasę – okno nie wróci przy każdym uruchomieniu
   $('courseDialog').addEventListener('close', () => { try { if (!localStorage.getItem('pyklocki.course')) localStorage.setItem('pyklocki.course', currentCourse.id); } catch (e) { /* brak dostępu */ } });
   $('btnCourse').addEventListener('click', courseChooser);
@@ -408,6 +421,7 @@
 
   // ---------- Zapis / wczytywanie ----------
   function save() {
+    if (PyApp.clearing) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lesson: PyApp.lesson().nr, ws: Blockly.serialization.workspaces.save(ws) })); } catch (e) { /* brak miejsca */ }
   }
   function download(name, content, type) {
