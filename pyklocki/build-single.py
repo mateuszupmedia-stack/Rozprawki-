@@ -47,6 +47,8 @@ def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     css = (ROOT / "style.css").read_text(encoding="utf-8")
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>")
+    # logo i ikona karty – osadzone w pliku
+    html = re.sub(r'(src|href)="(img/[\w.-]+\.png)"', lambda m: f'{m.group(1)}="data:image/png;base64,{base64.b64encode((ROOT / m.group(2)).read_bytes()).decode()}"', html)
     html = re.sub(r'<script src="([^"]+)"></script>', lambda m: inline_script(m.group(1)), html)
     OUT.write_text(html, encoding="utf-8")
     print(f"Zapisano {OUT.name} ({OUT.stat().st_size / 1024 / 1024:.1f} MB)")
