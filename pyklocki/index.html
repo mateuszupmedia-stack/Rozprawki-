@@ -21,12 +21,23 @@
       <button type="button" class="view-tab" data-view="cheat">📘 Ściągawka</button>
       <button type="button" class="view-tab teacher-only" data-view="teacher" hidden>🎓 Nauczyciel</button>
     </nav>
+    <div class="course-pick">
+      <button type="button" class="btn ghost" id="btnCourse" title="Wybierz klasę">🏫</button>
+      <label for="courseSelect" class="course-label">Klasa:</label>
+      <select id="courseSelect"></select>
+    </div>
     <label class="lesson-pick">
       <span class="sr-only">Temat lekcji</span>
       <select id="lessonSelect" aria-label="Temat lekcji"></select>
     </label>
     <button type="button" class="btn ghost" id="btnBig" title="Duży tekst – do rzutnika" aria-pressed="false">A+</button>
   </header>
+
+  <dialog class="course-dialog" id="courseDialog" aria-labelledby="courseDialogTitle">
+    <h2 id="courseDialogTitle">Wybierz klasę</h2>
+    <p class="muted">Lekcje i ćwiczenia dopasują się do wybranej klasy. Zmienisz ją w każdej chwili – pole „Klasa” u góry.</p>
+    <div class="course-cards" id="courseCards"></div>
+  </dialog>
 
   <!-- ==================== LEKCJA KROK PO KROKU ==================== -->
   <main class="view active path-view" id="view-path" data-status="work">
@@ -201,6 +212,7 @@
   <script src="js/lessons.js"></script>
   <script src="js/exercises-data.js"></script>
   <script src="js/teacher-data.js"></script>
+  <script src="js/lo-data.js"></script>
   <script src="js/path-data.js"></script>
   <script src="js/app.js"></script>
   <script src="js/textmode.js"></script>

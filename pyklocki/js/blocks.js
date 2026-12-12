@@ -100,7 +100,7 @@
     { type: 'py_list_append', message0: '%1 .append( %2 )', args0: [F('LIST', 'lista'), V('VALUE')], inputsInline: true, ...stmt, colour: C.list, extensions: ['py_names'], tooltip: 'Dodaje element na koniec listy.' },
     { type: 'py_list_sort', message0: '%1 .sort()', args0: [F('LIST', 'lista')], ...stmt, colour: C.list, extensions: ['py_names'], tooltip: 'Sortuje listę rosnąco.' },
     { type: 'py_list_swap', message0: 'zamień w %1 : [ %2 ] ⇄ [ %3 ]', args0: [F('LIST', 'lista'), V('I'), V('J')], inputsInline: true, ...stmt, colour: C.list, extensions: ['py_names'], tooltip: 'Zamienia miejscami dwa elementy listy.' },
-    { type: 'py_func', message0: '%1 ( %2 )', args0: [DD('FUNC', ['len', 'sum', 'min', 'max', 'abs', 'sorted', 'round']), V('VALUE')], inputsInline: true, output: null, colour: C.list, tooltip: 'Wbudowane funkcje Pythona: len – długość, sum – suma, min, max, abs – wartość bezwzględna, sorted – posortowana kopia, round – zaokrąglenie.' },
+    { type: 'py_func', message0: '%1 ( %2 )', args0: [DD('FUNC', ['len', 'sum', 'min', 'max', 'abs', 'sorted', 'round', 'ord', 'chr', 'bin', 'hex']), V('VALUE')], inputsInline: true, output: null, colour: C.list, tooltip: 'Wbudowane funkcje Pythona: len – długość, sum – suma, min, max, abs – wartość bezwzględna, sorted – posortowana kopia, round – zaokrąglenie, ord – kod znaku, chr – znak o kodzie, bin / hex – zapis dwójkowy / szesnastkowy.' },
     { type: 'py_in', message0: '%1 in %2', args0: [V('A'), V('B')], inputsInline: true, output: null, colour: C.logic, tooltip: 'Czy element występuje w liście? (True/False)' },
 
     // Zaawansowane
@@ -215,7 +215,8 @@
       case 'py_func': {
         const f = b.getFieldValue('FUNC'), x = c('VALUE');
         return ({ len: 'długość (liczbę elementów) ' + x, sum: 'sumę elementów ' + x, min: 'najmniejszy element ' + x, max: 'największy element ' + x,
-          abs: 'wartość bezwzględną ' + x, sorted: 'posortowaną rosnąco kopię ' + x, round: x + ' zaokrąglone do całości' })[f];
+          abs: 'wartość bezwzględną ' + x, sorted: 'posortowaną rosnąco kopię ' + x, round: x + ' zaokrąglone do całości',
+          ord: 'kod znaku ' + x + ' (np. ord("a") = 97)', chr: 'znak o kodzie ' + x + ' (np. chr(97) = "a")', bin: 'zapis dwójkowy liczby ' + x, hex: 'zapis szesnastkowy liczby ' + x })[f];
       }
       default: return 'wartość ' + gen.blockToCode(b)[0];
     }

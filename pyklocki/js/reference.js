@@ -103,8 +103,8 @@
     const exs = PyExercises.filter((e) => e.lesson === lesson.nr);
     $('teacherDoc').innerHTML = `
       <header class="doc-head">
-        <h1>🎓 Panel nauczyciela – lekcja ${lesson.nr}</h1>
-        <p class="doc-sub">${esc(lesson.title)} · temat zmieniasz w menu u góry</p>
+        <h1>🎓 Panel nauczyciela – ${esc(PyApp.lessonLabel(lesson))}</h1>
+        <p class="doc-sub">${esc(PyApp.lessonGroup(lesson))} · temat zmieniasz w menu u góry</p>
         <div class="doc-actions">
           <button type="button" class="btn small ghost" id="tPrint">🖨 Drukuj klucz odpowiedzi</button>
           <a class="btn small ghost" href="?uczen">Ukryj panel na tym komputerze</a>

@@ -53,7 +53,7 @@
   // ---------- przykłady z bieżącej lekcji ----------
   function fillExamples(lesson) {
     const sel = $('edExamples');
-    sel.innerHTML = `<option value="">📂 Wczytaj przykład z lekcji ${lesson.nr}…</option>` +
+    sel.innerHTML = `<option value="">📂 Wczytaj przykład z lekcji ${PyApp.lessonNo(lesson)}…</option>` +
       lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('');
   }
   PyApp.on('lesson', fillExamples);

@@ -33,7 +33,7 @@
   // ---------- lista ćwiczeń ----------
   function renderList() {
     const lesson = PyApp.lesson(); const list = forLesson(lesson.nr);
-    $('exLessonTitle').textContent = lesson.nr + '. ' + lesson.title;
+    $('exLessonTitle').textContent = PyApp.lessonLabel(lesson);
     const done = list.filter((e) => progress[e.id] && progress[e.id].done).length;
     $('exProgressBar').style.width = (list.length ? done / list.length * 100 : 0) + '%';
     $('exProgressText').textContent = `Wykonane: ${done} z ${list.length}`;
@@ -44,8 +44,9 @@
         <span><span class="ex-item-title">${esc(ex.title)}</span><span class="ex-item-type">${TYPES[ex.type].name}</span></span>
         <span class="ex-check" aria-label="${s.done ? 'wykonane' : 'do zrobienia'}">${s.done ? '✓' : ''}</span></button></li>`;
     }).join('');
-    const all = PyExercises.length, allDone = PyExercises.filter((e) => progress[e.id] && progress[e.id].done).length;
-    $('exTotal').innerHTML = `Wszystkie tematy: <b>${allDone}</b> / ${all} ćwiczeń<br><button type="button" class="linklike" id="exReset">wyczyść mój postęp</button>`;
+    const inCourse = PyExercises.filter((e) => PyApp.inCourse(e.lesson));
+    const all = inCourse.length, allDone = inCourse.filter((e) => progress[e.id] && progress[e.id].done).length;
+    $('exTotal').innerHTML = `${PyUtil.esc(PyApp.course().short)} – wszystkie tematy: <b>${allDone}</b> / ${all} ćwiczeń<br><button type="button" class="linklike" id="exReset">wyczyść mój postęp</button>`;
     $('exReset').addEventListener('click', () => { if (confirm('Usunąć zapisany postęp we wszystkich ćwiczeniach?')) { progress = {}; saveProgress(); renderList(); if (current) open(current); } });
   }
   $('exList').addEventListener('click', (e) => { const b = e.target.closest('.ex-item'); if (b) open(PyExercises.find((x) => x.id === b.dataset.id)); });

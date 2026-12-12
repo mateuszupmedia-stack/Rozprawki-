@@ -17,13 +17,41 @@
   let currentLesson = PyLessons[0];
   let currentView = 'path';
 
+  // ---------- Kursy (wybór klasy) ----------
+  const COURSES = window.PyCourses || [{ id: 'all', short: 'Wszystkie', name: 'Wszystkie lekcje', numbering: 'nr', lessons: PyLessons.map((l) => ({ nr: l.nr })) }];
+  let currentCourse = COURSES[0];
+  try { currentCourse = COURSES.find((c) => c.id === localStorage.getItem('pyklocki.course')) || COURSES[0]; } catch (e) { /* brak dostępu */ }
+  const byNr = (nr) => PyLessons.find((l) => l.nr === +nr);
+  const courseLessons = (c) => (c || currentCourse).lessons.map((x) => byNr(x.nr)).filter(Boolean);
+  const inCourse = (nr, c) => (c || currentCourse).lessons.some((x) => x.nr === +nr);
+
   const PyApp = window.PyApp = {
     lesson: () => currentLesson,
     view: () => currentView,
     on(ev, fn) { listeners[ev].push(fn); },
+    courses: COURSES,
+    course: () => currentCourse,
+    courseLessons: () => courseLessons(),
+    inCourse: (nr) => inCourse(nr),
+    // numer wyświetlany: w SP – numer lekcji, w LO – kolejny temat w kursie
+    lessonNo(l) {
+      if (currentCourse.numbering !== 'index') return String(l.nr);
+      const i = currentCourse.lessons.findIndex((x) => x.nr === l.nr);
+      return i < 0 ? String(l.nr) : String(i + 1);
+    },
+    lessonLabel(l) { return PyApp.lessonNo(l) + '. ' + l.title; },
+    lessonGroup(l) { const x = currentCourse.lessons.find((y) => y.nr === l.nr); return (x && x.group) || l.group; },
+    nextLesson(l) { const list = courseLessons(); const i = list.indexOf(l); return i >= 0 ? list[i + 1] || null : null; },
+    setCourse(id) {
+      currentCourse = COURSES.find((c) => c.id === id) || COURSES[0];
+      try { localStorage.setItem('pyklocki.course', currentCourse.id); } catch (e) { /* brak dostępu */ }
+      $('courseSelect').value = currentCourse.id;
+      fillLessonSelect();
+      PyApp.setLesson(inCourse(currentLesson.nr) ? currentLesson.nr : courseLessons()[0].nr);
+    },
     // opts.keepBlocks – nie podmieniaj klocków (np. przy przywracaniu pracy)
     setLesson(nr, opts) {
-      currentLesson = PyLessons.find((l) => l.nr === +nr) || PyLessons[0];
+      currentLesson = (inCourse(nr) && byNr(nr)) || courseLessons()[0] || PyLessons[0];
       $('lessonSelect').value = currentLesson.nr;
       try { localStorage.setItem('pyklocki.lesson', currentLesson.nr); } catch (e) { /* brak dostępu */ }
       listeners.lesson.forEach((fn) => fn(currentLesson, opts || {}));
@@ -43,14 +71,37 @@
     }
   };
 
-  (function fillLessonSelect() {
+  function fillLessonSelect() {
     const sel = $('lessonSelect'); const groups = {};
-    PyLessons.forEach((l) => {
-      if (!groups[l.group]) { groups[l.group] = document.createElement('optgroup'); groups[l.group].label = l.group; sel.appendChild(groups[l.group]); }
-      const o = document.createElement('option'); o.value = l.nr; o.textContent = l.nr + '. ' + l.title; groups[l.group].appendChild(o);
+    sel.innerHTML = '';
+    courseLessons().forEach((l) => {
+      const g = PyApp.lessonGroup(l);
+      if (!groups[g]) { groups[g] = document.createElement('optgroup'); groups[g].label = g; sel.appendChild(groups[g]); }
+      const o = document.createElement('option'); o.value = l.nr; o.textContent = PyApp.lessonLabel(l); groups[g].appendChild(o);
     });
-    sel.addEventListener('change', () => PyApp.setLesson(sel.value));
+  }
+  (function initSelects() {
+    const cs = $('courseSelect');
+    COURSES.forEach((c) => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.short; o.title = c.name; cs.appendChild(o); });
+    cs.value = currentCourse.id;
+    cs.addEventListener('change', () => PyApp.setCourse(cs.value));
+    fillLessonSelect();
+    $('lessonSelect').addEventListener('change', () => PyApp.setLesson($('lessonSelect').value));
   })();
+
+  // Ekran powitalny „Wybierz klasę” – przy pierwszym uruchomieniu (lub przyciskiem 🏫)
+  function courseChooser() {
+    const dlg = $('courseDialog');
+    $('courseCards').innerHTML = COURSES.map((c) => '<button type="button" class="course-card' + (c.id === currentCourse.id ? ' cur' : '') + '" data-course="' + c.id + '">' +
+      '<span class="cc-icon" aria-hidden="true">' + (c.icon || '📚') + '</span><b>' + esc(c.name) + '</b><span class="cc-desc">' + esc(c.desc || '') + '</span>' +
+      '<span class="cc-count">' + courseLessons(c).length + ' tematów</span></button>').join('');
+    $('courseCards').querySelectorAll('.course-card').forEach((b) => b.addEventListener('click', () => { dlg.close(); PyApp.setCourse(b.dataset.course); }));
+    if (!dlg.open) dlg.showModal();
+  }
+  PyApp.chooseCourse = courseChooser;
+  // zamknięcie okna (Esc) też zapamiętuje bieżącą klasę – okno nie wróci przy każdym uruchomieniu
+  $('courseDialog').addEventListener('close', () => { try { if (!localStorage.getItem('pyklocki.course')) localStorage.setItem('pyklocki.course', currentCourse.id); } catch (e) { /* brak dostępu */ } });
+  $('btnCourse').addEventListener('click', courseChooser);
 
   document.querySelectorAll('.view-tab').forEach((t) => t.addEventListener('click', () => PyApp.showView(t.dataset.view)));
 
@@ -131,6 +182,14 @@
         L('len, sum, min, max…'), K('py_func', { VALUE: get('lista') }),
         L('Czy element jest w liście?'), K('py_in', { A: num(5), B: get('lista') })
       ] },
+      { kind: 'category', name: 'Teksty', colour: C.val, contents: [
+        L('Tekst'), K('py_text'),
+        L('Długość tekstu, kod znaku (ord), znak o kodzie (chr)'), K('py_func', { VALUE: get('napis') }, { FUNC: 'len' }), K('py_func', { VALUE: txt('a') }, { FUNC: 'ord' }), K('py_func', { VALUE: num(97) }, { FUNC: 'chr' }),
+        L('Znak o indeksie'), K('py_list_get', { INDEX: num(0) }, { LIST: 'napis' }),
+        L('Dla każdego znaku w tekście'), K('py_for_each', { LIST: get('napis') }, { VAR: 'znak' }),
+        L('Łączenie tekstów'), K('py_arith', { A: get('wynik'), B: get('znak') }, { OP: '+' }),
+        L('Porównanie tekstów'), K('py_compare', { A: get('a'), B: get('b') }, { OP: '<' })
+      ] },
       { kind: 'sep' },
       { kind: 'category', name: 'Własny kod', colour: C.adv, contents: [
         L('Instrukcja wpisana ręcznie'), K('py_raw'), L('Wyrażenie wpisane ręcznie'), K('py_raw_expr')
@@ -172,8 +231,8 @@
 
   // ---------- Panel lekcji ----------
   function showLesson(lesson, loadFirst) {
-    $('lessonNr').textContent = lesson.nr;
-    $('lessonGroup').textContent = lesson.group;
+    $('lessonNr').textContent = PyApp.lessonNo(lesson);
+    $('lessonGroup').textContent = PyApp.lessonGroup(lesson);
     $('lessonTitle').textContent = lesson.title;
     $('lessonGoal').textContent = lesson.goal;
     $('lessonTheory').innerHTML = lesson.theory.map((t) => '<li>' + t + '</li>').join('');
@@ -383,7 +442,10 @@
     if (saved && saved.ws && saved.ws.blocks) {
       try { Blockly.serialization.workspaces.load(saved.ws, ws); restored = ws.getAllBlocks(false).length > 0; } catch (e) { ws.clear(); }
     }
-    PyApp.setLesson(savedLesson || (saved && saved.lesson) || PyLessons[0].nr, { keepBlocks: restored });
+    PyApp.setLesson(savedLesson || (saved && saved.lesson) || courseLessons()[0].nr, { keepBlocks: restored });
+    let chosen = null;
+    try { chosen = localStorage.getItem('pyklocki.course'); } catch (e) { /* brak dostępu */ }
+    if (!chosen && COURSES.length > 1) courseChooser();
     if (restored) update(); // snapshot pusty → przywrócona praca traktowana jako zmieniona
     try { if (localStorage.getItem('pyklocki.big') === '1') $('btnBig').click(); } catch (e) { /* brak dostępu */ }
     const hashView = location.hash.replace('#', '');

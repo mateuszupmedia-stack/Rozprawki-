@@ -34,7 +34,19 @@ Po zmianach w kodzie odbuduj go poleceniem `python3 build-single.py`.
 Wystarczy otworzyć `pyklocki/index.html` w przeglądarce (Chrome, Edge, Firefox). Działa **offline** – wszystkie biblioteki są w folderze `vendor/`.
 Można też wrzucić folder `pyklocki/` na dowolny hosting (GitHub Pages, serwer szkolny).
 
-## Lekcje i przykłady (14 tematów, 67 przykładów)
+## Wybór klasy
+
+Przy pierwszym uruchomieniu pojawia się okno **„Wybierz klasę”**. Później klasę zmienia się polem **Klasa** (albo przyciskiem 🏫) na górnym pasku. Lista tematów, ścieżka „Lekcja”, ćwiczenia i licznik postępu pokazują tylko tematy wybranej klasy. Wybór zapamiętuje się na danym komputerze.
+
+| Klasa | Tematy |
+|-------|--------|
+| **SP kl. 8** | lekcje 9–22 (numeracja jak w planie) |
+| **LO kl. II** (zakres podstawowy) | 1. Systemy liczbowe · 2. Specyfikacja zadania i testowanie · 3–6. Pierwszy program, zmienne, if, for · 7. Funkcje · 8. Listy |
+| **LO kl. III** (zakres podstawowy) | 1. Porównywanie tekstów · 2. Wyszukiwanie wzorca (naiwne) · 3. Szyfr Cezara · 4. Podzielność i liczby pierwsze · 5. NWD/NWW (Euklides) · 6. Sortowanie przez wstawianie · 7. Sortowanie bąbelkowe + porównanie sortowań · 8. Sortowanie przez wybieranie · 9. Ciąg Fibonacciego · 10. Testowanie i debugowanie |
+
+Tematy wspólne (np. pętla for, Euklides) są w obu kursach. Nowe tematy licealne mają po 4 przykłady, 5–6 ćwiczeń i pełny materiał dla nauczyciela. Kursy i nowe lekcje są w pliku `js/lo-data.js`; kolejność tematów i grupy zmienisz w tablicy `PyCourses`. Robotykę (Arduino) pominięto, bo wymaga sprzętu.
+
+## Lekcje szkoły podstawowej (14 tematów, 67 przykładów)
 
 | Nr | Temat | Przykłady |
 |----|-------|-----------|
@@ -73,6 +85,7 @@ pyklocki/
 ├── js/lessons.js        – lekcje, teoria i przykłady
 ├── js/exercises-data.js – ćwiczenia (łatwo dopisać własne)
 ├── js/teacher-data.js   – plan lekcji, błędy, pytania, rozwiązania
+├── js/lo-data.js        – tematy liceum (kl. II i III) + kursy do wyboru klasy
 ├── js/app.js            – nawigacja + tryb Klocki
 ├── js/textmode.js       – tryb Edytor i terminal
 ├── js/exercises.js      – tryb Ćwiczenia

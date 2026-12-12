@@ -84,7 +84,7 @@
     path = buildPath(lesson);
     cur = Math.min(L().cur || 0, path.steps.length - 1);
     if (!canGo(cur)) cur = firstUndone();
-    $('ptNr').textContent = lesson.nr;
+    $('ptNr').textContent = PyApp.lessonNo(lesson);
     $('ptTitle').textContent = lesson.title;
     $('ptIntro').textContent = path.intro || '';
     openStep(cur);
@@ -626,7 +626,7 @@
     const sure = preds.filter((x) => x.st.conf === 3); const sureWrong = sure.filter((x) => !x.st.predOk).length;
     const helped = steps.filter((x) => x.st.sol || x.st.helped || x.st.teacher).length;
     const hints = steps.reduce((a, x) => a + (x.st.hints || 0), 0);
-    const ix = PyLessons.findIndex((l) => l.nr === lesson.nr); const next = PyLessons[ix + 1];
+    const next = PyApp.nextLesson(lesson);
     body.innerHTML = `<div class="pt-stats">
         <div><b>${done}/${steps.length}</b><span>kroków zaliczonych</span></div>
         <div><b>${stars}/${preds.length}</b><span>trafionych prognoz</span></div>
@@ -640,7 +640,7 @@
         <button type="button" class="btn ghost" data-go="exercises">✅ Dodatkowe ćwiczenia z tematu</button>
         <button type="button" class="btn ghost" data-go="blocks">🧩 Swobodne klocki</button>
         <button type="button" class="btn ghost" data-go="editor">⌨️ Edytor</button>
-        ${next ? `<button type="button" class="btn accent" data-next="${next.nr}">Następna lekcja: ${next.nr}. ${esc(next.title)} →</button>` : ''}
+        ${next ? `<button type="button" class="btn accent" data-next="${next.nr}">Następna lekcja: ${esc(PyApp.lessonLabel(next))} →</button>` : ''}
       </div>`;
     body.querySelector('.pt-self').addEventListener('click', (e) => {
       const b = e.target.closest('[data-v]'); if (!b) return;

@@ -175,6 +175,7 @@ window.PyTeacher = {
 /* Wskazówki ogólne dla nauczyciela */
 window.PyTeacherGuide = [
   ['Lekcja krok po kroku (zalecane)', 'Zakładka 🧭 Lekcja prowadzi ucznia metodą PRIMM: rozgrzewka → przykład z etapami → przewiduj → zbadaj → zmień → klocki → sprawdź kod od AI → napisz sam (bez wklejania) → samoocena. Kolor paska u góry widać z daleka: zielony – zaliczone, żółty – pracuje, czerwony – utknął.'],
+  ['Wybór klasy', 'Na górnym pasku pole „Klasa” (albo 🏫): SP kl. 8, LO kl. II, LO kl. III. Tematy, ćwiczenia i ścieżki dopasowują się do klasy. Na komputerach w pracowni wybierz klasę raz na początku lekcji – wybór się zapamiętuje.'],
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – pojawią się klocki, kod i wyjaśnienia. Przy rzutniku włącz „Duży tekst” (przycisk A+).'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
