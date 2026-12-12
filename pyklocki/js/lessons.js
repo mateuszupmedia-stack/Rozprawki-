@@ -77,6 +77,10 @@
   // Program = lista łańcuchów (każdy łańcuch to tablica instrukcji)
   const P = (...chains) => chains.map((c) => chain(c.map(clone)));
 
+  // udostępnione dla trybu „Lekcja krok po kroku” (klocki startowe w zadaniach)
+  window.PyDSL = { B, P, n, t, v, T, Fa, ar, cmp, and, or, not, inp, inpInt, int, str, rnd, list, emptyList, zeros, lget, fn, callE, inL, rawE,
+    print, print2, print3, comment, set, chg, ifb, ifelse, ifelif, forN, forR, forR3, forEach, whileb, brk, def, ret, call, lset, lchg, append, sort, swap };
+
   // =========================================================
   //  LEKCJE
   // =========================================================

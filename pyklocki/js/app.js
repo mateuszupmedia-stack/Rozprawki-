@@ -138,6 +138,7 @@
     ]
   };
 
+  PyApp.toolbox = toolbox;
   const ws = Blockly.inject('blocklyDiv', {
     toolbox,
     renderer: 'zelos',
@@ -147,7 +148,7 @@
     zoom: { controls: true, wheel: true, startScale: 0.8, maxScale: 2, minScale: 0.4, scaleSpeed: 1.15 },
     grid: { spacing: 24, length: 2, colour: '#e3e8ef', snap: true },
     move: { scrollbars: true, drag: true, wheel: false },
-    theme: Blockly.Theme.defineTheme('pyklocki', {
+    theme: PyApp.blocklyTheme = Blockly.Theme.defineTheme('pyklocki', {
       base: Blockly.Themes.Classic,
       componentStyles: { workspaceBackgroundColour: '#f8fafc', toolboxBackgroundColour: '#ffffff', toolboxForegroundColour: '#1f2937', flyoutBackgroundColour: '#eef2f7', flyoutForegroundColour: '#334155', flyoutOpacity: 0.97, scrollbarColour: '#cbd5e1' },
       fontStyle: { family: 'ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif', size: 11 }
@@ -381,6 +382,6 @@
     if (restored) update(); // snapshot pusty → przywrócona praca traktowana jako zmieniona
     try { if (localStorage.getItem('pyklocki.big') === '1') $('btnBig').click(); } catch (e) { /* brak dostępu */ }
     const hashView = location.hash.replace('#', '');
-    if (['editor', 'exercises', 'cheat'].includes(hashView) || (hashView === 'teacher' && PyApp.isTeacher)) PyApp.showView(hashView);
+    if (['blocks', 'editor', 'exercises', 'cheat'].includes(hashView) || (hashView === 'teacher' && PyApp.isTeacher)) PyApp.showView(hashView);
   });
 })();
