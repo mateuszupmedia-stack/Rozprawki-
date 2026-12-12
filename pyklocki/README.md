@@ -22,6 +22,10 @@ Przycisk **A+** powiększa tekst – przydaje się przy rzutniku.
 
 ## Uruchomienie
 
+**Najprościej:** plik `PyKlocki.html` – jeden plik z całą aplikacją. Otwórz go dwuklikiem, wyślij uczniom (Teams, Classroom, mail) albo wgraj na pendrive. Działa bez internetu.
+Po zmianach w kodzie odbuduj go poleceniem `python3 build-single.py`.
+
+
 Wystarczy otworzyć `pyklocki/index.html` w przeglądarce (Chrome, Edge, Firefox). Działa **offline** – wszystkie biblioteki są w folderze `vendor/`.
 Można też wrzucić folder `pyklocki/` na dowolny hosting (GitHub Pages, serwer szkolny).
 
