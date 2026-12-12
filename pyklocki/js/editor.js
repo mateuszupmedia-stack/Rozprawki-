@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – prosty edytor kodu Pythona (bez bibliotek):
+   PY Blocks – prosty edytor kodu Pythona (bez bibliotek):
    numery linii, kolorowanie, Tab = 4 spacje, auto-wcięcia.
    ========================================================= */
 (function () {

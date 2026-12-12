@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – ćwiczenia do lekcji 9–22.
+   PY Blocks – ćwiczenia do lekcji 9–22.
    Typy:
      quiz     – pytanie ABCD (correct = indeks odpowiedzi)
      predict  – „Co wypisze program?” (wynik liczony automatycznie)

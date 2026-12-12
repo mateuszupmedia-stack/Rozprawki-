@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Buduje jeden samodzielny plik PyKlocki.html (wszystkie skrypty, style
+Buduje jeden samodzielny plik PYBlocks.html (wszystkie skrypty, style
 i grafiki w środku). Plik można otworzyć dwuklikiem, wysłać mailem
 lub wrzucić na dysk – działa bez internetu.
 
@@ -12,7 +12,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent
-OUT = ROOT / "PyKlocki.html"
+OUT = ROOT / "PYBlocks.html"
 MEDIA = ROOT / "vendor" / "media"
 
 

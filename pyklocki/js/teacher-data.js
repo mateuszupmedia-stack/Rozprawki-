@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – materiały dla nauczyciela:
+   PY Blocks – materiały dla nauczyciela:
    plan lekcji, typowe błędy, pytania do klasy (z odpowiedziami)
    oraz rozwiązania zadań „Spróbuj samodzielnie” (po kolei
    dla każdego przykładu z lekcji).
@@ -17,7 +17,7 @@ window.PyTeacher = {
     ]
   },
   10: {
-    plan: ['5 min – czym jest IDLE: okno Shell (>>>) i edytor plików (Plik → Nowy plik, F5).', '10 min – print w PyKlocki, potem ten sam kod w IDLE lub w zakładce Edytor.', '10 min – tekst a liczba: print("2 + 3") vs print(2 + 3).', '15 min – ćwiczenia: popraw błędy, wizytówka.', '5 min – komentarze # i podsumowanie.'],
+    plan: ['5 min – czym jest IDLE: okno Shell (>>>) i edytor plików (Plik → Nowy plik, F5).', '10 min – print w PY Blocks, potem ten sam kod w IDLE lub w zakładce Edytor.', '10 min – tekst a liczba: print("2 + 3") vs print(2 + 3).', '15 min – ćwiczenia: popraw błędy, wizytówka.', '5 min – komentarze # i podsumowanie.'],
     errors: ['Brak cudzysłowu lub tylko jeden cudzysłów: print("Ala).', 'Print z wielkiej litery – Python rozróżnia wielkość liter.', 'Polskie cudzysłowy „ ” zamiast " " (np. po skopiowaniu z Worda).', 'Brak nawiasów: print "tekst" (tak było w starym Pythonie 2).'],
     questions: [['Co wypisze print("5 + 5")?', 'Tekst 5 + 5 – w cudzysłowie nic nie jest liczone.'], ['Do czego służy #?', 'Do komentarzy – Python pomija resztę linii.'], ['Jak uruchomić program w IDLE?', 'Zapisać plik i nacisnąć F5 (Run → Run Module).']],
     tasks: [
@@ -174,6 +174,8 @@ window.PyTeacher = {
 
 /* Wskazówki ogólne dla nauczyciela */
 window.PyTeacherGuide = [
+  ['Lekcja krok po kroku (zalecane)', 'Zakładka 🧭 Lekcja prowadzi ucznia metodą PRIMM: rozgrzewka → przykład z etapami → przewiduj → zbadaj → zmień → klocki → sprawdź kod od AI → napisz sam (bez wklejania) → samoocena. Kolor paska u góry widać z daleka: zielony – zaliczone, żółty – pracuje, czerwony – utknął.'],
+  ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – pojawią się klocki, kod i wyjaśnienia. Przy rzutniku włącz „Duży tekst” (przycisk A+).'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
   ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „Śledź krok po kroku” pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],

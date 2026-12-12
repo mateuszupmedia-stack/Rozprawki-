@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – powłoka aplikacji (zakładki, wybór lekcji,
+   PY Blocks – powłoka aplikacji (zakładki, wybór lekcji,
    tryb dużego tekstu) oraz tryb KLOCKI.
    ========================================================= */
 (function () {
@@ -15,7 +15,7 @@
   // =========================================================
   const listeners = { lesson: [], view: [] };
   let currentLesson = PyLessons[0];
-  let currentView = 'blocks';
+  let currentView = 'path';
 
   const PyApp = window.PyApp = {
     lesson: () => currentLesson,
@@ -350,7 +350,7 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   PyApp.download = download;
-  $('btnSave').addEventListener('click', () => download('projekt-pyklocki.json', JSON.stringify({ app: 'PyKlocki', lesson: PyApp.lesson().nr, ws: Blockly.serialization.workspaces.save(ws) }, null, 1), 'application/json'));
+  $('btnSave').addEventListener('click', () => download('projekt-pyblocks.json', JSON.stringify({ app: 'PY Blocks', lesson: PyApp.lesson().nr, ws: Blockly.serialization.workspaces.save(ws) }, null, 1), 'application/json'));
   $('btnDownloadPy').addEventListener('click', () => download('program.py', PyBlocks.analyze(ws).code, 'text/x-python'));
   $('btnToEditor').addEventListener('click', () => { if (PyApp.openInEditor) PyApp.openInEditor(PyBlocks.analyze(ws).code); });
   $('btnOpen').addEventListener('click', () => $('fileInput').click());
@@ -359,7 +359,7 @@
     try {
       const data = JSON.parse(await f.text());
       Blockly.serialization.workspaces.load(data.ws || data, ws); takeSnapshot(); update();
-    } catch (err) { alert('Nie udało się wczytać pliku. Czy to na pewno projekt PyKlocki (.json)?'); }
+    } catch (err) { alert('Nie udało się wczytać pliku. Czy to na pewno projekt PY Blocks (.json)?'); }
     e.target.value = '';
   });
   $('btnNew').addEventListener('click', () => {
@@ -367,7 +367,12 @@
     ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
   });
 
-  PyApp.on('view', (name) => { if (name === 'blocks') setTimeout(() => Blockly.svgResize(ws), 0); });
+  // obszar klocków powstaje w ukrytym widoku – przy pierwszym pokazaniu przeliczamy rozmiar i centrujemy
+  let blocksShown = false;
+  PyApp.on('view', (name) => {
+    if (name !== 'blocks') return;
+    setTimeout(() => { Blockly.svgResize(ws); if (!blocksShown) { blocksShown = true; ws.scrollCenter(); } }, 0);
+  });
   window.addEventListener('resize', () => Blockly.svgResize(ws));
 
   // ---------- Start (po załadowaniu wszystkich modułów) ----------

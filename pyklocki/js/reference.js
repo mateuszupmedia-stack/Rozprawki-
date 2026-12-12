@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – ŚCIĄGAWKA (Python dla klasy 8) i PANEL NAUCZYCIELA
+   PY Blocks – ŚCIĄGAWKA (Python dla klasy 8) i PANEL NAUCZYCIELA
    (plan lekcji, typowe błędy, pytania, klucz odpowiedzi).
    ========================================================= */
 (function () {
@@ -76,10 +76,10 @@
         <table class="err-table"><thead><tr><th>Komunikat</th><th>Co to znaczy</th><th>Jak poprawić</th></tr></thead>
         <tbody>${ERRORS.map((e) => `<tr><td><code>${esc(e[0])}</code></td><td>${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}</tbody></table></section>
       <section class="doc-sec" id="cs-idle"><h2>Praca w IDLE (Python na komputerze)</h2>
-        <ul><li><b>Shell</b> (okno z <code>&gt;&gt;&gt;</code>) – szybkie próby, jak zakładka <i>Terminal</i> w edytorze PyKlocki.</li>
+        <ul><li><b>Shell</b> (okno z <code>&gt;&gt;&gt;</code>) – szybkie próby, jak zakładka <i>Terminal</i> w edytorze PY Blocks.</li>
         <li><b>Nowy program:</b> File → New File, napisz kod, zapisz (Ctrl+S) jako <code>nazwa.py</code>.</li>
         <li><b>Uruchom:</b> F5 (Run → Run Module). Wynik pojawi się w oknie Shell.</li>
-        <li>Kod z PyKlocki przeniesiesz przyciskiem <b>Pobierz .py</b> / <b>Zapisz .py</b> albo kopiując go.</li></ul></section>`;
+        <li>Kod z PY Blocks przeniesiesz przyciskiem <b>Pobierz .py</b> / <b>Zapisz .py</b> albo kopiując go.</li></ul></section>`;
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.open-ed'); if (b) PyApp.openInEditor(b.dataset.code);
@@ -109,7 +109,7 @@
           <button type="button" class="btn small ghost" id="tPrint">🖨 Drukuj klucz odpowiedzi</button>
           <a class="btn small ghost" href="?uczen">Ukryj panel na tym komputerze</a>
         </div>
-        <details class="guide"><summary>Jak korzystać z PyKlocki na lekcji (instrukcja)</summary>
+        <details class="guide"><summary>Jak korzystać z PY Blocks na lekcji (instrukcja)</summary>
           <dl>${window.PyTeacherGuide.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
           <dt>Dostęp do panelu</dt><dd>Panel otwiera adres z dopiskiem <code>?nauczyciel</code> (np. <code>index.html?nauczyciel</code>). Na tym komputerze będzie widoczny do kliknięcia „Ukryj panel”. To nie jest zabezpieczenie hasłem – nie udostępniaj uczniom tego adresu.</dd></dl>
         </details>

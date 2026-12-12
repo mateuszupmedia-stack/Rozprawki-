@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – tryb EDYTOR: zwykły kod Pythona, konsola,
+   PY Blocks – tryb EDYTOR: zwykły kod Pythona, konsola,
    terminal interaktywny (>>>) i śledzenie zmiennych.
    ========================================================= */
 (function () {

@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – wspólne narzędzia:
+   PY Blocks – wspólne narzędzia:
    - PyUtil: escapowanie, kolorowanie składni, podpowiedzi błędów
    - PyRunner: uruchamianie Pythona (Skulpt), testy, śledzenie, REPL
    - PyConsole: konsola z obsługą input()

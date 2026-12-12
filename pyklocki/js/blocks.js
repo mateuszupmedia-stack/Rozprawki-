@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – definicje klocków, generator Pythona,
+   PY Blocks – definicje klocków, generator Pythona,
    wyjaśnienia linijek i dane do schematu blokowego.
    ========================================================= */
 (function () {

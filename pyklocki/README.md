@@ -1,17 +1,22 @@
-# PyKlocki – nauka Pythona w klasie 8
+# PY Blocks – nauka Pythona krok po kroku
 
-Aplikacja w przeglądarce do lekcji 9–22: od klocków (jak EduBlocks) do zwykłego kodu w Pythonie.
+Aplikacja w przeglądarce do nauki Pythona (szkoła podstawowa, lekcje 9–22; w planie kursy licealne): od klocków do zwykłego kodu w Pythonie.
 
 ## Tryby pracy
 
 | Tryb | Do czego służy |
 |------|----------------|
+| 🧭 **Lekcja** | Prowadzenie krok po kroku metodą PRIMM: rozgrzewka (powtórka), przykład z etapami, **przewiduj → uruchom** (z oceną pewności), zbadaj (śledzenie), wyjaśnij własnymi słowami, zmień, zbuduj z klocków, uzupełnij, **sprawdź kod od AI**, **napisz sam** (wklejanie zablokowane, koło ratunkowe: rozsypanka), samoocena. Stopniowe podpowiedzi, rozwiązanie po 3 próbach. Pasek u góry: zielony / żółty / czerwony – widać z daleka, kto utknął. Lekcja 13 ma pełną ścieżkę, pozostałe – automatyczną (przykład + ćwiczenia). |
 | 🧩 **Klocki** | Układanie programu z klocków. Obok: kod Pythona z **wyjaśnieniem każdej linijki**, lista kroków, schemat blokowy, konsola. |
 | ⌨️ **Edytor** | Zwykły kod Pythona (dla bardziej zaawansowanych): edytor z numerami linii i kolorowaniem, konsola, **terminal `>>>`** jak Shell w IDLE. Przycisk „Otwórz w edytorze” przenosi program z klocków. |
 | 🔍 **Krok po kroku** | W klockach i w edytorze: program wykonuje się linia po linii, a **tabela śledzenia** pokazuje wartości zmiennych (zmienione – podświetlone). Odtwarzanie ▶ / ◀. |
 | ✅ **Ćwiczenia** | 77 zadań sprawdzanych automatycznie: quiz, „co wypisze program?”, uzupełnij luki, popraw błąd, ułóż w kolejności, napisz program (testy). Postęp zapisuje się w przeglądarce, rozwiązanie odblokowuje się po 3 nieudanych próbach. |
 | 📘 **Ściągawka** | Najważniejsze polecenia z przykładami do uruchomienia, tabela typowych błędów, praca w IDLE. |
 | 🎓 **Nauczyciel** | Plan lekcji, typowe błędy uczniów, pytania do klasy z odpowiedziami, **rozwiązania wszystkich zadań „Spróbuj samodzielnie”** i **klucz do ćwiczeń**. Drukowanie klucza. |
+
+### PIN nauczyciela (na komputerze ucznia)
+
+W trybie Lekcja kliknij 🎓 i wpisz PIN (domyślnie **2580** – zmień w `js/path-data.js`, a potem odbuduj plik). Widać odpowiedź do kroku, wskazówki dydaktyczne i statystyki ucznia; można zaliczyć krok lub odblokować przeskakiwanie.
 
 ### Jak otworzyć panel nauczyciela
 
@@ -22,7 +27,7 @@ Przycisk **A+** powiększa tekst – przydaje się przy rzutniku.
 
 ## Uruchomienie
 
-**Najprościej:** plik `PyKlocki.html` – jeden plik z całą aplikacją. Otwórz go dwuklikiem, wyślij uczniom (Teams, Classroom, mail) albo wgraj na pendrive. Działa bez internetu.
+**Najprościej:** plik `PYBlocks.html` – jeden plik z całą aplikacją. Otwórz go dwuklikiem, wyślij uczniom (Teams, Classroom, mail) albo wgraj na pendrive. Działa bez internetu.
 Po zmianach w kodzie odbuduj go poleceniem `python3 build-single.py`.
 
 

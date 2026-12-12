@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – tryb ĆWICZENIA: quiz, co wypisze program,
+   PY Blocks – tryb ĆWICZENIA: quiz, co wypisze program,
    uzupełnij luki, popraw błąd, ułóż w kolejności, napisz program.
    Sprawdzanie automatyczne, postęp zapisany w przeglądarce.
    ========================================================= */

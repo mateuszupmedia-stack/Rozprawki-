@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PyKlocki – nauka Pythona z klocków, edytor i ćwiczenia | klasa 8</title>
-  <meta name="description" content="Nauka Pythona dla klasy 8: klocki z wyjaśnieniem każdej linijki, edytor kodu z terminalem, śledzenie zmiennych krok po kroku, ćwiczenia sprawdzane automatycznie i panel nauczyciela.">
+  <title>PY Blocks – nauka Pythona krok po kroku: klocki, edytor i ćwiczenia</title>
+  <meta name="description" content="PY Blocks – nauka Pythona krok po kroku (metoda PRIMM): klocki z wyjaśnieniem każdej linijki, edytor kodu z terminalem, śledzenie zmiennych krok po kroku, ćwiczenia sprawdzane automatycznie i panel nauczyciela.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="logo" aria-hidden="true">▣</span>
-      <span class="brand-name">Py<b>Klocki</b></span>
+      <span class="brand-name">PY <b>Blocks</b></span>
     </div>
     <nav class="views" aria-label="Tryby pracy">
-      <button type="button" class="view-tab active" data-view="blocks">🧩 Klocki</button>
+      <button type="button" class="view-tab active" data-view="path">🧭 Lekcja</button>
+      <button type="button" class="view-tab" data-view="blocks">🧩 Klocki</button>
       <button type="button" class="view-tab" data-view="editor">⌨️ Edytor</button>
       <button type="button" class="view-tab" data-view="exercises">✅ Ćwiczenia</button>
       <button type="button" class="view-tab" data-view="cheat">📘 Ściągawka</button>
@@ -27,8 +28,27 @@
     <button type="button" class="btn ghost" id="btnBig" title="Duży tekst – do rzutnika" aria-pressed="false">A+</button>
   </header>
 
+  <!-- ==================== LEKCJA KROK PO KROKU ==================== -->
+  <main class="view active path-view" id="view-path" data-status="work">
+    <header class="pt-top">
+      <div class="pt-title"><span class="lesson-nr" id="ptNr">13</span><div><p class="lesson-group">Lekcja krok po kroku</p><h1 id="ptTitle">Temat</h1></div></div>
+      <ol class="pt-dots" id="ptDots" aria-label="Kroki lekcji"></ol>
+      <div class="pt-count" id="ptCount" aria-live="polite"></div>
+      <button type="button" class="btn ghost small" id="ptTeacher" title="Nauczyciel: odpowiedzi do tego kroku (PIN)">🎓</button>
+    </header>
+    <div class="pt-main" id="ptMain">
+      <p class="pt-intro" id="ptIntro"></p>
+      <section class="pt-step" id="ptStep" aria-live="polite"></section>
+    </div>
+    <nav class="pt-nav" aria-label="Nawigacja kroków">
+      <button type="button" class="btn ghost" id="ptPrev">← Wstecz</button>
+      <button type="button" class="btn accent" id="ptNext">Dalej →</button>
+    </nav>
+    <dialog class="pt-dialog" id="ptDialog"></dialog>
+  </main>
+
   <!-- ==================== KLOCKI ==================== -->
-  <main class="view active layout" id="view-blocks">
+  <main class="view layout" id="view-blocks" hidden>
     <aside class="lesson" id="lessonPanel" aria-labelledby="lessonTitle">
       <div class="lesson-head">
         <span class="lesson-nr" id="lessonNr">9</span>
@@ -181,9 +201,11 @@
   <script src="js/lessons.js"></script>
   <script src="js/exercises-data.js"></script>
   <script src="js/teacher-data.js"></script>
+  <script src="js/path-data.js"></script>
   <script src="js/app.js"></script>
   <script src="js/textmode.js"></script>
   <script src="js/exercises.js"></script>
   <script src="js/reference.js"></script>
+  <script src="js/path.js"></script>
 </body>
 </html>

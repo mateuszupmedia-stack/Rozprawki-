@@ -1,5 +1,5 @@
 /* =========================================================
-   PyKlocki – lekcje 9–22 i przykłady programów.
+   PY Blocks – lekcje 9–22 i przykłady programów.
    Każdy przykład budowany jest z klocków za pomocą
    krótkich funkcji pomocniczych (mini-język poniżej).
    ========================================================= */
