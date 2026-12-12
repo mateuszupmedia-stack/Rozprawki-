@@ -190,6 +190,13 @@
         L('Łączenie tekstów'), K('py_arith', { A: get('wynik'), B: get('znak') }, { OP: '+' }),
         L('Porównanie tekstów'), K('py_compare', { A: get('a'), B: get('b') }, { OP: '<' })
       ] },
+      { kind: 'category', name: 'Żółw', colour: C.turtle, contents: [
+        L('Ruch i obrót'), K('py_t_move', { VALUE: num(100) }), K('py_t_turn', { VALUE: num(90) }),
+        L('Pisak, wypełnianie'), K('py_t_pen'), K('py_t_pen', {}, { PEN: 'pendown' }), K('py_t_pen', {}, { PEN: 'begin_fill' }), K('py_t_pen', {}, { PEN: 'end_fill' }),
+        L('Kolory: "red", "blue", "green", "orange", "purple"…'), K('py_t_color', { VALUE: txt('red') }), K('py_t_color', { VALUE: txt('yellow') }, { WHAT: 'fillcolor' }),
+        L('Okrąg, grubość, szybkość, kierunek'), K('py_t_set', { VALUE: num(50) }, { WHAT: 'circle' }), K('py_t_set', { VALUE: num(3) }, { WHAT: 'pensize' }), K('py_t_set', { VALUE: num(0) }, { WHAT: 'speed' }),
+        L('Idź do punktu (x, y)'), K('py_t_goto', { X: num(0), Y: num(0) })
+      ] },
       { kind: 'sep' },
       { kind: 'category', name: 'Własny kod', colour: C.adv, contents: [
         L('Instrukcja wpisana ręcznie'), K('py_raw'), L('Wyrażenie wpisane ręcznie'), K('py_raw_expr')

@@ -578,6 +578,18 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
 .app-footer { flex: none; padding: 4px 16px; font-size: 12px; text-align: center; color: var(--muted, #667085); background: var(--surface); border-top: 1px solid var(--line); }
 .app-footer b { font-weight: 600; color: var(--text); }
 
+/* ==================== GRAFIKA ŻÓŁWIA ==================== */
+.turtle-panel { position: fixed; right: 16px; bottom: 36px; z-index: 50; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,.22); overflow: hidden; }
+.turtle-panel[hidden] { display: none; }
+.turtle-panel header { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--line); }
+.turtle-panel header span { flex: 1; }
+.turtle-canvas { width: 400px; height: 400px; background: #fff; }
+.turtle-canvas canvas { display: block; }
+.turtle-panel.big { right: 50%; bottom: 50%; transform: translate(50%, 50%) scale(1.6); transform-origin: center; }
+@media (max-width: 760px) { .turtle-panel { transform: scale(.75); transform-origin: bottom right; } }
+@media print { .turtle-panel { display: none !important; } }
+.pt-q { white-space: pre-line; }
+
 </style>
 </head>
 <body>
@@ -4664,6 +4676,35 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
    * opts: code, output(text), input(prompt) -> string|Promise, limitMs, trace (bool), maxSteps, shouldStop()
    * zwraca: { ok, error, errorLine, steps, stopped }
    */
+  // ---------------- Grafika żółwia (turtle) ----------------
+  // Program z „import turtle” rysuje w pływającym okienku w prawym dolnym rogu.
+  const TURTLE_RE = /^\s*(import\s+turtle\b|from\s+turtle\s+import\b)/m;
+  const PyTurtle = window.PyTurtle = {
+    uses: (code) => TURTLE_RE.test(code || ''),
+    panel() {
+      let p = document.getElementById('turtlePanel');
+      if (!p) {
+        p = document.createElement('section');
+        p.id = 'turtlePanel'; p.className = 'turtle-panel'; p.setAttribute('aria-label', 'Rysunek żółwia');
+        p.innerHTML = '<header><span>🐢 Rysunek żółwia</span><button type="button" class="btn small ghost" data-t="big" title="Powiększ / pomniejsz">⤢</button><button type="button" class="btn small ghost" data-t="close" title="Zamknij">✕</button></header><div class="turtle-canvas" id="turtleCanvas"></div>';
+        p.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-t]'); if (!b) return;
+          if (b.dataset.t === 'close') p.hidden = true; else p.classList.toggle('big');
+        });
+        document.body.appendChild(p);
+      }
+      p.hidden = false;
+      return document.getElementById('turtleCanvas');
+    },
+    hide() { const p = document.getElementById('turtlePanel'); if (p) p.hidden = true; },
+    // ukryte płótno do sprawdzania zadań (bez animacji)
+    offscreen() {
+      let d = document.getElementById('turtleOff');
+      if (!d) { d = document.createElement('div'); d.id = 'turtleOff'; d.style.cssText = 'position:absolute;left:-9999px;top:0;width:400px;height:400px;overflow:hidden'; document.body.appendChild(d); }
+      return d;
+    }
+  };
+
   function run(opts) {
     const job = queue.then(() => runNow(opts));
     queue = job.catch(() => {});
@@ -4685,6 +4726,8 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
     });
     Sk.execLimit = o.limitMs || Number.POSITIVE_INFINITY;
     Sk.lastYield = Date.now();
+    const turtle = PyTurtle.uses(o.code);
+    if (turtle) Sk.TurtleGraphics = o.quiet ? { target: PyTurtle.offscreen(), width: 400, height: 400, animate: false } : { target: PyTurtle.panel(), width: 400, height: 400 };
     const checkStop = () => { if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); } };
     const handlers = {
       // Co ~40 ms oddajemy sterowanie przeglądarce (setTimeout = prawdziwa przerwa),
@@ -4722,6 +4765,7 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
       return { ok: false, error: msg, errorLine: m ? +m[1] : null, steps };
     } finally {
       Sk.execLimit = Number.POSITIVE_INFINITY;
+      if (turtle && stopped && Sk.TurtleGraphics && Sk.TurtleGraphics.stop) { try { Sk.TurtleGraphics.stop(); } catch (e) { /* już zatrzymany */ } }
     }
   }
 
@@ -4729,7 +4773,7 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
   async function runWithInputs(code, inputs, limitMs) {
     let out = ''; const data = (inputs || []).slice();
     const r = await run({
-      code, limitMs: limitMs || 4000,
+      code, limitMs: limitMs || 4000, quiet: true,
       output: (t) => { out += t; },
       input: () => { if (!data.length) throw new Sk.builtin.RuntimeError('Program poprosił o więcej danych, niż przewiduje test.'); return String(data.shift()); }
     });
@@ -4994,7 +5038,7 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
   const C = {
     out: '#4C97FF', val: '#59C059', vars: '#FF8C1A', inp: '#5CB1D6',
     math: '#9966FF', logic: '#0FBD8C', cond: '#E6A100', loop: '#E0567A',
-    func: '#CF63CF', list: '#E8735A', adv: '#7A869A'
+    func: '#CF63CF', list: '#E8735A', adv: '#7A869A', turtle: '#2E9E6B'
   };
 
   // ---------- Walidator nazw (zmienne, funkcje, listy) ----------
@@ -5086,7 +5130,14 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
 
     // Zaawansowane
     { type: 'py_raw', message0: '%1', args0: [F('CODE', 'kod Pythona')], ...stmt, colour: C.adv, tooltip: 'Dowolna instrukcja wpisana ręcznie.' },
-    { type: 'py_raw_expr', message0: '%1', args0: [F('CODE', 'wyrażenie')], output: null, colour: C.adv, tooltip: 'Dowolne wyrażenie wpisane ręcznie.' }
+    { type: 'py_raw_expr', message0: '%1', args0: [F('CODE', 'wyrażenie')], output: null, colour: C.adv, tooltip: 'Dowolne wyrażenie wpisane ręcznie.' },
+    // Grafika żółwia (moduł turtle)
+    { type: 'py_t_move', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('DIR', [['forward', 'forward'], ['backward', 'backward']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'Żółw idzie do przodu (forward) albo do tyłu (backward) o podaną liczbę kroków (pikseli).' },
+    { type: 'py_t_turn', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('DIR', [['left', 'left'], ['right', 'right']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'Żółw obraca się w lewo (left) albo w prawo (right) o podany kąt w stopniach.' },
+    { type: 'py_t_pen', message0: '🐢 turtle.%1 ()', args0: [DD('PEN', [['penup', 'penup'], ['pendown', 'pendown'], ['begin_fill', 'begin_fill'], ['end_fill', 'end_fill'], ['hideturtle', 'hideturtle'], ['home', 'home']])], ...stmt, colour: C.turtle, tooltip: 'penup – podnieś pisak (idzie bez rysowania), pendown – opuść pisak, begin_fill / end_fill – wypełnij kolorem narysowany kształt, hideturtle – ukryj żółwia, home – wróć na środek.' },
+    { type: 'py_t_color', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('WHAT', [['color', 'color'], ['fillcolor', 'fillcolor'], ['bgcolor', 'bgcolor']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'color – kolor linii, fillcolor – kolor wypełnienia, bgcolor – kolor tła. Kolory po angielsku: "red", "blue", "green", "orange"…' },
+    { type: 'py_t_set', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('WHAT', [['pensize', 'pensize'], ['speed', 'speed'], ['circle', 'circle'], ['dot', 'dot'], ['setheading', 'setheading']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'pensize – grubość linii, speed – szybkość (1 wolno … 10 szybko, 0 najszybciej), circle – okrąg o promieniu, dot – kropka o średnicy, setheading – kierunek (0 prawo, 90 góra).' },
+    { type: 'py_t_goto', message0: '🐢 turtle.goto( %1 , %2 )', args0: [V('X'), V('Y')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'Przenosi żółwia do punktu (x, y). Środek ekranu to (0, 0).' }
   ]);
 
   // ---------- Generator Pythona ----------
@@ -5150,6 +5201,14 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
   fg.py_in = (b) => [val(b, 'A', Order.RELATIONAL) + ' in ' + (gen.valueToCode(b, 'B', Order.RELATIONAL) || '[]'), Order.RELATIONAL];
   fg.py_raw = (b) => b.getFieldValue('CODE') + '\n';
   fg.py_raw_expr = (b) => [b.getFieldValue('CODE'), Order.NONE];
+  const tImp = () => { gen.definitions_['import_turtle'] = 'import turtle'; };
+  const tArg = (b, n, d) => gen.valueToCode(b, n, Order.NONE) || d;
+  fg.py_t_move = (b) => { tImp(); return 'turtle.' + b.getFieldValue('DIR') + '(' + tArg(b, 'VALUE', '100') + ')\n'; };
+  fg.py_t_turn = (b) => { tImp(); return 'turtle.' + b.getFieldValue('DIR') + '(' + tArg(b, 'VALUE', '90') + ')\n'; };
+  fg.py_t_pen = (b) => { tImp(); return 'turtle.' + b.getFieldValue('PEN') + '()\n'; };
+  fg.py_t_color = (b) => { tImp(); return 'turtle.' + b.getFieldValue('WHAT') + '(' + tArg(b, 'VALUE', '"black"') + ')\n'; };
+  fg.py_t_set = (b) => { tImp(); return 'turtle.' + b.getFieldValue('WHAT') + '(' + tArg(b, 'VALUE', '1') + ')\n'; };
+  fg.py_t_goto = (b) => { tImp(); return 'turtle.goto(' + tArg(b, 'X', '0') + ', ' + tArg(b, 'Y', '0') + ')\n'; };
 
   // =========================================================
   //  WYJAŚNIENIA
@@ -5248,6 +5307,12 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
     py_print2: (b) => `Wypisuje w jednej linii: ${describe(child(b, 'A'))} oraz ${describe(child(b, 'B'))}. Przecinek w print() oddziela elementy – Python wstawi między nie spację.`,
     py_print3: (b) => `Wypisuje w jednej linii trzy elementy: ${describe(child(b, 'A'))}, ${describe(child(b, 'B'))} i ${describe(child(b, 'C'))} (oddzielone spacjami).`,
     py_comment: () => 'Komentarz – wszystko po znaku # to notatka dla człowieka. Python tę linię pomija.',
+    py_t_move: (b) => `Żółw idzie ${b.getFieldValue('DIR') === 'forward' ? 'do przodu' : 'do tyłu'} o ${code(b, 'VALUE') || 100} kroków (pikseli). Jeśli pisak jest opuszczony – rysuje linię.`,
+    py_t_turn: (b) => `Żółw obraca się w ${b.getFieldValue('DIR') === 'left' ? 'lewo' : 'prawo'} o ${code(b, 'VALUE') || 90}°. Sam obrót niczego nie rysuje – zmienia tylko kierunek.`,
+    py_t_pen: (b) => ({ penup: 'Podnosi pisak – żółw będzie się poruszał bez rysowania.', pendown: 'Opuszcza pisak – od teraz ruch żółwia zostawia ślad.', begin_fill: 'Zaczyna kształt do wypełnienia kolorem (koniec: end_fill).', end_fill: 'Kończy kształt i wypełnia go kolorem ustawionym przez fillcolor.', hideturtle: 'Ukrywa żółwia – widać tylko rysunek.', home: 'Żółw wraca na środek (0, 0) i patrzy w prawo.' })[b.getFieldValue('PEN')],
+    py_t_color: (b) => ({ color: 'Ustawia kolor linii na ', fillcolor: 'Ustawia kolor wypełnienia na ', bgcolor: 'Ustawia kolor tła na ' })[b.getFieldValue('WHAT')] + (code(b, 'VALUE') || '"black"') + '.',
+    py_t_set: (b) => { const x = code(b, 'VALUE') || 1; return ({ pensize: `Ustawia grubość linii na ${x}.`, speed: `Ustawia szybkość żółwia na ${x} (1 – wolno, 10 – szybko, 0 – najszybciej).`, circle: `Rysuje okrąg o promieniu ${x}. Środek okręgu leży po lewej stronie żółwia.`, dot: `Stawia kropkę o średnicy ${x}.`, setheading: `Ustawia kierunek żółwia na ${x}° (0 – w prawo, 90 – w górę, 180 – w lewo, 270 – w dół).` })[b.getFieldValue('WHAT')]; },
+    py_t_goto: (b) => `Przenosi żółwia do punktu (${code(b, 'X') || 0}, ${code(b, 'Y') || 0}). Środek płótna to (0, 0); jeśli pisak jest opuszczony – rysuje linię.`,
     py_set: (b) => {
       const v = b.getFieldValue('VAR'), c = child(b, 'VALUE');
       if (!c) return `Zmienna ${v} – brakuje wartości do zapisania.`;
@@ -5296,6 +5361,7 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
     if (t.startsWith('elif ')) return `elif – „a jeśli nie, to sprawdź…”: gdy poprzedni warunek był fałszywy, Python sprawdza warunek ${t.slice(5, -1)}.`;
     if (t === 'pass') return 'pass – pusta instrukcja. Tu jeszcze nic nie ma – włóż klocki do środka.';
     if (t === 'import random') return 'Importuje moduł random – zestaw gotowych funkcji do losowania liczb.';
+    if (t === 'import turtle') return 'Importuje moduł turtle – grafikę żółwia. Żółw chodzi po płótnie i rysuje ślad.';
     return '';
   }
 
@@ -6228,6 +6294,7 @@ window.PyTeacher = {
 /* Wskazówki ogólne dla nauczyciela */
 window.PyTeacherGuide = [
   ['Lekcja krok po kroku (zalecane)', 'Zakładka 🧭 Lekcja prowadzi ucznia metodą PRIMM: rozgrzewka → przykład z etapami → przewiduj → zbadaj → zmień → klocki → sprawdź kod od AI → napisz sam (bez wklejania) → samoocena. Kolor paska u góry widać z daleka: zielony – zaliczone, żółty – pracuje, czerwony – utknął.'],
+  ['Powtórki ↺ i żółw 🐢', 'Rozgrzewka w trybie Lekcja zawiera pytania ↺ z tematów sprzed 1, 3 i 6 lekcji – błąd w powtórce to sygnał, że temat warto krótko przypomnieć. Programy z import turtle rysują w okienku w prawym dolnym rogu (⤢ powiększa – dobre na rzutnik).'],
   ['Wybór klasy', 'Na górnym pasku pole „Klasa” (albo 🏫): SP kl. 8, LO kl. II, LO kl. III. Tematy, ćwiczenia i ścieżki dopasowują się do klasy. Na komputerach w pracowni wybierz klasę raz na początku lekcji – wybór się zapamiętuje.'],
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – pojawią się klocki, kod i wyjaśnienia. Przy rzutniku włącz „Duży tekst” (przycisk A+).'],
@@ -6690,6 +6757,91 @@ window.PyTeacherGuide = [
 })();
 
 </script>
+  <script>/* js/turtle-data.js */
+/* =========================================================
+   PY Blocks – temat dodatkowy: grafika żółwia (moduł turtle).
+   Pętle, kąty i funkcje „widać” na rysunku – dobry temat
+   motywacyjny dla klas 4–8 i powtórka pętli w liceum.
+   ========================================================= */
+(function () {
+  'use strict';
+  const { B, P, n, t, v, ar, lget, list, inpInt, set, forN, def, call } = window.PyDSL;
+  // klocki żółwia
+  const fd = (x) => B('py_t_move', { DIR: 'forward' }, { VALUE: x });
+  const lt = (x) => B('py_t_turn', { DIR: 'left' }, { VALUE: x });
+  const rt = (x) => B('py_t_turn', { DIR: 'right' }, { VALUE: x });
+  const pen = (p) => B('py_t_pen', { PEN: p });
+  const col = (what, x) => B('py_t_color', { WHAT: what }, { VALUE: x });
+  const tset = (what, x) => B('py_t_set', { WHAT: what }, { VALUE: x });
+  const go = (x, y) => B('py_t_goto', {}, { X: x, Y: y });
+
+  window.PyLessons.push({
+    nr: 23, title: 'Grafika żółwia – pętle, które widać', group: 'Dodatkowo: grafika żółwia',
+    goal: 'Żółw chodzi po ekranie i zostawia ślad. Rysując kwadraty, gwiazdy i spirale, zobaczysz, jak działają pętle, kąty i funkcje.',
+    theory: [
+      '<code>import turtle</code> – włączamy grafikę żółwia. Środek płótna to punkt (0, 0), żółw na starcie patrzy w prawo.',
+      '<code>turtle.forward(100)</code> – idź 100 kroków; <code>turtle.left(90)</code> / <code>turtle.right(90)</code> – obróć się o 90°.',
+      'Wielokąt foremny o n bokach: powtórz n razy „idź, obróć się o <b>360 / n</b>”. Kwadrat: 4 × 90°, trójkąt: 3 × 120°.',
+      '<code>penup()</code> – podnieś pisak (idzie bez rysowania), <code>pendown()</code> – opuść; <code>goto(x, y)</code> – idź do punktu.',
+      'Kolory: <code>color("red")</code>; wypełnienie: <code>fillcolor("yellow")</code>, <code>begin_fill()</code> … <code>end_fill()</code>. Szybkość: <code>speed(0)</code>.'
+    ],
+    examples: [
+      { title: 'Pierwsze kroki żółwia', desc: 'Żółw idzie, obraca się w lewo i znów idzie. Obserwuj, w którą stronę patrzy na końcu.', task: 'Dopisz instrukcje tak, aby żółw narysował cały kwadrat (bez pętli).',
+        blocks: P([fd(n(100)), lt(n(90)), fd(n(100))]) },
+      { title: 'Kwadrat z pętlą', desc: 'Zamiast pisać 4 razy to samo – pętla. Kwadrat to 4 razy: idź 100, obróć się o 90°.', task: 'Zmień program tak, aby narysował trójkąt równoboczny. O ile stopni trzeba się obrócić?',
+        blocks: P([col('color', t('blue')), tset('pensize', n(3)), forN('i', n(4), [fd(n(100)), lt(n(90))])]) },
+      { title: 'Dowolny wielokąt', desc: 'Liczbę boków podaje użytkownik. Kąt obrotu liczy się sam: 360 / n.', task: 'Co się stanie dla n = 36? A dla n = 2? Sprawdź i wyjaśnij.',
+        blocks: P([set('n', inpInt('Ile boków? ')), forN('i', v('n'), [fd(n(80)), lt(ar(n(360), '/', v('n')))])]) },
+      { title: 'Gwiazda z wypełnieniem', desc: 'Obrót o 144° sprawia, że żółw „przeskakuje” przez środek – powstaje gwiazda pięcioramienna.', task: 'Spróbuj gwiazdy siedmioramiennej: 7 powtórzeń i kąt 180 − 180 / 7 ≈ 154.',
+        blocks: P([col('color', t('orange')), col('fillcolor', t('yellow')), pen('begin_fill'), forN('i', n(5), [fd(n(150)), rt(n(144))]), pen('end_fill')]) },
+      { title: 'Kwiat z okręgów', desc: 'Okrąg, mały obrót, znów okrąg… 12 razy po 30° to pełny obrót (360°).', task: 'Narysuj kwiat z 36 okręgów obróconych co 10°.',
+        blocks: P([tset('speed', n(0)), col('color', t('purple')), forN('i', n(12), [tset('circle', n(60)), lt(n(30))])]) },
+      { title: 'Kolorowa spirala', desc: 'Z każdym obrotem bok jest dłuższy (i * 3), a kolor bierzemy z listy – i % 6 daje kolejno 0, 1, 2, 3, 4, 5, 0, 1…', task: 'Zmień kąt 91 na 121 albo 60. Jak zmienia się kształt?',
+        blocks: P([tset('speed', n(0)), set('kolory', list('"red", "orange", "gold", "green", "blue", "purple"')), forN('i', n(60), [col('color', lget('kolory', ar(v('i'), '%', n(6)))), fd(ar(v('i'), '*', n(3))), lt(n(91))])]) },
+      { title: 'Funkcja kwadrat(bok)', desc: 'Raz zdefiniowaną funkcję wywołujemy wiele razy – z różnymi bokami i w różnych miejscach.', task: 'Napisz funkcję trojkat(bok) i narysuj nią trzy trójkąty obok siebie.',
+        blocks: P([def('kwadrat', 'bok', [forN('i', n(4), [fd(v('bok')), lt(n(90))])])], [tset('speed', n(0)), call('kwadrat', '40'), call('kwadrat', '80'), call('kwadrat', '120'), pen('penup'), go(n(-150), n(-100)), pen('pendown'), col('color', t('red')), call('kwadrat', '50')]) }
+    ]
+  });
+
+  // wynik żółwia do sprawdzania: pozycja i kierunek na końcu programu
+  const POS = '\nprint(round(turtle.xcor()), round(turtle.ycor()), round(turtle.heading()) % 360)';
+  [
+    { lesson: 23, type: 'quiz', title: 'Kąt trójkąta', question: 'O ile stopni musi obracać się żółw, aby narysować trójkąt równoboczny (3 boki)?', options: ['60', '90', '120', '180'], correct: 2, explain: 'Żółw musi obrócić się łącznie o 360°. 360 / 3 = 120. (60° to kąt wewnętrzny trójkąta – żółw obraca się o kąt zewnętrzny).' },
+    { lesson: 23, type: 'quiz', title: 'Podnieś pisak', question: 'Co zrobi żółw po instrukcji turtle.penup() i turtle.forward(50)?', options: ['Narysuje linię długości 50', 'Przejdzie 50 kroków bez rysowania', 'Obróci się o 50°', 'Program zgłosi błąd'], correct: 1, explain: 'penup podnosi pisak – żółw się przesuwa, ale nie zostawia śladu. Rysowanie wraca po pendown().' },
+    { lesson: 23, type: 'quiz', title: 'Ile razy?', question: 'Ile razy trzeba powtórzyć „forward(50); left(60)”, aby narysować zamknięty sześciokąt?', options: ['4', '5', '6', '60'], correct: 2, explain: '6 · 60° = 360° – żółw wraca do punktu startu i do kierunku początkowego.' },
+    { lesson: 23, type: 'fill', title: 'Uzupełnij kwadrat', prompt: 'Uzupełnij luki, aby żółw narysował kwadrat o boku 100.', code: 'import turtle\nfor i in range([[4]]):\n    turtle.[[forward]](100)\n    turtle.left([[90]])' },
+    { lesson: 23, type: 'parsons', title: 'Ułóż sześciokąt', prompt: 'Ułóż linie tak, aby powstał sześciokąt foremny o boku 70 w kolorze zielonym.', code: 'import turtle\nturtle.color("green")\nfor i in range(6):\n    turtle.forward(70)\n    turtle.left(60)\nprint("gotowe")' },
+    { lesson: 23, type: 'fix', title: 'Trójkąt się nie zamyka', prompt: 'Żółw miał narysować trójkąt równoboczny i wrócić na start, ale kształt się nie zamyka. Popraw program. (Pod spodem sprawdzarka wypisze, gdzie żółw skończył: x, y i kierunek).',
+      code: 'import turtle\nfor i in range(3):\n    turtle.forward(100)\n    turtle.left(60)', solution: 'import turtle\nfor i in range(3):\n    turtle.forward(100)\n    turtle.left(120)', harness: POS,
+      hint: 'Żółw musi łącznie obrócić się o 360°. Ile to stopni na każdy z 3 obrotów?', explain: '360 / 3 = 120. Przy 60° żółw obraca się łącznie tylko o 180°.' },
+    { lesson: 23, type: 'write', title: 'Schody', prompt: 'Narysuj 4 schodki: każdy schodek to 30 kroków w górę i 30 kroków w prawo. Żółw startuje w (0, 0) patrząc w prawo i ma skończyć na górze schodów, patrząc w prawo. Użyj pętli. (Sprawdzarka wypisze pozycję i kierunek żółwia na końcu).',
+      starter: 'import turtle\n', solution: 'import turtle\nfor i in range(4):\n    turtle.left(90)\n    turtle.forward(30)\n    turtle.right(90)\n    turtle.forward(30)', harness: POS,
+      hint: 'W pętli: obróć się w lewo (do góry), idź 30, obróć się w prawo, idź 30. Na końcu żółw powinien być w punkcie (120, 120).' }
+  ].forEach((e) => window.PyExercises.push(e));
+
+  window.PyTeacher[23] = {
+    plan: ['5 min – pokaz na rzutniku: forward / left, uczniowie zgadują, co narysuje żółw.', '10 min – kwadrat: najpierw „na piechotę” (8 linii), potem pętla. Pytanie: co się powtarza?', '10 min – wielokąty: reguła 360 / n (przykład 3), gwiazda (przykład 4).', '15 min – ćwiczenia i twórczo: kwiat, spirala, własny rysunek.', '5 min – pokaz prac na rzutniku; pytanie: gdzie w Twoim programie jest pętla?'],
+    errors: ['Obrót o kąt wewnętrzny (60° w trójkącie) zamiast zewnętrznego (120°).', 'Brak wcięcia – obrót wykonuje się raz, po pętli.', 'Pomylenie left i right – rysunek w lustrzanym odbiciu.', 'Zapomniane pendown() po penup() – „nic się nie rysuje”.', 'Nazwy kolorów po polsku ("czerwony") – turtle zna tylko angielskie.'],
+    questions: [['Dlaczego przy kwadracie obracamy się o 90°, a przy trójkącie o 120°?', 'Żółw musi obrócić się łącznie o 360°: 360 / 4 = 90, 360 / 3 = 120.'], ['Co się stanie, gdy zwiększymy liczbę boków do 100?', 'Wielokąt będzie wyglądał jak okrąg – tak komputer „rysuje” okręgi.'], ['Po co funkcja kwadrat(bok)?', 'Żeby nie powtarzać kodu i rysować kwadraty dowolnej wielkości jednym wywołaniem.']],
+    tasks: [
+      'import turtle\nturtle.forward(100)\nturtle.left(90)\nturtle.forward(100)\nturtle.left(90)\nturtle.forward(100)\nturtle.left(90)\nturtle.forward(100)\nturtle.left(90)',
+      'import turtle\nturtle.color("blue")\nturtle.pensize(3)\nfor i in range(3):\n    turtle.forward(100)\n    turtle.left(120)',
+      '# n = 36 – prawie okrąg (wielokąt o 36 bokach)\n# n = 2 – linia tam i z powrotem: obrót o 180°\nimport turtle\nn = 36\nfor i in range(n):\n    turtle.forward(15)\n    turtle.left(360 / n)',
+      'import turtle\nturtle.speed(0)\nturtle.color("orange")\nturtle.fillcolor("yellow")\nturtle.begin_fill()\nfor i in range(7):\n    turtle.forward(150)\n    turtle.right(180 - 180 / 7)\nturtle.end_fill()',
+      'import turtle\nturtle.speed(0)\nturtle.color("purple")\nfor i in range(36):\n    turtle.circle(60)\n    turtle.left(10)',
+      '# kąt 121 – spirala trójkątna, 60 – sześciokątna\nimport turtle\nturtle.speed(0)\nkolory = ["red", "orange", "gold", "green", "blue", "purple"]\nfor i in range(60):\n    turtle.color(kolory[i % 6])\n    turtle.forward(i * 3)\n    turtle.left(121)',
+      'import turtle\ndef trojkat(bok):\n    for i in range(3):\n        turtle.forward(bok)\n        turtle.left(120)\n\nturtle.speed(0)\nfor k in range(3):\n    trojkat(60)\n    turtle.penup()\n    turtle.forward(80)\n    turtle.pendown()'
+    ]
+  };
+
+  // temat dodatkowy w kursach: SP kl. 8 i LO kl. II (powtórka pętli i funkcji)
+  (window.PyCourses || []).forEach((c) => {
+    if (c.id === 'sp8') c.lessons.push({ nr: 23, group: 'Dodatkowo: grafika żółwia' });
+    if (c.id === 'lo2') c.lessons.push({ nr: 23, group: 'Dodatkowo: grafika żółwia' });
+  });
+})();
+
+</script>
   <script>/* js/path-data.js */
 /* =========================================================
    PY Blocks – ścieżki „Lekcja krok po kroku”.
@@ -6718,6 +6870,337 @@ window.PyTeacherGuide = [
 window.PyPathConfig = { pin: '2580' };
 
 window.PyPaths = {
+  // =========================================================
+  //  LEKCJA 12 – INSTRUKCJA WARUNKOWA
+  // =========================================================
+  12: {
+    intro: 'Instrukcja if pozwala programowi podejmować decyzje. Dziś przewidujesz, które instrukcje się wykonają, badasz warunki z elif, and i or, a na końcu sam piszesz program z kilkoma przypadkami.',
+    goals: [
+      'Wiem, kiedy wykona się blok if, a kiedy blok else.',
+      'Rozumiem, że w if / elif / else wykonuje się tylko JEDNA gałąź – pierwsza spełniona.',
+      'Odróżniam and (oba warunki) od or (wystarczy jeden).',
+      'Potrafię ułożyć warunki elif w dobrej kolejności.',
+      'Umiem samodzielnie napisać program z if / elif / else.'
+    ],
+    steps: [
+      { type: 'warmup', title: 'Rozgrzewka: zmienne i dane',
+        text: 'Trzy pytania z poprzednich lekcji – przypomnienie przed nowym tematem.',
+        questions: [
+          { q: 'Co wypisze program?', code: 'a = "5"\nb = "3"\nprint(a + b)', options: [['8', 'a i b są w cudzysłowie – to teksty, a nie liczby.'], ['53', ''], ['a + b', 'Python oblicza wyrażenie – nie wypisuje go dosłownie.'], ['błąd', 'Teksty można łączyć znakiem + – to poprawny kod.']], correct: 1, explain: '+ dla tekstów to sklejanie: "5" + "3" = "53".' },
+          { q: 'Jaka jest wartość x na końcu?', code: 'x = 10\nx = x - 4\nx = x * 2', options: [['10', 'Kolejne linie zmieniają x.'], ['6', 'To wartość po drugiej linii – jest jeszcze trzecia.'], ['12', ''], ['16', 'Najpierw 10 − 4 = 6, potem 6 · 2.']], correct: 2, explain: '10 → 6 → 12. Każde przypisanie zastępuje starą wartość.' },
+          { q: 'Po co piszemy int(input(...))?', options: [['Żeby program szybciej działał', 'Chodzi o typ danych, a nie szybkość.'], ['Żeby wczytany tekst zamienić na liczbę i móc na niej liczyć', ''], ['Żeby wypisać liczbę', 'Do wypisywania służy print.'], ['Bez int program się nie uruchomi', 'Uruchomi się, ale wczytany tekst nie będzie liczbą.']], correct: 1, explain: 'input zawsze zwraca tekst. int() zamienia go na liczbę całkowitą.' }
+        ],
+        teacher: 'Pytanie 1 to klasyczna pułapka „tekst czy liczba”. Jeśli dużo osób wybierze 8 – wróć na chwilę do typów danych.' },
+
+      { type: 'learn', title: 'if / else – przykład z opisem',
+        text: 'Przeczytaj program z opisami. Uruchom go dwa razy: raz wpisz 15, raz 20. Co się zmienia?',
+        code: 'wiek = int(input("Ile masz lat? "))\nif wiek >= 18:\n    print("Jesteś pełnoletni")\nelse:\n    print("Jesteś niepełnoletni")\nprint("Dziękuję!")',
+        labels: { 1: 'ETAP 1: dane', 2: 'ETAP 2: pytanie (warunek)', 3: 'gdy TAK', 4: 'w przeciwnym razie', 5: 'gdy NIE', 6: 'ETAP 3: zawsze' },
+        notes: { 1: 'Wczytujemy wiek jako liczbę – tylko liczby da się porównywać z 18.', 2: 'Warunek: czy wiek jest większy lub równy 18? Wynik to True albo False. Na końcu dwukropek!', 3: 'Wykona się TYLKO, gdy warunek jest prawdziwy (True). Wcięcie = należy do if.', 4: 'else – „w przeciwnym razie”. Też z dwukropkiem, bez warunku.', 5: 'Wykona się TYLKO, gdy warunek był fałszywy (False).', 6: 'Brak wcięcia – ta linia wykona się zawsze, niezależnie od warunku.' },
+        check: { q: 'Co wypisze program, gdy użytkownik wpisze 18?', options: [['Jesteś niepełnoletni\nDziękuję!', '>= znaczy „większe LUB równe” – 18 spełnia warunek.'], ['Jesteś pełnoletni\nDziękuję!', ''], ['Jesteś pełnoletni', 'Ostatnia linia nie ma wcięcia – wykona się zawsze.'], ['Jesteś pełnoletni\nJesteś niepełnoletni\nDziękuję!', 'Wykonuje się tylko JEDNA gałąź: albo if, albo else.']], correct: 1, explain: '18 >= 18 to True, więc wykona się blok if. Linia bez wcięcia wykona się zawsze.' },
+        teacher: 'Zapytaj: „Dla jakiej najmniejszej liczby program wypisze «pełnoletni»?”. Sprawdź, czy uczniowie odróżniają > od >=.' },
+
+      { type: 'predict', title: 'Która gałąź wygra?',
+        text: 'Przewidź wynik, zanim uruchomisz. Uwaga: kilka warunków może być prawdziwych!',
+        code: 't = 25\nif t > 30:\n    print("upał")\nelif t > 20:\n    print("ciepło")\nelif t > 10:\n    print("chłodno")\nelse:\n    print("zimno")',
+        options: [['upał', '25 nie jest większe od 30.'], ['ciepło', ''], ['ciepło\nchłodno', 't > 10 też jest prawdą, ale po pierwszej spełnionej gałęzi Python pomija resztę.'], ['zimno', 'else wykona się tylko, gdy ŻADEN warunek nie był spełniony.']], correct: 1,
+        explain: 'Python sprawdza warunki od góry i wykonuje tylko PIERWSZĄ spełnioną gałąź. Resztę pomija.',
+        teacher: 'Odpowiedź C to najczęstszy błąd. Poproś o 🔍 Krok po kroku – widać, że po „ciepło” program przeskakuje na koniec.' },
+
+      { type: 'predict', title: 'and czy or?',
+        code: 'x = 7\nif x > 5 and x % 2 == 0:\n    print("A")\nif x > 5 or x % 2 == 0:\n    print("B")\nprint("C")',
+        options: [['A\nB\nC', 'and wymaga, by OBA warunki były prawdziwe – 7 nie jest parzyste.'], ['B\nC', ''], ['C', 'or wystarczy JEDEN prawdziwy warunek – 7 > 5 to prawda.'], ['A\nC', 'Sprawdź jeszcze raz pierwszy warunek – czy 7 % 2 == 0?']], correct: 1,
+        explain: '7 > 5 to True, 7 % 2 == 0 to False. True and False = False, True or False = True.',
+        teacher: 'Tu są dwa osobne if-y (nie elif) – oba są sprawdzane. Dobre pytanie: „Co się zmieni dla x = 8?” (A, B, C).' },
+
+      { type: 'investigate', title: 'Zbadaj: oceny z punktów',
+        text: 'Uruchom program dla 75 punktów (wpisane automatycznie). Odpowiedz na pytania – możesz użyć <b>🔍 Krok po kroku</b>.',
+        code: 'punkty = int(input("Punkty: "))\nif punkty >= 90:\n    ocena = 5\nelif punkty >= 70:\n    ocena = 4\nelif punkty >= 50:\n    ocena = 3\nelse:\n    ocena = 2\nprint("Ocena:", ocena)',
+        inputs: [75],
+        questions: [
+          { q: 'Jaką ocenę dostanie uczeń z 75 punktami?', a: ['4', 'cztery'], hint: 'Sprawdzaj warunki od góry: czy 75 >= 90? czy 75 >= 70?' },
+          { q: 'Ile warunków Python sprawdzi dla 75 punktów?', a: ['2', 'dwa'], hint: 'Po pierwszym prawdziwym warunku reszta jest pomijana.' },
+          { q: 'Jaka jest najmniejsza liczba punktów na ocenę 4?', a: ['70', 'siedemdziesiąt'], hint: 'Spójrz na warunek przy ocena = 4.' },
+          { q: 'Jaką ocenę dostanie ktoś z dokładnie 90 punktami?', a: ['5', 'pięć'], hint: '>= oznacza „większe lub równe”.' }
+        ],
+        explain: 'Łańcuch elif to „schodki”: od najwyższego progu w dół. Pierwszy spełniony warunek decyduje.',
+        teacher: 'Pytanie 2 sprawdza, czy uczeń rozumie, że po spełnionym warunku reszta nie jest sprawdzana (odpowiedź 2, a nie 3 czy 4).' },
+
+      { type: 'explain', title: 'Wyjaśnij: kolejność warunków',
+        code: 'punkty = int(input("Punkty: "))\nif punkty >= 50:\n    ocena = 3\nelif punkty >= 70:\n    ocena = 4\nelif punkty >= 90:\n    ocena = 5\nelse:\n    ocena = 2\nprint("Ocena:", ocena)',
+        q: 'Ktoś odwrócił kolejność warunków. Jaką ocenę dostanie teraz uczeń z 95 punktami? Dlaczego?',
+        model: 'Dostanie 3, bo pierwszy warunek punkty >= 50 jest prawdziwy dla 95 i Python nie sprawdza już kolejnych elif. Każdy, kto ma co najmniej 50 punktów, dostanie 3. Warunki elif trzeba układać od najostrzejszego (najwyższy próg) do najsłabszego.',
+        teacher: 'Uczeń może sprawdzić odpowiedź w edytorze. Szukaj w odpowiedzi: „pierwszy spełniony”, „reszta pomijana”.' },
+
+      { type: 'modify', title: 'Zmień: ocena celująca',
+        text: 'Dodaj ocenę <b>6</b> dla co najmniej <b>98</b> punktów. Pomyśl, w którym miejscu łańcucha musi stanąć nowy warunek.',
+        start: 'punkty = int(input("Punkty: "))\nif punkty >= 90:\n    ocena = 5\nelif punkty >= 70:\n    ocena = 4\nelif punkty >= 50:\n    ocena = 3\nelse:\n    ocena = 2\nprint("Ocena:", ocena)',
+        solution: 'punkty = int(input("Punkty: "))\nif punkty >= 98:\n    ocena = 6\nelif punkty >= 90:\n    ocena = 5\nelif punkty >= 70:\n    ocena = 4\nelif punkty >= 50:\n    ocena = 3\nelse:\n    ocena = 2\nprint("Ocena:", ocena)',
+        tests: [[99], [95], [40]],
+        hints: ['Nowy warunek musi być sprawdzony jako PIERWSZY – inaczej 99 punktów „złapie” warunek >= 90.', 'Zmień pierwsze if na if punkty >= 98: ocena = 6, a dotychczasowe if zamień na elif.'],
+        explain: 'Najwyższy próg zawsze na górze. Pierwszy warunek to if, kolejne to elif.',
+        teacher: 'Typowy błąd: dopisanie elif punkty >= 98 na końcu – wtedy 99 pkt daje 5. Zapytaj: „Który warunek Python sprawdzi pierwszy dla 99?”.' },
+
+      { type: 'blocks', title: 'Zbuduj z klocków: parzysta czy nieparzysta',
+        text: 'Ułóż program, który wczyta liczbę całkowitą i wypisze <b>parzysta</b> albo <b>nieparzysta</b>.',
+        toolbox: ['py_set', 'py_input_int', 'py_if_else', 'py_compare', 'py_arith', 'py_get', 'py_num', 'py_print', 'py_text'],
+        solution: 'n = int(input("Podaj liczbę: "))\nif n % 2 == 0:\n    print("parzysta")\nelse:\n    print("nieparzysta")',
+        tests: [[4], [7], [0]], check: 'loose',
+        hints: ['Liczba parzysta ma resztę 0 z dzielenia przez 2: n % 2 == 0.', 'Klocki: zapisz w n wczytaną liczbę → „jeżeli… w przeciwnym razie” → w warunku porównanie (n % 2) == 0.'],
+        explain: '% daje resztę z dzielenia. Reszta 0 przy dzieleniu przez 2 = liczba parzysta.',
+        teacher: 'Zero też jest parzyste – test z 0 to sprawdza. Jeśli uczeń pyta – świetna okazja do rozmowy.' },
+
+      { type: 'fill', title: 'Uzupełnij: większa z dwóch',
+        text: 'Uzupełnij luki: program wypisuje większą liczbę, a gdy są równe – napis „równe”.',
+        code: 'a = int(input("a: "))\nb = int(input("b: "))\nif a [[>]] b:\n    print(a)\n[[elif]] a < b:\n    print(b)\n[[else]]:\n    print("równe")',
+        tests: [[3, 8]],
+        hints: ['Pierwsza luka to znak porównania: kiedy wypisujemy a?', 'Druga gałąź z warunkiem to elif, ostatnia bez warunku – else.'],
+        explain: 'Trzy przypadki: a większe, b większe, równe. Ostatni nie potrzebuje warunku – to „wszystko inne”.',
+        teacher: 'Zapytaj, czy kolejność gałęzi ma tu znaczenie (nie – warunki się wykluczają). Porównaj z zadaniem o ocenach.' },
+
+      { type: 'aicheck', title: 'Sprawdź kod od AI: bilet ulgowy',
+        text: 'Uczeń poprosił AI o program. Sprawdź, czy kod robi to, o co prosił – zanim go uruchomisz.',
+        prompt: 'Napisz program: bilet ulgowy dla osób poniżej 18 lat oraz od 65 lat w górę, dla pozostałych bilet normalny.',
+        start: 'wiek = int(input("Wiek: "))\nif wiek < 18 and wiek >= 65:\n    print("ulgowy")\nelse:\n    print("normalny")',
+        q: 'Czy ten kod jest poprawny?',
+        options: [['Tak, wszystko się zgadza.', 'Sprawdź w głowie: czy ktoś może mieć jednocześnie mniej niż 18 i co najmniej 65 lat?'], ['Nie – nikt nie dostanie biletu ulgowego, bo zamiast or jest and.', ''], ['Nie – brakuje elif.', 'Dwa przypadki (ulgowy / normalny) wystarczą: if i else.'], ['Nie – program ma błąd składni.', 'Składnia jest poprawna. Problem jest w logice.']], correct: 1,
+        explain: 'and wymaga spełnienia obu warunków naraz – to niemożliwe. Wystarczy jeden: or.',
+        solution: 'wiek = int(input("Wiek: "))\nif wiek < 18 or wiek >= 65:\n    print("ulgowy")\nelse:\n    print("normalny")',
+        tests: [[10], [30], [70], [65]], check: 'loose',
+        hints: ['Popraw jedno słowo w warunku.'],
+        teacher: 'Wniosek: AI często myli and/or. Przypadki brzegowe (17, 18, 64, 65) warto testować zawsze.' },
+
+      { type: 'write', title: 'Napisz sam: jaka pogoda?',
+        text: 'Wczytaj temperaturę (liczba całkowita) i wypisz jedno słowo:<ul><li><b>mróz</b> – poniżej 0,</li><li><b>zimno</b> – od 0 do 15,</li><li><b>ciepło</b> – od 16 do 25,</li><li><b>upał</b> – powyżej 25.</li></ul>',
+        start: '', noPaste: true, lifeline: true,
+        solution: 't = int(input("Temperatura: "))\nif t < 0:\n    print("mróz")\nelif t <= 15:\n    print("zimno")\nelif t <= 25:\n    print("ciepło")\nelse:\n    print("upał")',
+        tests: [[-5], [0], [15], [16], [25], [30]], check: 'loose',
+        hints: ['Zacznij od: t = int(input("Temperatura: "))', 'Cztery przypadki = if, dwa razy elif i else. Uważaj na granice: 15 to jeszcze „zimno”, 25 to jeszcze „ciepło”.'],
+        explain: 'Wczytanie → if / elif / elif / else. Testy sprawdzają granice: 0, 15, 16, 25.',
+        teacher: 'Krok „jak na sprawdzianie”. Jeśli test 15 lub 25 nie przechodzi – zapytaj o różnicę między < i <=.' }
+    ]
+  },
+
+  // =========================================================
+  //  LEKCJA 14 – FUNKCJE
+  // =========================================================
+  14: {
+    intro: 'Funkcja to nazwany kawałek kodu, który można wywoływać wiele razy. Dziś odkryjesz, co robi def, czym różni się print od return i jak funkcja przyjmuje dane.',
+    goals: [
+      'Wiem, że def tylko definiuje funkcję – kod wykona się dopiero przy wywołaniu.',
+      'Rozumiem, czym jest parametr i argument.',
+      'Odróżniam print (wypisuje) od return (oddaje wynik).',
+      'Wiem, że zmienne z wnętrza funkcji nie są widoczne poza nią.',
+      'Potrafię samodzielnie napisać funkcję z return.'
+    ],
+    steps: [
+      { type: 'warmup', title: 'Rozgrzewka: pętla for',
+        text: 'Trzy pytania o pętle – przydadzą się dziś w funkcjach.',
+        questions: [
+          { q: 'Co wypisze program?', code: 'for i in range(1, 4):\n    print(i * 2)', options: [['2\n4\n6', ''], ['0\n2\n4', 'range(1, 4) zaczyna od 1.'], ['2\n4\n6\n8', 'Koniec (4) nie jest wliczany.'], ['1\n2\n3', 'Wypisujemy i * 2, a nie i.']], correct: 0, explain: 'i przyjmuje 1, 2, 3 – wypisujemy ich podwojenia.' },
+          { q: 'Jaka jest wartość suma na końcu?', code: 'suma = 0\nfor i in range(3):\n    suma = suma + 2', options: [['2', 'Dodawanie jest w pętli – wykona się kilka razy.'], ['3', 'Do sumy dodajemy 2, a nie 1.'], ['6', ''], ['0', 'Pętla zmienia sumę.']], correct: 2, explain: 'Trzy obroty, w każdym +2: 0 → 2 → 4 → 6.' },
+          { q: 'Ile liczb da range(2, 7)?', options: [['7', 'Start to 2, a koniec nie jest wliczany.'], ['5', ''], ['6', 'Policz: 2, 3, 4, 5, 6.'], ['2', '2 to start, nie liczba elementów.']], correct: 1, explain: '2, 3, 4, 5, 6 – czyli 7 − 2 = 5 liczb.' }
+        ],
+        teacher: 'Pytanie 3: reguła „stop − start”. Jeśli są błędy – krótko 🔍 Krok po kroku na rzutniku.' },
+
+      { type: 'learn', title: 'Pierwsza funkcja – przykład z opisem',
+        text: 'Przeczytaj program z opisami i uruchom go. Zwróć uwagę: ile razy wykona się wnętrze funkcji?',
+        code: 'def przywitaj(imie):\n    print("Cześć,", imie)\n    print("Miłego dnia!")\n\nprzywitaj("Ola")\nprzywitaj("Kuba")',
+        labels: { 1: 'DEFINICJA: nazwa i parametr', 2: 'ciało funkcji (wcięcie)', 5: 'WYWOŁANIE z argumentem' },
+        notes: { 1: 'def tworzy funkcję przywitaj. imie to PARAMETR – „pudełko”, do którego trafi wartość podana przy wywołaniu. Sam def niczego nie wypisuje!', 2: 'Wcięte linie to ciało funkcji – wykonają się przy każdym wywołaniu.', 3: 'Też należy do funkcji (wcięcie).', 5: 'Wywołanie: Python skacze do def, a imie = "Ola". Po skończeniu wraca tutaj.', 6: 'Drugie wywołanie – tym razem imie = "Kuba".' },
+        check: { q: 'Ile razy na ekranie pojawi się „Miłego dnia!”?', options: [['0 razy – def niczego nie wykonuje', 'def tylko definiuje, ale niżej są dwa wywołania.'], ['1 raz', 'Funkcję wywołujemy dwa razy.'], ['2 razy', ''], ['3 razy', 'Policz wywołania (linie bez wcięcia z nazwą funkcji).']], correct: 2, explain: 'Każde wywołanie wykonuje całe ciało funkcji. Dwa wywołania = dwa razy „Miłego dnia!”.' },
+        teacher: 'Kluczowe zdanie lekcji: <b>def = przepis, wywołanie = gotowanie</b>. Poproś o 🔍 Krok po kroku – widać skok do funkcji i powrót.' },
+
+      { type: 'predict', title: 'return oddaje wynik',
+        code: 'def kwadrat(x):\n    return x * x\n\nprint(kwadrat(3) + kwadrat(4))',
+        options: [['25', ''], ['9\n16', 'return niczego nie wypisuje – tylko oddaje wynik. Wypisuje print w ostatniej linii.'], ['7', 'Funkcja zwraca kwadraty: 9 i 16.'], ['3 * 3 + 4 * 4', 'Python oblicza wyrażenie, a nie wypisuje go.']], correct: 0,
+        explain: 'kwadrat(3) zwraca 9, kwadrat(4) zwraca 16. Wyniki można dodać jak zwykłe liczby: 25.',
+        teacher: 'Dobre porównanie: return jest jak „odpowiedź” funkcji, której można użyć dalej w obliczeniach.' },
+
+      { type: 'predict', title: 'print czy return?',
+        code: 'def dodaj(a, b):\n    print(a + b)\n\nwynik = dodaj(2, 3)\nprint(wynik)',
+        options: [['5\n5', 'Funkcja nic nie zwraca (nie ma return) – wynik nie dostaje 5.'], ['5\nNone', ''], ['5', 'Ostatnia linia też coś wypisze.'], ['None', 'print w funkcji wypisze 5 przy wywołaniu.']], correct: 1,
+        explain: 'Funkcja wypisuje 5, ale niczego nie zwraca. Funkcja bez return zwraca None („nic”).',
+        teacher: 'Najważniejsza różnica lekcji. Zapytaj: „Jak zmienić funkcję, żeby wynik miał wartość 5?” (return a + b).' },
+
+      { type: 'investigate', title: 'Zbadaj: pole prostokąta',
+        text: 'Odpowiedz na pytania. Użyj <b>🔍 Krok po kroku</b> – obserwuj zmienne a, b i pole.',
+        code: 'def pole_prostokata(a, b):\n    pole = a * b\n    return pole\n\np1 = pole_prostokata(3, 4)\np2 = pole_prostokata(5, 2)\nprint(p1 + p2)',
+        labels: { 1: 'definicja', 5: 'wywołania' },
+        questions: [
+          { q: 'Ile razy wykona się linia 2 (pole = a * b)?', a: ['2', 'dwa'], hint: 'Ile razy wywołujemy funkcję?' },
+          { q: 'Jaką wartość ma a podczas DRUGIEGO wywołania?', a: ['5', 'pięć'], hint: 'Argumenty trafiają do parametrów po kolei: pierwszy do a, drugi do b.' },
+          { q: 'Jaka jest wartość p1?', a: ['12', 'dwanaście'], hint: '3 · 4 = ?' },
+          { q: 'Co wypisze program?', a: ['22'], hint: 'p1 + p2 = 12 + 10.' }
+        ],
+        explain: 'Przy każdym wywołaniu parametry dostają nowe wartości, a return oddaje wynik do programu głównego.',
+        teacher: 'Pokaż w tabeli śledzenia, że zmienne a, b, pole „znikają” po wyjściu z funkcji – to wstęp do kolejnego kroku.' },
+
+      { type: 'explain', title: 'Wyjaśnij: zmienna w funkcji',
+        code: 'def pole_prostokata(a, b):\n    pole = a * b\n    return pole\n\np1 = pole_prostokata(3, 4)\nprint(pole)',
+        q: 'Ten program kończy się błędem NameError w ostatniej linii. Dlaczego zmienna pole „nie istnieje”? Jak poprawić ostatnią linię?',
+        model: 'pole to zmienna lokalna – istnieje tylko wewnątrz funkcji, w trakcie jej wykonywania. Poza funkcją jej nie ma. Wynik wychodzi z funkcji przez return i został zapisany w p1, więc trzeba napisać print(p1).',
+        teacher: 'Pojęcie: <b>zmienna lokalna</b>. Uczeń może sprawdzić błąd w edytorze. Szukaj słów: „tylko w funkcji”, „return”, „p1”.' },
+
+      { type: 'modify', title: 'Zmień: dodaj funkcję obwodu',
+        text: 'Dopisz funkcję <code>obwod_prostokata(a, b)</code>, która zwraca obwód (2·a + 2·b). Na końcu programu wypisz w nowej linii obwód prostokąta 3 × 4.',
+        start: 'def pole_prostokata(a, b):\n    pole = a * b\n    return pole\n\np1 = pole_prostokata(3, 4)\np2 = pole_prostokata(5, 2)\nprint(p1 + p2)',
+        solution: 'def pole_prostokata(a, b):\n    pole = a * b\n    return pole\n\ndef obwod_prostokata(a, b):\n    return 2 * a + 2 * b\n\np1 = pole_prostokata(3, 4)\np2 = pole_prostokata(5, 2)\nprint(p1 + p2)\nprint(obwod_prostokata(3, 4))',
+        tests: [[]],
+        hints: ['Nowa funkcja wygląda prawie tak samo jak pole_prostokata – zmienia się tylko wzór.', 'Na końcu: print(obwod_prostokata(3, 4)) – powinno wyjść 14.'],
+        explain: 'Funkcje definiujemy na górze, wywołujemy niżej. Program wypisze 22 i 14.',
+        teacher: 'Jeśli uczeń wpisze obwód „na sztywno” (print(14)) – zapytaj, co się stanie dla prostokąta 10 × 7.' },
+
+      { type: 'blocks', title: 'Zbuduj z klocków: sześcian',
+        text: 'Ułóż funkcję <code>szescian(x)</code>, która <b>zwraca</b> x · x · x. Potem wypisz <code>szescian(2)</code> i <code>szescian(5)</code>, każdy w osobnej linii.',
+        toolbox: ['py_def', 'py_return', 'py_arith', 'py_get', 'py_num', 'py_print', 'py_call_expr'],
+        solution: 'def szescian(x):\n    return x * x * x\n\nprint(szescian(2))\nprint(szescian(5))',
+        tests: [[]],
+        hints: ['Klocek def: nazwa szescian, parametr x. W środku klocek „return” z działaniem x * x * x.', 'Do wypisania użyj klocka print z klockiem „wynik funkcji” – nazwa szescian, argument 2.'],
+        explain: 'Wynik: 8 i 125. Funkcja raz zdefiniowana – używana dwa razy z różnymi argumentami.',
+        teacher: 'Działanie x * x * x wymaga dwóch klocków działania jeden w drugim – dobra okazja, by porozmawiać o kolejności obliczeń. Można też x ** 3.' },
+
+      { type: 'fill', title: 'Uzupełnij: większa z dwóch',
+        text: 'Uzupełnij funkcję, która zwraca większą z dwóch liczb, i wywołaj ją.',
+        code: 'def max2(a, b):\n    if a > b:\n        [[return]] a\n    return [[b]]\n\nprint([[max2]](7, 12))',
+        hints: ['Funkcja ma ODDAĆ wynik – jakie słowo to robi?', 'Gdy a nie jest większe, zwracamy drugą liczbę.'],
+        explain: 'return od razu kończy funkcję. Jeśli a > b, druga linia z return już się nie wykona.',
+        teacher: 'Ciekawostka do omówienia: dlaczego nie potrzeba tu else? (return kończy funkcję).' },
+
+      { type: 'aicheck', title: 'Sprawdź kod od AI: średnia',
+        text: 'AI napisało funkcję. Zanim jej zaufasz – policz wynik w głowie.',
+        prompt: 'Napisz funkcję srednia(a, b, c), która zwraca średnią trzech liczb.',
+        start: 'def srednia(a, b, c):\n    return a + b + c / 3\n\nprint(srednia(3, 4, 5))',
+        q: 'Czy funkcja liczy średnią poprawnie?',
+        options: [['Tak, wszystko się zgadza.', 'Policz: 3 + 4 + 5 / 3 – co Python liczy najpierw?'], ['Nie – brakuje nawiasu: przez 3 dzielone jest tylko c.', ''], ['Nie – powinno być // zamiast /.', '// obcina część ułamkową – średnia może być ułamkiem.'], ['Nie – zamiast return powinno być print.', 'return jest dobry – funkcja ma ZWRACAĆ wynik.']], correct: 1,
+        explain: 'Dzielenie ma pierwszeństwo przed dodawaniem: a + b + (c / 3). Potrzebny nawias: (a + b + c) / 3.',
+        solution: 'def srednia(a, b, c):\n    return (a + b + c) / 3\n\nprint(srednia(3, 4, 5))',
+        tests: [[]],
+        hints: ['Dodaj nawias, żeby najpierw policzyć sumę.'],
+        teacher: 'Kolejność działań jak w matematyce. AI często gubi nawiasy – testuj wynik na prostych liczbach (3, 4, 5 → 4).' },
+
+      { type: 'write', title: 'Napisz sam: czy pełnoletni?',
+        text: 'Napisz funkcję <code>czy_pelnoletni(wiek)</code>, która <b>zwraca</b> True, gdy wiek wynosi co najmniej 18, a w przeciwnym razie False. Sprawdzarka wywoła ją dla 17, 18 i 40.',
+        start: 'def czy_pelnoletni(wiek):\n    # Twój kod\n    return False\n', noPaste: true, lifeline: true,
+        solution: 'def czy_pelnoletni(wiek):\n    if wiek >= 18:\n        return True\n    return False\n',
+        harness: '\nprint(czy_pelnoletni(17))\nprint(czy_pelnoletni(18))\nprint(czy_pelnoletni(40))',
+        tests: [[]],
+        hints: ['W funkcji użyj if: jeśli wiek >= 18 – return True.', 'Po if (bez wcięcia w if) – return False. Krócej: return wiek >= 18.'],
+        explain: 'Funkcja zwraca wartość logiczną. Najkrótsza wersja: return wiek >= 18.',
+        teacher: 'Pokaż obie wersje (if/return i return wiek >= 18) – porównanie zwraca True/False samo w sobie.' }
+    ]
+  },
+
+  // =========================================================
+  //  LEKCJA 15 – LISTY
+  // =========================================================
+  15: {
+    intro: 'Lista przechowuje wiele wartości pod jedną nazwą. Dziś odczytujesz elementy po indeksie, przechodzisz po liście pętlą, szukasz największej wartości i budujesz własne listy.',
+    goals: [
+      'Wiem, że indeksy liczymy od 0, a ostatni element ma indeks len(lista) − 1.',
+      'Umiem przejść po liście pętlą for x in lista.',
+      'Potrafię znaleźć największy element i policzyć średnią.',
+      'Umiem dodać element do listy (append).',
+      'Potrafię samodzielnie napisać program z listą.'
+    ],
+    steps: [
+      { type: 'warmup', title: 'Rozgrzewka: funkcje',
+        text: 'Trzy pytania o funkcje z poprzedniej lekcji.',
+        questions: [
+          { q: 'Co wypisze program?', code: 'def f(x):\n    return x + 1\n\nprint(f(f(1)))', options: [['2', 'Funkcja jest wywołana dwa razy – wynik pierwszego wywołania trafia do drugiego.'], ['3', ''], ['1', 'Każde wywołanie dodaje 1.'], ['f(f(1))', 'Python oblicza wywołania.']], correct: 1, explain: 'f(1) = 2, potem f(2) = 3.' },
+          { q: 'Co zwraca funkcja, która nie ma instrukcji return?', options: [['0', 'Nie zero – specjalną wartość „nic”.'], ['None', ''], ['Pusty tekst ""', 'To nie tekst – to wartość „nic”.'], ['Ostatnią wypisaną wartość', 'print tylko wypisuje – nie zwraca.']], correct: 1, explain: 'Funkcja bez return zwraca None.' },
+          { q: 'Która linia WYWOŁUJE funkcję?', code: 'def pole(a):\n    return a * a\n\nwynik = pole(5)', options: [['def pole(a):', 'To definicja – sama niczego nie wykonuje.'], ['return a * a', 'To wnętrze funkcji.'], ['wynik = pole(5)', ''], ['Żadna', 'Przyjrzyj się ostatniej linii.']], correct: 2, explain: 'Wywołanie to nazwa funkcji z nawiasami i argumentami poza definicją.' }
+        ],
+        teacher: 'Pytanie 1 (zagnieżdżone wywołanie) jest trudniejsze – jeśli wiele osób się myli, rozpisz na tablicy f(1) → 2 → f(2) → 3.' },
+
+      { type: 'learn', title: 'Lista – przykład z opisem',
+        text: 'Przeczytaj program z opisami i uruchom go. Zwróć uwagę na numerację elementów.',
+        code: 'oceny = [5, 3, 4, 6]\nprint(oceny[0])\nprint(oceny[3])\nprint(len(oceny))\noceny.append(2)\nprint(oceny)',
+        labels: { 1: 'tworzymy listę', 2: 'odczyt po indeksie', 4: 'długość listy', 5: 'dodanie na koniec' },
+        notes: { 1: 'Lista 4 elementów w nawiasach kwadratowych, oddzielonych przecinkami.', 2: 'Indeks 0 = PIERWSZY element (5). Indeksy liczymy od zera!', 3: 'Indeks 3 = czwarty, czyli ostatni element (6).', 4: 'len() podaje liczbę elementów: 4.', 5: 'append dopisuje 2 na końcu listy – teraz ma 5 elementów.', 6: 'Wypisuje całą listę w nawiasach kwadratowych.' },
+        check: { q: 'Jaki indeks ma w liście oceny element 4?', options: [['2', ''], ['3', 'Liczymy od 0: 5 ma indeks 0, 3 ma indeks 1…'], ['4', 'To wartość elementu, a nie jego numer.'], ['1', '3 ma indeks 1 – 4 jest dalej.']], correct: 0, explain: '[5, 3, 4, 6] – indeksy 0, 1, 2, 3. Element 4 ma indeks 2.' },
+        teacher: 'Kluczowe: <b>indeks ≠ wartość</b> i <b>liczymy od 0</b>. Pokaż na tablicy szufladki z numerami 0–3.' },
+
+      { type: 'predict', title: 'Indeksy w obliczeniach',
+        code: 't = [10, 20, 30, 40]\nprint(t[1] + t[len(t) - 1])',
+        options: [['60', ''], ['50', 't[1] to drugi element (20), nie pierwszy.'], ['70', 'Ostatni element ma indeks len(t) − 1 = 3.'], ['błąd', 'len(t) − 1 = 3 – taki indeks istnieje.']], correct: 0,
+        explain: 't[1] = 20, len(t) − 1 = 3, t[3] = 40. Razem 60.',
+        teacher: 'Wzór na ostatni element <code>lista[len(lista) - 1]</code> wróci w kroku „Sprawdź kod od AI”.' },
+
+      { type: 'predict', title: 'Pętla po liście',
+        code: 'liczby = [3, 8, 1, 6]\nfor x in liczby:\n    if x > 4:\n        print(x)',
+        options: [['8\n6', ''], ['3\n8\n1\n6', 'print jest wewnątrz if – wypisze tylko liczby większe od 4.'], ['8', 'Pętla sprawdza WSZYSTKIE elementy – także 6.'], ['3\n1', 'Wypisujemy liczby WIĘKSZE od 4, a nie mniejsze.']], correct: 0,
+        explain: 'x przyjmuje kolejno 3, 8, 1, 6. Warunek x > 4 spełniają 8 i 6.',
+        teacher: 'Zwróć uwagę na podwójne wcięcie: print należy do if, a if do pętli.' },
+
+      { type: 'investigate', title: 'Zbadaj: najwyższa temperatura',
+        text: 'Program szuka największej wartości w liście. Odpowiedz na pytania – użyj <b>🔍 Krok po kroku</b> i obserwuj zmienne t oraz najw.',
+        code: 'temp = [12, 15, 9, 18, 14]\nnajw = temp[0]\nfor t in temp:\n    if t > najw:\n        najw = t\nprint(najw)',
+        labels: { 2: 'kandydat na maksimum', 3: 'sprawdź każdy element', 6: 'wynik' },
+        questions: [
+          { q: 'Ile razy wykona się linia 4 (sprawdzenie if)?', a: ['5', 'pięć'], hint: 'Ile elementów ma lista?' },
+          { q: 'Ile razy ZMIENI się wartość najw w pętli (linia 5)?', a: ['2', 'dwa'], hint: 'najw zmienia się tylko, gdy trafimy na większą liczbę: 15? 9? 18? 14?' },
+          { q: 'Jaka jest wartość najw po TRZECIM obrocie pętli?', a: ['15'], hint: 'Po elementach 12, 15, 9.' },
+          { q: 'Co wypisze program?', a: ['18'], hint: 'Największa liczba w liście.' }
+        ],
+        explain: 'Algorytm maksimum: zapamiętaj pierwszy element, potem porównuj z każdym kolejnym i podmieniaj, gdy znajdziesz większy.',
+        teacher: 'Ten algorytm wraca w lekcji 19 (wyszukiwanie) i 21 (sortowanie). Warto, by uczniowie umieli go „opowiedzieć”.' },
+
+      { type: 'explain', title: 'Wyjaśnij: od czego zacząć?',
+        code: 'temp = [-5, -2, -9]\nnajw = 0\nfor t in temp:\n    if t > najw:\n        najw = t\nprint(najw)',
+        q: 'Ktoś zmienił start na najw = 0. Co wypisze program dla listy [-5, -2, -9]? Dlaczego to błąd i jak go uniknąć?',
+        model: 'Wypisze 0, bo żadna liczba ujemna nie jest większa od 0, więc najw się nie zmieni. 0 w ogóle nie ma w liście. Dlatego zaczynamy od pierwszego elementu: najw = temp[0] – wtedy wynik zawsze jest elementem listy.',
+        teacher: 'To przypadek brzegowy – ten sam błąd pojawia się w kodzie od AI. Szukaj słów: „liczby ujemne”, „pierwszy element”.' },
+
+      { type: 'modify', title: 'Zmień: najniższa temperatura',
+        text: 'Zmień program tak, aby znajdował i wypisywał <b>najniższą</b> temperaturę.',
+        start: 'temp = [12, 15, 9, 18, 14]\nnajw = temp[0]\nfor t in temp:\n    if t > najw:\n        najw = t\nprint(najw)',
+        solution: 'temp = [12, 15, 9, 18, 14]\nnajm = temp[0]\nfor t in temp:\n    if t < najm:\n        najm = t\nprint(najm)',
+        tests: [[]],
+        hints: ['Wystarczy zmienić jeden znak porównania.', 'Dla porządku zmień też nazwę zmiennej na najm (najmniejsza).'],
+        explain: 'Minimum szukamy tak samo jak maksimum – zmienia się tylko kierunek porównania.',
+        teacher: 'Jeśli uczeń użył min(temp) – zaliczone, ale poproś też o wersję z pętlą (tego wymaga sprawdzian).' },
+
+      { type: 'blocks', title: 'Zbuduj z klocków: lista kwadratów',
+        text: 'Ułóż program, który tworzy <b>pustą listę</b>, w pętli dodaje do niej kwadraty liczb od 1 do 5 i na końcu wypisuje listę: <code>[1, 4, 9, 16, 25]</code>.',
+        toolbox: ['py_set', 'py_list_empty', 'py_for_range2', 'py_list_append', 'py_arith', 'py_get', 'py_num', 'py_print'],
+        solution: 'kwadraty = []\nfor i in range(1, 6):\n    kwadraty.append(i * i)\nprint(kwadraty)',
+        tests: [[]],
+        hints: ['Najpierw: zapisz w zmiennej kwadraty pustą listę.', 'Pętla od 1 do 6 (koniec niewliczany), w środku „dodaj na koniec” wartość i * i. print – PO pętli (bez wcięcia).'],
+        explain: 'Wzorzec „pusta lista + append w pętli” to sposób na budowanie list krok po kroku.',
+        teacher: 'Częsty błąd: print w środku pętli (5 wypisań). Zapytaj: „ile razy chcemy wypisać listę?”.' },
+
+      { type: 'fill', title: 'Uzupełnij: średnia ocen',
+        text: 'Uzupełnij luki – program liczy średnią ocen.',
+        code: 'oceny = [4, 5, 3, 6]\nsuma = 0\nfor o in [[oceny]]:\n    suma = suma + [[o]]\nprint(suma / [[len]](oceny))',
+        hints: ['Pętla przechodzi po liście ocen.', 'Średnia = suma podzielona przez liczbę elementów.'],
+        explain: 'Suma 18, 4 oceny → średnia 4.5.',
+        teacher: 'Można pokazać skrót sum(oceny) / len(oceny) – ale na sprawdzianie często trzeba pętli.' },
+
+      { type: 'aicheck', title: 'Sprawdź kod od AI: ostatni element',
+        text: 'AI miało napisać program wypisujący ostatni element listy. Sprawdź kod, zanim go uruchomisz.',
+        prompt: 'Napisz program, który wypisze ostatni element listy imion.',
+        start: 'imiona = ["Ola", "Kuba", "Ala"]\nprint(imiona[len(imiona)])',
+        q: 'Czy ten kod zadziała?',
+        options: [['Tak, wypisze „Ala”.', 'Jaki jest indeks ostatniego elementu listy 3-elementowej?'], ['Nie – indeks len(imiona) jest poza listą; ostatni ma indeks len − 1.', ''], ['Nie – lista tekstów nie ma długości.', 'len działa dla każdej listy.'], ['Nie – powinno być imiona[3].', 'imiona[3] to ten sam błąd – indeksy to 0, 1, 2.']], correct: 1,
+        explain: 'Lista ma 3 elementy o indeksach 0, 1, 2. imiona[3] → IndexError.',
+        solution: 'imiona = ["Ola", "Kuba", "Ala"]\nprint(imiona[len(imiona) - 1])',
+        tests: [[]],
+        hints: ['Odejmij 1 od indeksu.'],
+        teacher: 'IndexError to najczęstszy błąd przy listach. Warto pokazać uczniom komunikat błędu i jego polskie wyjaśnienie w konsoli.' },
+
+      { type: 'write', title: 'Napisz sam: suma parzystych',
+        text: 'Wczytaj liczbę <b>n</b>, a potem <b>n</b> liczb całkowitych (każdą w osobnej linii) i zapisz je w liście. Wypisz <b>sumę liczb parzystych</b> z listy. Np. dla liczb 2, 5, 8 wynik to 10.',
+        start: '', noPaste: true, lifeline: true,
+        solution: 'n = int(input("Ile liczb? "))\nliczby = []\nfor i in range(n):\n    liczby.append(int(input()))\nsuma = 0\nfor x in liczby:\n    if x % 2 == 0:\n        suma = suma + x\nprint(suma)',
+        tests: [[3, 2, 5, 8], [4, 1, 3, 5, 7], [2, 1, 6]], check: 'numbers',
+        hints: ['Część 1: pusta lista i pętla n razy z append(int(input())).', 'Część 2: akumulator suma = 0 i pętla po liście z warunkiem x % 2 == 0.'],
+        explain: 'Dwa wzorce w jednym programie: budowanie listy i akumulator z warunkiem.',
+        teacher: 'Krok „jak na sprawdzianie”. Test 2 (same nieparzyste → 0) sprawdza, czy suma startuje od 0.' }
+    ]
+  },
+
+
   13: {
     intro: 'Pętla for powtarza instrukcje. Dziś: przewidujesz, badasz, zmieniasz i piszesz pętle – najpierw z klocków, potem samodzielnie w Pythonie.',
     goals: [
@@ -7020,6 +7503,13 @@ window.PyPaths = {
         L('Dla każdego znaku w tekście'), K('py_for_each', { LIST: get('napis') }, { VAR: 'znak' }),
         L('Łączenie tekstów'), K('py_arith', { A: get('wynik'), B: get('znak') }, { OP: '+' }),
         L('Porównanie tekstów'), K('py_compare', { A: get('a'), B: get('b') }, { OP: '<' })
+      ] },
+      { kind: 'category', name: 'Żółw', colour: C.turtle, contents: [
+        L('Ruch i obrót'), K('py_t_move', { VALUE: num(100) }), K('py_t_turn', { VALUE: num(90) }),
+        L('Pisak, wypełnianie'), K('py_t_pen'), K('py_t_pen', {}, { PEN: 'pendown' }), K('py_t_pen', {}, { PEN: 'begin_fill' }), K('py_t_pen', {}, { PEN: 'end_fill' }),
+        L('Kolory: "red", "blue", "green", "orange", "purple"…'), K('py_t_color', { VALUE: txt('red') }), K('py_t_color', { VALUE: txt('yellow') }, { WHAT: 'fillcolor' }),
+        L('Okrąg, grubość, szybkość, kierunek'), K('py_t_set', { VALUE: num(50) }, { WHAT: 'circle' }), K('py_t_set', { VALUE: num(3) }, { WHAT: 'pensize' }), K('py_t_set', { VALUE: num(0) }, { WHAT: 'speed' }),
+        L('Idź do punktu (x, y)'), K('py_t_goto', { X: num(0), Y: num(0) })
       ] },
       { kind: 'sep' },
       { kind: 'category', name: 'Własny kod', colour: C.adv, contents: [
@@ -7933,7 +8423,45 @@ window.PyPaths = {
   const S = (i) => (L().steps[i] = L().steps[i] || { done: false, tries: 0, hints: 0 });
 
   // ---------- ścieżka lekcji: z danych albo zbudowana automatycznie ----------
+  // ---------- powtórki rozłożone w czasie: pytania z tematów sprzed 1, 3 i 6 lekcji ----------
+  function questionPool(pl) {
+    const pool = [];
+    PyExercises.filter((e) => e.lesson === pl.nr && e.type === 'quiz').forEach((e) =>
+      pool.push({ q: e.question, code: e.code, options: e.options.map((o) => [o, '']), correct: e.correct, explain: e.explain }));
+    const data = window.PyPaths && window.PyPaths[pl.nr];
+    (data ? data.steps : []).forEach((st) => {
+      if ((st.type === 'quiz' || st.type === 'predict') && st.options && st.correct >= 0) pool.push({ q: st.q || 'Co wypisze program?', code: st.code, options: st.options, correct: st.correct, explain: st.explain });
+      if (st.type === 'learn' && st.check) pool.push(Object.assign({ code: st.code }, st.check));
+    });
+    return pool;
+  }
+  function reviewQuestions(ls, gaps) {
+    const list = PyApp.courseLessons(); const i = list.indexOf(ls);
+    if (i <= 0) return [];
+    const qs = [];
+    gaps.forEach((d, k) => {
+      const pl = list[i - d]; if (!pl) return;
+      const pool = questionPool(pl); if (!pool.length) return;
+      const q = pool[(ls.nr * 7 + k * 3) % pool.length];
+      qs.push(Object.assign({}, q, { q: `↺ Powtórka – temat „${pl.title}”: ${q.q}` }));
+    });
+    return qs;
+  }
+  const REVIEW_TEACHER = 'Pytania z oznaczeniem ↺ dobierane są automatycznie z tematów sprzed 1, 3 i 6 lekcji (powtórki rozłożone w czasie). Błąd w powtórce = sygnał, że temat trzeba krótko przypomnieć.';
+
   function buildPath(ls) {
+    const path = buildPathCore(ls);
+    const w = path.steps[0];
+    if (w && w.type === 'warmup') {
+      const rev = reviewQuestions(ls, [1, 3]);
+      if (rev.length) path.steps[0] = Object.assign({}, w, { questions: w.questions.concat(rev), teacher: (w.teacher ? w.teacher + '<br>' : '') + REVIEW_TEACHER });
+    } else {
+      const rev = reviewQuestions(ls, [1, 3, 6]);
+      if (rev.length) path.steps.unshift({ type: 'warmup', title: 'Rozgrzewka: powtórka', text: 'Kilka pytań z wcześniejszych tematów. Przypominanie sobie po czasie bardzo pomaga zapamiętać na dłużej.', questions: rev, teacher: REVIEW_TEACHER });
+    }
+    return path;
+  }
+  function buildPathCore(ls) {
     const data = window.PyPaths && window.PyPaths[ls.nr];
     if (data) return { steps: data.steps.concat(data.steps.some((s) => s.type === 'summary') ? [] : [{ type: 'summary' }]), goals: data.goals || [], intro: data.intro || ls.goal, auto: false };
     // ścieżka automatyczna: przykład z wyjaśnieniami + ćwiczenia tematu

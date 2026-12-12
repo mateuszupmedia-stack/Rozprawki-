@@ -6,7 +6,7 @@ Aplikacja w przeglądarce do nauki Pythona (szkoła podstawowa, lekcje 9–22; w
 
 | Tryb | Do czego służy |
 |------|----------------|
-| 🧭 **Lekcja** | Prowadzenie krok po kroku metodą PRIMM: rozgrzewka (powtórka), przykład z etapami, **przewiduj → uruchom** (z oceną pewności), zbadaj (śledzenie), wyjaśnij własnymi słowami, zmień, zbuduj z klocków, uzupełnij, **sprawdź kod od AI**, **napisz sam** (wklejanie zablokowane, koło ratunkowe: rozsypanka), samoocena. Stopniowe podpowiedzi, rozwiązanie po 3 próbach. Pasek u góry: zielony / żółty / czerwony – widać z daleka, kto utknął. Lekcja 13 ma pełną ścieżkę, pozostałe – automatyczną (przykład + ćwiczenia). |
+| 🧭 **Lekcja** | Prowadzenie krok po kroku metodą PRIMM: rozgrzewka (powtórka), przykład z etapami, **przewiduj → uruchom** (z oceną pewności), zbadaj (śledzenie), wyjaśnij własnymi słowami, zmień, zbuduj z klocków, uzupełnij, **sprawdź kod od AI**, **napisz sam** (wklejanie zablokowane, koło ratunkowe: rozsypanka), samoocena. Stopniowe podpowiedzi, rozwiązanie po 3 próbach. Pasek u góry: zielony / żółty / czerwony – widać z daleka, kto utknął. Lekcje 12, 13, 14 i 15 mają pełne ścieżki, pozostałe – automatyczne (powtórka + przykład + ćwiczenia). **Powtórki rozłożone w czasie:** rozgrzewka zawiera pytania ↺ z tematów sprzed 1, 3 i 6 lekcji wybranej klasy. |
 | 🧩 **Klocki** | Układanie programu z klocków. Obok: kod Pythona z **wyjaśnieniem każdej linijki**, lista kroków, schemat blokowy, konsola. |
 | ⌨️ **Edytor** | Zwykły kod Pythona (dla bardziej zaawansowanych): edytor z numerami linii i kolorowaniem, konsola, **terminal `>>>`** jak Shell w IDLE. Przycisk „Otwórz w edytorze” przenosi program z klocków. |
 | 🔍 **Krok po kroku** | W klockach i w edytorze: program wykonuje się linia po linii, a **tabela śledzenia** pokazuje wartości zmiennych (zmienione – podświetlone). Odtwarzanie ▶ / ◀. |
@@ -45,6 +45,10 @@ Przy pierwszym uruchomieniu pojawia się okno **„Wybierz klasę”**. Późnie
 | **LO kl. III** (zakres podstawowy) | 1. Porównywanie tekstów · 2. Wyszukiwanie wzorca (naiwne) · 3. Szyfr Cezara · 4. Podzielność i liczby pierwsze · 5. NWD/NWW (Euklides) · 6. Sortowanie przez wstawianie · 7. Sortowanie bąbelkowe + porównanie sortowań · 8. Sortowanie przez wybieranie · 9. Ciąg Fibonacciego · 10. Testowanie i debugowanie |
 
 Tematy wspólne (np. pętla for, Euklides) są w obu kursach. Nowe tematy licealne mają po 4 przykłady, 5–6 ćwiczeń i pełny materiał dla nauczyciela. Kursy i nowe lekcje są w pliku `js/lo-data.js`; kolejność tematów i grupy zmienisz w tablicy `PyCourses`. Robotykę (Arduino) pominięto, bo wymaga sprzętu.
+
+## Grafika żółwia (turtle)
+
+Program z `import turtle` rysuje w okienku **🐢 Rysunek żółwia** (prawy dolny róg; ⤢ powiększa, ✕ zamyka) – działa w Klockach, Edytorze, Ćwiczeniach i Lekcji. W przyborniku jest kategoria **Żółw** (forward/backward, left/right, penup/pendown, kolory, wypełnianie, okrąg, goto). Temat **23. Grafika żółwia** (7 przykładów, 7 ćwiczeń) jest w kursach SP kl. 8 i LO kl. II jako temat dodatkowy. Ćwiczenia z żółwiem sprawdzają pozycję i kierunek żółwia na końcu programu.
 
 ## Lekcje szkoły podstawowej (14 tematów, 67 przykładów)
 
@@ -86,6 +90,9 @@ pyklocki/
 ├── js/exercises-data.js – ćwiczenia (łatwo dopisać własne)
 ├── js/teacher-data.js   – plan lekcji, błędy, pytania, rozwiązania
 ├── js/lo-data.js        – tematy liceum (kl. II i III) + kursy do wyboru klasy
+├── js/turtle-data.js    – temat dodatkowy: grafika żółwia
+├── js/path-data.js      – pełne ścieżki „Lekcja krok po kroku” (12–15) i PIN
+├── img/                 – logo i ikona karty
 ├── js/app.js            – nawigacja + tryb Klocki
 ├── js/textmode.js       – tryb Edytor i terminal
 ├── js/exercises.js      – tryb Ćwiczenia

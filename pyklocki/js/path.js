@@ -42,7 +42,45 @@
   const S = (i) => (L().steps[i] = L().steps[i] || { done: false, tries: 0, hints: 0 });
 
   // ---------- ścieżka lekcji: z danych albo zbudowana automatycznie ----------
+  // ---------- powtórki rozłożone w czasie: pytania z tematów sprzed 1, 3 i 6 lekcji ----------
+  function questionPool(pl) {
+    const pool = [];
+    PyExercises.filter((e) => e.lesson === pl.nr && e.type === 'quiz').forEach((e) =>
+      pool.push({ q: e.question, code: e.code, options: e.options.map((o) => [o, '']), correct: e.correct, explain: e.explain }));
+    const data = window.PyPaths && window.PyPaths[pl.nr];
+    (data ? data.steps : []).forEach((st) => {
+      if ((st.type === 'quiz' || st.type === 'predict') && st.options && st.correct >= 0) pool.push({ q: st.q || 'Co wypisze program?', code: st.code, options: st.options, correct: st.correct, explain: st.explain });
+      if (st.type === 'learn' && st.check) pool.push(Object.assign({ code: st.code }, st.check));
+    });
+    return pool;
+  }
+  function reviewQuestions(ls, gaps) {
+    const list = PyApp.courseLessons(); const i = list.indexOf(ls);
+    if (i <= 0) return [];
+    const qs = [];
+    gaps.forEach((d, k) => {
+      const pl = list[i - d]; if (!pl) return;
+      const pool = questionPool(pl); if (!pool.length) return;
+      const q = pool[(ls.nr * 7 + k * 3) % pool.length];
+      qs.push(Object.assign({}, q, { q: `↺ Powtórka – temat „${pl.title}”: ${q.q}` }));
+    });
+    return qs;
+  }
+  const REVIEW_TEACHER = 'Pytania z oznaczeniem ↺ dobierane są automatycznie z tematów sprzed 1, 3 i 6 lekcji (powtórki rozłożone w czasie). Błąd w powtórce = sygnał, że temat trzeba krótko przypomnieć.';
+
   function buildPath(ls) {
+    const path = buildPathCore(ls);
+    const w = path.steps[0];
+    if (w && w.type === 'warmup') {
+      const rev = reviewQuestions(ls, [1, 3]);
+      if (rev.length) path.steps[0] = Object.assign({}, w, { questions: w.questions.concat(rev), teacher: (w.teacher ? w.teacher + '<br>' : '') + REVIEW_TEACHER });
+    } else {
+      const rev = reviewQuestions(ls, [1, 3, 6]);
+      if (rev.length) path.steps.unshift({ type: 'warmup', title: 'Rozgrzewka: powtórka', text: 'Kilka pytań z wcześniejszych tematów. Przypominanie sobie po czasie bardzo pomaga zapamiętać na dłużej.', questions: rev, teacher: REVIEW_TEACHER });
+    }
+    return path;
+  }
+  function buildPathCore(ls) {
     const data = window.PyPaths && window.PyPaths[ls.nr];
     if (data) return { steps: data.steps.concat(data.steps.some((s) => s.type === 'summary') ? [] : [{ type: 'summary' }]), goals: data.goals || [], intro: data.intro || ls.goal, auto: false };
     // ścieżka automatyczna: przykład z wyjaśnieniami + ćwiczenia tematu

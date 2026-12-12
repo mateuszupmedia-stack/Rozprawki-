@@ -80,6 +80,35 @@
    * opts: code, output(text), input(prompt) -> string|Promise, limitMs, trace (bool), maxSteps, shouldStop()
    * zwraca: { ok, error, errorLine, steps, stopped }
    */
+  // ---------------- Grafika żółwia (turtle) ----------------
+  // Program z „import turtle” rysuje w pływającym okienku w prawym dolnym rogu.
+  const TURTLE_RE = /^\s*(import\s+turtle\b|from\s+turtle\s+import\b)/m;
+  const PyTurtle = window.PyTurtle = {
+    uses: (code) => TURTLE_RE.test(code || ''),
+    panel() {
+      let p = document.getElementById('turtlePanel');
+      if (!p) {
+        p = document.createElement('section');
+        p.id = 'turtlePanel'; p.className = 'turtle-panel'; p.setAttribute('aria-label', 'Rysunek żółwia');
+        p.innerHTML = '<header><span>🐢 Rysunek żółwia</span><button type="button" class="btn small ghost" data-t="big" title="Powiększ / pomniejsz">⤢</button><button type="button" class="btn small ghost" data-t="close" title="Zamknij">✕</button></header><div class="turtle-canvas" id="turtleCanvas"></div>';
+        p.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-t]'); if (!b) return;
+          if (b.dataset.t === 'close') p.hidden = true; else p.classList.toggle('big');
+        });
+        document.body.appendChild(p);
+      }
+      p.hidden = false;
+      return document.getElementById('turtleCanvas');
+    },
+    hide() { const p = document.getElementById('turtlePanel'); if (p) p.hidden = true; },
+    // ukryte płótno do sprawdzania zadań (bez animacji)
+    offscreen() {
+      let d = document.getElementById('turtleOff');
+      if (!d) { d = document.createElement('div'); d.id = 'turtleOff'; d.style.cssText = 'position:absolute;left:-9999px;top:0;width:400px;height:400px;overflow:hidden'; document.body.appendChild(d); }
+      return d;
+    }
+  };
+
   function run(opts) {
     const job = queue.then(() => runNow(opts));
     queue = job.catch(() => {});
@@ -101,6 +130,8 @@
     });
     Sk.execLimit = o.limitMs || Number.POSITIVE_INFINITY;
     Sk.lastYield = Date.now();
+    const turtle = PyTurtle.uses(o.code);
+    if (turtle) Sk.TurtleGraphics = o.quiet ? { target: PyTurtle.offscreen(), width: 400, height: 400, animate: false } : { target: PyTurtle.panel(), width: 400, height: 400 };
     const checkStop = () => { if (o.shouldStop && o.shouldStop()) { stopped = true; throw new Error('stop'); } };
     const handlers = {
       // Co ~40 ms oddajemy sterowanie przeglądarce (setTimeout = prawdziwa przerwa),
@@ -138,6 +169,7 @@
       return { ok: false, error: msg, errorLine: m ? +m[1] : null, steps };
     } finally {
       Sk.execLimit = Number.POSITIVE_INFINITY;
+      if (turtle && stopped && Sk.TurtleGraphics && Sk.TurtleGraphics.stop) { try { Sk.TurtleGraphics.stop(); } catch (e) { /* już zatrzymany */ } }
     }
   }
 
@@ -145,7 +177,7 @@
   async function runWithInputs(code, inputs, limitMs) {
     let out = ''; const data = (inputs || []).slice();
     const r = await run({
-      code, limitMs: limitMs || 4000,
+      code, limitMs: limitMs || 4000, quiet: true,
       output: (t) => { out += t; },
       input: () => { if (!data.length) throw new Sk.builtin.RuntimeError('Program poprosił o więcej danych, niż przewiduje test.'); return String(data.shift()); }
     });

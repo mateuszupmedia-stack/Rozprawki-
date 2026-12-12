@@ -13,7 +13,7 @@
   const C = {
     out: '#4C97FF', val: '#59C059', vars: '#FF8C1A', inp: '#5CB1D6',
     math: '#9966FF', logic: '#0FBD8C', cond: '#E6A100', loop: '#E0567A',
-    func: '#CF63CF', list: '#E8735A', adv: '#7A869A'
+    func: '#CF63CF', list: '#E8735A', adv: '#7A869A', turtle: '#2E9E6B'
   };
 
   // ---------- Walidator nazw (zmienne, funkcje, listy) ----------
@@ -105,7 +105,14 @@
 
     // Zaawansowane
     { type: 'py_raw', message0: '%1', args0: [F('CODE', 'kod Pythona')], ...stmt, colour: C.adv, tooltip: 'Dowolna instrukcja wpisana ręcznie.' },
-    { type: 'py_raw_expr', message0: '%1', args0: [F('CODE', 'wyrażenie')], output: null, colour: C.adv, tooltip: 'Dowolne wyrażenie wpisane ręcznie.' }
+    { type: 'py_raw_expr', message0: '%1', args0: [F('CODE', 'wyrażenie')], output: null, colour: C.adv, tooltip: 'Dowolne wyrażenie wpisane ręcznie.' },
+    // Grafika żółwia (moduł turtle)
+    { type: 'py_t_move', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('DIR', [['forward', 'forward'], ['backward', 'backward']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'Żółw idzie do przodu (forward) albo do tyłu (backward) o podaną liczbę kroków (pikseli).' },
+    { type: 'py_t_turn', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('DIR', [['left', 'left'], ['right', 'right']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'Żółw obraca się w lewo (left) albo w prawo (right) o podany kąt w stopniach.' },
+    { type: 'py_t_pen', message0: '🐢 turtle.%1 ()', args0: [DD('PEN', [['penup', 'penup'], ['pendown', 'pendown'], ['begin_fill', 'begin_fill'], ['end_fill', 'end_fill'], ['hideturtle', 'hideturtle'], ['home', 'home']])], ...stmt, colour: C.turtle, tooltip: 'penup – podnieś pisak (idzie bez rysowania), pendown – opuść pisak, begin_fill / end_fill – wypełnij kolorem narysowany kształt, hideturtle – ukryj żółwia, home – wróć na środek.' },
+    { type: 'py_t_color', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('WHAT', [['color', 'color'], ['fillcolor', 'fillcolor'], ['bgcolor', 'bgcolor']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'color – kolor linii, fillcolor – kolor wypełnienia, bgcolor – kolor tła. Kolory po angielsku: "red", "blue", "green", "orange"…' },
+    { type: 'py_t_set', message0: '🐢 turtle.%1 ( %2 )', args0: [DD('WHAT', [['pensize', 'pensize'], ['speed', 'speed'], ['circle', 'circle'], ['dot', 'dot'], ['setheading', 'setheading']]), V('VALUE')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'pensize – grubość linii, speed – szybkość (1 wolno … 10 szybko, 0 najszybciej), circle – okrąg o promieniu, dot – kropka o średnicy, setheading – kierunek (0 prawo, 90 góra).' },
+    { type: 'py_t_goto', message0: '🐢 turtle.goto( %1 , %2 )', args0: [V('X'), V('Y')], inputsInline: true, ...stmt, colour: C.turtle, tooltip: 'Przenosi żółwia do punktu (x, y). Środek ekranu to (0, 0).' }
   ]);
 
   // ---------- Generator Pythona ----------
@@ -169,6 +176,14 @@
   fg.py_in = (b) => [val(b, 'A', Order.RELATIONAL) + ' in ' + (gen.valueToCode(b, 'B', Order.RELATIONAL) || '[]'), Order.RELATIONAL];
   fg.py_raw = (b) => b.getFieldValue('CODE') + '\n';
   fg.py_raw_expr = (b) => [b.getFieldValue('CODE'), Order.NONE];
+  const tImp = () => { gen.definitions_['import_turtle'] = 'import turtle'; };
+  const tArg = (b, n, d) => gen.valueToCode(b, n, Order.NONE) || d;
+  fg.py_t_move = (b) => { tImp(); return 'turtle.' + b.getFieldValue('DIR') + '(' + tArg(b, 'VALUE', '100') + ')\n'; };
+  fg.py_t_turn = (b) => { tImp(); return 'turtle.' + b.getFieldValue('DIR') + '(' + tArg(b, 'VALUE', '90') + ')\n'; };
+  fg.py_t_pen = (b) => { tImp(); return 'turtle.' + b.getFieldValue('PEN') + '()\n'; };
+  fg.py_t_color = (b) => { tImp(); return 'turtle.' + b.getFieldValue('WHAT') + '(' + tArg(b, 'VALUE', '"black"') + ')\n'; };
+  fg.py_t_set = (b) => { tImp(); return 'turtle.' + b.getFieldValue('WHAT') + '(' + tArg(b, 'VALUE', '1') + ')\n'; };
+  fg.py_t_goto = (b) => { tImp(); return 'turtle.goto(' + tArg(b, 'X', '0') + ', ' + tArg(b, 'Y', '0') + ')\n'; };
 
   // =========================================================
   //  WYJAŚNIENIA
@@ -267,6 +282,12 @@
     py_print2: (b) => `Wypisuje w jednej linii: ${describe(child(b, 'A'))} oraz ${describe(child(b, 'B'))}. Przecinek w print() oddziela elementy – Python wstawi między nie spację.`,
     py_print3: (b) => `Wypisuje w jednej linii trzy elementy: ${describe(child(b, 'A'))}, ${describe(child(b, 'B'))} i ${describe(child(b, 'C'))} (oddzielone spacjami).`,
     py_comment: () => 'Komentarz – wszystko po znaku # to notatka dla człowieka. Python tę linię pomija.',
+    py_t_move: (b) => `Żółw idzie ${b.getFieldValue('DIR') === 'forward' ? 'do przodu' : 'do tyłu'} o ${code(b, 'VALUE') || 100} kroków (pikseli). Jeśli pisak jest opuszczony – rysuje linię.`,
+    py_t_turn: (b) => `Żółw obraca się w ${b.getFieldValue('DIR') === 'left' ? 'lewo' : 'prawo'} o ${code(b, 'VALUE') || 90}°. Sam obrót niczego nie rysuje – zmienia tylko kierunek.`,
+    py_t_pen: (b) => ({ penup: 'Podnosi pisak – żółw będzie się poruszał bez rysowania.', pendown: 'Opuszcza pisak – od teraz ruch żółwia zostawia ślad.', begin_fill: 'Zaczyna kształt do wypełnienia kolorem (koniec: end_fill).', end_fill: 'Kończy kształt i wypełnia go kolorem ustawionym przez fillcolor.', hideturtle: 'Ukrywa żółwia – widać tylko rysunek.', home: 'Żółw wraca na środek (0, 0) i patrzy w prawo.' })[b.getFieldValue('PEN')],
+    py_t_color: (b) => ({ color: 'Ustawia kolor linii na ', fillcolor: 'Ustawia kolor wypełnienia na ', bgcolor: 'Ustawia kolor tła na ' })[b.getFieldValue('WHAT')] + (code(b, 'VALUE') || '"black"') + '.',
+    py_t_set: (b) => { const x = code(b, 'VALUE') || 1; return ({ pensize: `Ustawia grubość linii na ${x}.`, speed: `Ustawia szybkość żółwia na ${x} (1 – wolno, 10 – szybko, 0 – najszybciej).`, circle: `Rysuje okrąg o promieniu ${x}. Środek okręgu leży po lewej stronie żółwia.`, dot: `Stawia kropkę o średnicy ${x}.`, setheading: `Ustawia kierunek żółwia na ${x}° (0 – w prawo, 90 – w górę, 180 – w lewo, 270 – w dół).` })[b.getFieldValue('WHAT')]; },
+    py_t_goto: (b) => `Przenosi żółwia do punktu (${code(b, 'X') || 0}, ${code(b, 'Y') || 0}). Środek płótna to (0, 0); jeśli pisak jest opuszczony – rysuje linię.`,
     py_set: (b) => {
       const v = b.getFieldValue('VAR'), c = child(b, 'VALUE');
       if (!c) return `Zmienna ${v} – brakuje wartości do zapisania.`;
@@ -315,6 +336,7 @@
     if (t.startsWith('elif ')) return `elif – „a jeśli nie, to sprawdź…”: gdy poprzedni warunek był fałszywy, Python sprawdza warunek ${t.slice(5, -1)}.`;
     if (t === 'pass') return 'pass – pusta instrukcja. Tu jeszcze nic nie ma – włóż klocki do środka.';
     if (t === 'import random') return 'Importuje moduł random – zestaw gotowych funkcji do losowania liczb.';
+    if (t === 'import turtle') return 'Importuje moduł turtle – grafikę żółwia. Żółw chodzi po płótnie i rysuje ślad.';
     return '';
   }
 

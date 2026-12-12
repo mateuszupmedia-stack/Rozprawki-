@@ -568,3 +568,15 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
 /* ==================== STOPKA ==================== */
 .app-footer { flex: none; padding: 4px 16px; font-size: 12px; text-align: center; color: var(--muted, #667085); background: var(--surface); border-top: 1px solid var(--line); }
 .app-footer b { font-weight: 600; color: var(--text); }
+
+/* ==================== GRAFIKA ŻÓŁWIA ==================== */
+.turtle-panel { position: fixed; right: 16px; bottom: 36px; z-index: 50; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,.22); overflow: hidden; }
+.turtle-panel[hidden] { display: none; }
+.turtle-panel header { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 12px; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--line); }
+.turtle-panel header span { flex: 1; }
+.turtle-canvas { width: 400px; height: 400px; background: #fff; }
+.turtle-canvas canvas { display: block; }
+.turtle-panel.big { right: 50%; bottom: 50%; transform: translate(50%, 50%) scale(1.6); transform-origin: center; }
+@media (max-width: 760px) { .turtle-panel { transform: scale(.75); transform-origin: bottom right; } }
+@media print { .turtle-panel { display: none !important; } }
+.pt-q { white-space: pre-line; }
