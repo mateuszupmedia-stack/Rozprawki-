@@ -130,6 +130,7 @@
     } catch (e) { /* brak dostępu – tylko parametr w adresie */ }
     if (on) document.querySelectorAll('.teacher-only').forEach((el) => { el.hidden = false; });
     PyApp.isTeacher = on;
+    document.body.classList.toggle('is-teacher', on);
   })();
 
   // =========================================================

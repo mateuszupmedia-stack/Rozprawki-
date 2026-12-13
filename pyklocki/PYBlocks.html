@@ -11,19 +11,27 @@
    PyKlocki – style. Nowoczesny, spokojny, czytelny.
    ========================================================= */
 :root {
-  --bg: #f1f5f9;
+  --bg: #f5f5f7;
   --surface: #ffffff;
-  --line: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --accent: #2563eb;
-  --accent-soft: #eff6ff;
-  --ok: #16a34a;
-  --err: #dc2626;
-  --code-bg: #0f172a;
-  --radius: 10px;
-  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-  --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --line: #e5e5ea;
+  --hair: rgba(0, 0, 0, .08);
+  --fill: rgba(118, 118, 128, .12);
+  --fill-2: rgba(118, 118, 128, .2);
+  --grouped: #f2f2f7;
+  --text: #1d1d1f;
+  --muted: #6e6e73;
+  --tertiary: #86868b;
+  --accent: #0071e3;
+  --accent-soft: #e8f1fc;
+  --ok: #248a3d;
+  --err: #d70015;
+  --green: #34c759; --orange: #ff9f0a; --red: #ff3b30; --purple: #af52de; --indigo: #5856d6; --teal: #32ade6; --pink: #ff2d55;
+  --code-bg: #1c1c1e;
+  --radius: 12px;
+  --mono: "SF Mono", ui-monospace, Menlo, "Cascadia Mono", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -593,6 +601,309 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
 #btnClearAll { white-space: nowrap; }
 @media (max-width: 1600px) { .course-label { display: none; } }
 
+
+/* =========================================================
+   WYGLĄD „APPLE” – spokojnie, czytelnie, duże cele kliknięcia.
+   Zasady: jedna rodzina pisma (systemowa), szare wypełnienia
+   zamiast ramek, pastylkowe przyciski, listy grupowane jak
+   w Ustawieniach, kolor tylko tam, gdzie niesie informację.
+   ========================================================= */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; letter-spacing: -.005em; }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
+:focus-visible { outline: 3px solid rgba(0, 113, 227, .45); outline-offset: 2px; }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- Pasek górny: półprzezroczysty ---------- */
+.topbar { position: relative; z-index: 20; min-height: 56px; gap: 12px; padding: 8px 16px; background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); }
+.brand { font-family: var(--display); font-size: 19px; letter-spacing: -.02em; gap: 10px; }
+.brand-name b { color: var(--text); font-weight: 700; }
+.logo { width: 30px; height: 30px; }
+
+/* Przełącznik trybów – kontrolka segmentowa */
+.views { gap: 0; padding: 2px; border-radius: 10px; background: var(--fill); }
+.view-tab { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 8px; color: var(--text); font-size: 14px; font-weight: 500; transition: background .2s var(--ease), box-shadow .2s var(--ease); }
+.view-tab .ic { width: 17px; height: 17px; color: var(--muted); }
+.view-tab:hover { background: rgba(255, 255, 255, .55); }
+.view-tab.active { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 1px 1px rgba(0, 0, 0, .04); }
+.view-tab.active .ic { color: var(--accent); }
+
+/* Listy wyboru – jak menu podręczne w macOS */
+.course-pick select, .lesson-pick select, .ed-toolbar select {
+  -webkit-appearance: none; appearance: none; border: 0; border-radius: 9px; background-color: var(--fill); color: var(--text); font-size: 14px; font-weight: 500; padding: 7px 30px 7px 12px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.2 4.6L6 2.2l2.8 2.4M3.2 7.4L6 9.8l2.8-2.4' fill='none' stroke='%236e6e73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 12px; }
+.course-pick select { font-weight: 600; }
+.course-pick select:hover, .lesson-pick select:hover, .ed-toolbar select:hover { background-color: var(--fill-2); }
+.course-label { color: var(--muted); font-size: 13px; }
+
+/* ---------- Przyciski: pastylki, szare wypełnienie ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 980px; background: var(--fill); color: var(--text); padding: 7px 15px; font-size: 14px; font-weight: 500; line-height: 1.25; transition: background .15s, transform .12s var(--ease), box-shadow .15s; }
+.btn:hover:not(:disabled) { background: var(--fill-2); border-color: transparent; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: 1; color: rgba(60, 60, 67, .3); background: rgba(118, 118, 128, .08); }
+.btn.small { padding: 5px 12px; font-size: 13px; }
+.btn.accent { background: var(--accent); color: #fff; }
+.btn.accent:hover:not(:disabled) { background: #0077ed; }
+.btn.accent:disabled { background: var(--fill); color: rgba(60, 60, 67, .3); }
+.btn.run { background: var(--ok); color: #fff; font-weight: 600; padding: 7px 18px; }
+.btn.run:hover:not(:disabled) { background: #1f7a35; }
+.btn.run:disabled { background: rgba(36, 138, 61, .35); color: #fff; }
+.btn.picked { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+#btnCourse, #btnBig, #ptTeacher { width: 34px; height: 34px; padding: 0; }
+#btnBig { font-weight: 600; font-size: 13px; }
+#btnClearAll { padding: 7px 13px 7px 11px; }
+#btnClearAll .ic { width: 16px; height: 16px; }
+.linklike { color: var(--accent); text-decoration: none; font-size: 13px; }
+.linklike:hover { text-decoration: underline; }
+
+/* ---------- Stopka ---------- */
+.app-footer { background: transparent; border-top: 1px solid var(--hair); color: var(--tertiary); font-size: 11.5px; padding: 5px 16px; }
+.app-footer b { color: var(--muted); font-weight: 500; }
+
+/* ---------- Etykiety bez WIELKICH LITER ---------- */
+.lesson-group, .pt-title .lesson-group { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--muted); }
+.lesson-nr { border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-family: var(--display); font-weight: 700; }
+
+/* =========================================================
+   LEKCJA KROK PO KROKU
+   ========================================================= */
+.path-view { --st: var(--orange); --st-soft: rgba(255, 159, 10, .22); }
+.path-view[data-status="ok"] { --st: var(--green); --st-soft: rgba(52, 199, 89, .22); }
+.path-view[data-status="stuck"] { --st: var(--red); --st-soft: rgba(255, 59, 48, .2); }
+.path-view[data-status] .pt-top { border-top: 0; border-bottom: 0; }
+.pt-top { position: relative; padding: 14px 24px 18px; gap: 18px; background: var(--surface); }
+/* pasek postępu: długość = ile kroków zaliczonych, kolor = stan bieżącego kroku (widać z daleka) */
+.pt-top::before, .pt-top::after { content: ""; position: absolute; left: 0; bottom: 0; height: 6px; }
+.pt-top::before { right: 0; background: var(--st-soft); }
+.pt-top::after { width: calc(var(--pt-progress, 0) * 100%); background: var(--st); border-radius: 0 3px 3px 0; transition: width .6s var(--ease), background .3s; }
+.pt-title h1 { font-size: 21px; font-weight: 700; }
+.pt-dots { gap: 6px; }
+.pt-dot { width: 34px; height: 34px; border: 0; background: var(--grouped); font-size: 15px; transition: transform .2s var(--ease), background .2s, box-shadow .2s; }
+.pt-dot:hover:not(:disabled) { background: #e5e5ea; }
+.pt-dot.locked { opacity: .55; }
+.pt-dot.locked span { filter: grayscale(1); }
+.pt-dot.done { background: rgba(52, 199, 89, .16); }
+.pt-dot.done::after { right: -3px; bottom: -3px; width: 15px; height: 15px; line-height: 13px; font-size: 9px; background: var(--green); border: 1.5px solid #fff; }
+.pt-dot.helped { background: rgba(255, 159, 10, .18); }
+.pt-dot.helped::after { background: var(--orange); }
+.pt-dot.stuck { background: rgba(255, 59, 48, .14); }
+.pt-dot.cur { transform: scale(1.12); background: #fff; box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(0, 113, 227, .25); }
+.pt-count { font-size: 14px; color: var(--muted); }
+.pt-count b { font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+.pt-count small { color: var(--tertiary); }
+
+.pt-main { padding: 28px 24px 48px; }
+.pt-intro { max-width: 1040px; font-size: 15px; line-height: 1.5; color: var(--muted); margin-bottom: 16px; }
+.pt-step { max-width: 1040px; border: 0; border-radius: 22px; padding: 28px 32px 32px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 30px rgba(0, 0, 0, .06); }
+.pt-step h2 { font-size: 28px; font-weight: 700; letter-spacing: -.025em; margin: 14px 0 8px; line-height: 1.15; }
+.pt-text { font-size: 17px; line-height: 1.5; color: var(--text); }
+.pt-phase { font-size: 13px; color: var(--tertiary); }
+.pt-done { color: var(--ok); font-weight: 600; }
+
+/* rodzaj kroku – stonowane kapsułki w kolorach systemowych */
+.pt-badge { font-size: 13px; font-weight: 600; padding: 4px 11px; background: var(--accent-soft); color: var(--accent); }
+.pt-badge.t-warmup { background: rgba(255, 45, 85, .12); color: #c4103b; }
+.pt-badge.t-predict { background: rgba(175, 82, 222, .14); color: #8944ab; }
+.pt-badge.t-investigate, .pt-badge.t-explain { background: rgba(50, 173, 230, .16); color: #0071a4; }
+.pt-badge.t-modify, .pt-badge.t-fix, .pt-badge.t-fill { background: rgba(255, 149, 0, .16); color: #b25000; }
+.pt-badge.t-write, .pt-badge.t-blocks, .pt-badge.t-parsons { background: rgba(52, 199, 89, .16); color: #1e7b34; }
+.pt-badge.t-aicheck { background: rgba(88, 86, 214, .14); color: #4b49c0; }
+.pt-badge.t-summary, .pt-badge.t-quiz { background: var(--accent-soft); color: var(--accent); }
+
+/* kod */
+.code-view, .pt-code { background: var(--bg); border: 0; border-radius: 14px; }
+.pt-code { font-size: 15px; }
+.pt-code td { padding: 4px 10px; }
+.pt-code td.ln { color: #aeaeb2; }
+.pt-code td.note { color: var(--muted); border-left: 1px solid var(--hair); font-size: 13.5px; line-height: 1.45; }
+.pt-code tr.cur td { background: rgba(255, 204, 0, .28); }
+.pt-code tr.pt-label td span { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-radius: 6px; }
+
+/* odpowiedzi ABCD – duże, wygodne pola */
+.pt-q { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.pt-options { gap: 10px; }
+.pt-opt, .quiz-opt { border: 0; background: var(--bg); border-radius: 14px; padding: 13px 16px; font-size: 16px; align-items: center; box-shadow: inset 0 0 0 1.5px transparent; transition: background .15s, box-shadow .15s, transform .12s var(--ease); }
+.pt-options.pre .pt-opt { align-items: flex-start; }
+.pt-opt b, .quiz-opt b { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--accent); font-size: 13px; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+.pt-opt:hover:not(:disabled), .quiz-opt:hover:not(:disabled) { background: #ececf0; box-shadow: inset 0 0 0 1.5px rgba(0, 113, 227, .35); }
+.pt-opt:active:not(:disabled), .quiz-opt:active:not(:disabled) { transform: scale(.985); }
+.pt-opt.picked { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.pt-opt.ok, .quiz-opt.ok { background: rgba(52, 199, 89, .14); box-shadow: inset 0 0 0 2px var(--green); opacity: 1; }
+.pt-opt.ok b, .quiz-opt.ok b { background: var(--green); color: #fff; }
+.pt-opt.bad, .quiz-opt.bad { background: rgba(255, 59, 48, .08); box-shadow: inset 0 0 0 2px var(--red); opacity: 1; }
+.pt-opt.bad b, .quiz-opt.bad b { background: var(--red); color: #fff; }
+.pt-opt pre { font-size: 15px; }
+.quiz { gap: 10px; }
+
+/* komunikaty – bez ramek, kolorowe tło */
+.pt-why, .pt-feedback, .ex-feedback { border: 0; border-radius: 14px; padding: 12px 16px; font-size: 15px; }
+.pt-why.ok, .pt-feedback.ok, .ex-feedback.ok { background: rgba(52, 199, 89, .12); color: #1b5e2b; border: 0; }
+.pt-why.bad, .pt-feedback.bad, .ex-feedback.bad { background: rgba(255, 59, 48, .09); color: #8a1c14; border: 0; }
+.pt-feedback.warn { background: rgba(255, 159, 10, .14); color: #7a4300; border: 0; }
+.pt-hint, .ex-hint { border: 0; border-left: 0; border-radius: 12px; background: rgba(255, 204, 0, .16); padding: 10px 14px; }
+.pt-wq { border-bottom: 1px solid var(--hair); padding-bottom: 18px; margin-bottom: 18px; }
+.pt-check, .pt-aifix { border-top: 1px solid var(--hair); }
+.pt-conf { background: var(--bg); border-radius: 14px; padding: 12px 14px; }
+.pt-conf span { color: var(--text); }
+.pt-model { background: rgba(50, 173, 230, .1); border: 0; border-radius: 14px; }
+.pt-nopaste { background: var(--bg); border-radius: 12px; font-weight: 500; color: var(--muted); }
+.pt-ai { border: 0; border-radius: 16px; background: rgba(88, 86, 214, .08); box-shadow: inset 0 0 0 1.5px rgba(88, 86, 214, .25); padding: 14px 16px; }
+.pt-ai-label { color: var(--indigo); font-weight: 600; }
+.pt-in, .answer, .pt-pin input { border: 0; border-radius: 10px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--hair); padding: 8px 12px; }
+.pt-in:focus, .answer:focus, .pt-pin input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--accent); background: #fff; }
+.pt-qs li.ok .pt-in { box-shadow: inset 0 0 0 2px var(--green); background: rgba(52, 199, 89, .1); }
+.pt-qs li.bad .pt-in { box-shadow: inset 0 0 0 2px var(--red); }
+.pt-qhint { color: #8a5300; }
+.pt-stats div { background: var(--bg); border: 0; border-radius: 16px; padding: 14px; }
+.pt-stats b { font-family: var(--display); color: var(--text); font-size: 28px; font-weight: 700; }
+.pt-calib { background: rgba(175, 82, 222, .1); border-radius: 14px; }
+.pt-self li { border: 0; background: var(--bg); border-radius: 12px; }
+.pt-bws { border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* nawigacja na dole: duże przyciski, strzałki jak w iOS */
+.pt-nav { padding: 12px 24px; background: rgba(255, 255, 255, .85); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--hair); }
+.pt-nav .btn { min-width: 150px; padding: 11px 22px; font-size: 16px; font-weight: 600; }
+#ptNext::after, #ptPrev::before { content: ""; width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; }
+#ptNext::after { transform: rotate(45deg); margin-left: 4px; }
+#ptPrev::before { transform: rotate(-135deg); margin-right: 4px; }
+@keyframes ptPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(0, 113, 227, .45); } 50% { box-shadow: 0 0 0 9px rgba(0, 113, 227, 0); } }
+
+.pt-dialog, .course-dialog { border-radius: 22px; box-shadow: 0 24px 80px rgba(0, 0, 0, .28); }
+.pt-dialog::backdrop, .course-dialog::backdrop { background: rgba(0, 0, 0, .32); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pt-tstat, .pt-tnote { border-radius: 12px; }
+
+/* =========================================================
+   KLOCKI, EDYTOR, PANELE
+   ========================================================= */
+.lesson, .ex-side { background: var(--grouped); border-right: 1px solid var(--hair); padding: 20px 16px; }
+.lesson h1 { font-size: 20px; font-weight: 700; }
+.lesson-goal { color: var(--text); font-size: 14.5px; }
+.theory { background: #fff; border: 0; border-radius: 14px; padding: 10px 14px; }
+.theory code, .lesson-goal code { background: var(--grouped); }
+.ex-heading { font-size: 13px; font-weight: 600; color: var(--muted); margin: 22px 4px 8px; }
+
+/* listy grupowane – jak w Ustawieniach */
+.examples, .ex-list { gap: 0; background: #fff; border-radius: 14px; overflow: hidden; }
+.example, .ex-item { border: 0; border-radius: 0; background: transparent; box-shadow: none; transition: background .15s; }
+.examples li + li .example, .ex-list li + li .ex-item { box-shadow: inset 0 1px 0 var(--hair); }
+.example:hover, .ex-item:hover { background: #f7f7fa; border-color: transparent; }
+.example.active, .ex-item.active { background: var(--accent-soft); box-shadow: none; border-color: transparent; }
+.example::before { background: var(--grouped); color: var(--muted); font-weight: 600; }
+.example.active::before { background: var(--accent); color: #fff; }
+.ex-item { padding: 10px 12px; }
+.ex-item.done { background: transparent; }
+.ex-item.done.active { background: var(--accent-soft); }
+.ex-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--grouped); font-size: 16px; flex: none; }
+.ex-check { color: var(--green); }
+.ex-side h2 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+.progress { height: 6px; background: var(--fill); }
+.progress-bar { background: var(--green); }
+.task { background: rgba(255, 204, 0, .16); border: 0; border-radius: 14px; padding: 12px 14px; }
+.task h3 { color: #8a5300; }
+
+.ws-toolbar, .tab-tools, .console-bar, .repl-bar, .trace-bar { background: #fff; border-bottom: 1px solid var(--hair); }
+.ws-toolbar { padding: 8px 12px; gap: 6px; }
+.right { border-left: 1px solid var(--hair); }
+/* zakładki panelu – mała kontrolka segmentowa */
+.tabs { gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--hair); }
+.tab { border: 0; margin: 0; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--fill); color: var(--text); font-weight: 600; border-bottom: 0; }
+.row.selected { background: var(--accent-soft); }
+.explain { background: var(--bg); border-left: 2px solid #d1d1d6; }
+.tips span { background: rgba(175, 82, 222, .12); color: #7a3a9a; }
+.console-out, .repl { background: var(--code-bg); }
+.console-input { background: #2c2c2e; border-color: var(--accent); border-radius: 6px; }
+
+.editor { border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--hair); }
+.ed-gutter { background: #fafafc; border-right: 1px solid var(--hair); color: #aeaeb2; }
+.ed-main { padding: 12px 16px; gap: 10px; }
+
+/* ćwiczenia */
+.ex-main { padding: 32px 40px 48px; }
+.ex-head h2 { font-size: 28px; font-weight: 700; letter-spacing: -.025em; }
+.ex-badge { background: var(--accent-soft); color: var(--accent); }
+.ex-prompt { font-size: 17px; color: var(--text); }
+.q-code { background: var(--bg); border-radius: 12px; }
+.gap { background: var(--accent-soft); border-radius: 6px 6px 0 0; }
+.tests { border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); }
+.tests th, .tests td { border: 0; border-bottom: 1px solid var(--hair); }
+.tests th { background: var(--bg); font-weight: 600; color: var(--muted); font-size: 13px; }
+.tests tr:last-child td { border-bottom: 0; }
+.parsons li { border: 0; background: var(--bg); border-radius: 12px; padding: 8px 12px; }
+.parsons li.ok { background: rgba(52, 199, 89, .14); }
+.mv button { border: 0; background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, .1); }
+
+/* ściągawka i panel nauczyciela */
+.doc { padding: 36px 28px 64px; }
+.doc-head h1 { font-size: 34px; font-weight: 700; letter-spacing: -.03em; }
+.doc-head p { color: var(--muted); }
+.doc-toc a { background: #fff; color: var(--accent); padding: 6px 12px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+.doc-sec { border: 0; border-radius: 20px; padding: 22px 26px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+.doc-sec h2 { font-size: 21px; font-weight: 700; }
+.err-table, .trace { border-collapse: separate; border-spacing: 0; }
+.err-table th, .err-table td { border: 0; border-bottom: 1px solid var(--hair); }
+.err-table th, .trace th { background: var(--bg); }
+.guide { background: var(--bg); border: 0; border-radius: 14px; }
+
+/* wybór klasy */
+.course-dialog { padding: 36px; max-width: 900px; }
+.course-dialog h2 { font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
+.course-dialog .muted { color: var(--muted); font-size: 15px; }
+.course-cards { gap: 14px; margin-top: 24px; }
+.course-card { border: 0; background: var(--bg); border-radius: 20px; padding: 22px; transition: background .2s, box-shadow .2s, transform .15s var(--ease); }
+.course-card:hover, .course-card:focus-visible { background: #ececf0; transform: none; box-shadow: inset 0 0 0 2px rgba(0, 113, 227, .35); }
+.course-card:active { transform: scale(.98); }
+.course-card.cur { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.course-card b { font-family: var(--display); font-size: 18px; letter-spacing: -.015em; }
+.cc-icon { font-size: 34px; }
+.cc-desc { color: var(--muted); opacity: 1; font-size: 14px; }
+.cc-count { color: var(--accent); font-size: 13px; }
+
+/* rysunek żółwia */
+.turtle-panel { border: 0; border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, .22), 0 0 0 1px var(--hair); }
+.turtle-panel header { border-bottom: 1px solid var(--hair); background: rgba(255, 255, 255, .9); }
+.turtle-panel header .btn { width: 28px; height: 28px; padding: 0; }
+
+/* węższe ekrany: najpierw chowamy ikony zakładek, potem etykietę klasy */
+@media (max-width: 1280px) { .view-tab .ic { display: none; } .view-tab { padding: 6px 12px; } }
+#view-exercises { background: var(--surface); }
+.console-bar { gap: 10px; }
+.console-bar strong, .console-bar b { margin-right: 6px; }
+@media (max-width: 760px) {
+  .topbar { gap: 8px; }
+  #btnClearAll { order: 1; margin-left: auto; padding: 0; width: 34px; height: 34px; }
+  #btnClearAll span { display: none; }
+  #btnBig { order: 1; }
+  .course-pick { order: 2; }
+  .lesson-pick { order: 3; }
+  .views { order: 4; width: 100%; overflow-x: auto; }
+  .view-tab { flex: 1; justify-content: center; padding: 7px 10px; }
+  .course-pick { margin-left: 0; }
+  .lesson-pick { flex: 1; }
+  .lesson-pick select, .course-pick + .lesson-pick select { width: 100%; max-width: none; min-width: 0; }
+  .pt-top { padding: 12px 14px 18px; gap: 10px; }
+  .pt-step { padding: 20px 18px 22px; border-radius: 18px; }
+  .pt-step h2 { font-size: 24px; }
+  .pt-code { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pt-step > div, .pt-step div:has(> .pt-code) { min-width: 0; max-width: 100%; }
+  .pt-nav .btn { min-width: 0; flex: 1; }
+  .pt-nav { gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media print { .topbar, .app-footer { display: none !important; } }
+
+/* odpowiedzi po sprawdzeniu: tekst czytelny, niewybrane przygaszone */
+.pt-opt:disabled, .quiz-opt:disabled { color: var(--text); cursor: default; }
+.pt-opt:disabled:not(.ok):not(.bad):not(.picked), .quiz-opt:disabled:not(.ok):not(.bad) { opacity: .55; }
+/* pasek górny z zakładką Nauczyciel – mniej miejsca */
+@media (max-width: 1600px) and (min-width: 761px) {
+  body.is-teacher #btnClearAll span { display: none; }
+  body.is-teacher #btnClearAll { padding: 0; width: 34px; height: 34px; justify-content: center; }
+}
+
 </style>
 </head>
 <body>
@@ -602,15 +913,15 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
       <span class="brand-name">PY <b>Blocks</b></span>
     </div>
     <nav class="views" aria-label="Tryby pracy">
-      <button type="button" class="view-tab active" data-view="path">🧭 Lekcja</button>
-      <button type="button" class="view-tab" data-view="blocks">🧩 Klocki</button>
-      <button type="button" class="view-tab" data-view="editor">⌨️ Edytor</button>
-      <button type="button" class="view-tab" data-view="exercises">✅ Ćwiczenia</button>
-      <button type="button" class="view-tab" data-view="cheat">📘 Ściągawka</button>
-      <button type="button" class="view-tab teacher-only" data-view="teacher" hidden>🎓 Nauczyciel</button>
+      <button type="button" class="view-tab active" data-view="path"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg><span>Lekcja</span></button>
+      <button type="button" class="view-tab" data-view="blocks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg><span>Klocki</span></button>
+      <button type="button" class="view-tab" data-view="editor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.4 5.5l-2.8 13"/></svg><span>Edytor</span></button>
+      <button type="button" class="view-tab" data-view="exercises"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16.2 9.6"/></svg><span>Ćwiczenia</span></button>
+      <button type="button" class="view-tab" data-view="cheat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 012 2V20H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h11.5M9 8.5h6"/></svg><span>Ściągawka</span></button>
+      <button type="button" class="view-tab teacher-only" data-view="teacher" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c3 2.6 8 2.6 11 0v-4.2M21.5 9.5v5"/></svg><span>Nauczyciel</span></button>
     </nav>
     <div class="course-pick">
-      <button type="button" class="btn ghost" id="btnCourse" title="Wybierz klasę">🏫</button>
+      <button type="button" class="btn ghost" id="btnCourse" title="Wybierz klasę" aria-label="Wybierz klasę"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M5 20.5V10l7-5 7 5v10.5"/><path d="M10 20.5v-5h4v5M12 11.5h.01"/></svg></button>
       <label for="courseSelect" class="course-label">Klasa:</label>
       <select id="courseSelect"></select>
     </div>
@@ -618,7 +929,7 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
       <span class="sr-only">Temat lekcji</span>
       <select id="lessonSelect" aria-label="Temat lekcji"></select>
     </label>
-    <button type="button" class="btn ghost" id="btnClearAll" title="Nowy uczeń – usuń wszystkie rozwiązania i postęp z tego komputera">🧹 Wyczyść</button>
+    <button type="button" class="btn ghost" id="btnClearAll" aria-label="Wyczyść – nowy uczeń" title="Nowy uczeń – usuń wszystkie rozwiązania i postęp z tego komputera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 107.5-7.5H8"/><path d="M10.5 1.8L7.8 4.5l2.7 2.7"/></svg><span>Wyczyść</span></button>
     <button type="button" class="btn ghost" id="btnBig" title="Duży tekst – do rzutnika" aria-pressed="false">A+</button>
   </header>
 
@@ -634,15 +945,15 @@ body.big .pt-text, body.big .pt-q { font-size: 18px; }
       <div class="pt-title"><span class="lesson-nr" id="ptNr">13</span><div><p class="lesson-group">Lekcja krok po kroku</p><h1 id="ptTitle">Temat</h1></div></div>
       <ol class="pt-dots" id="ptDots" aria-label="Kroki lekcji"></ol>
       <div class="pt-count" id="ptCount" aria-live="polite"></div>
-      <button type="button" class="btn ghost small" id="ptTeacher" title="Nauczyciel: odpowiedzi do tego kroku (PIN)">🎓</button>
+      <button type="button" class="btn ghost small" id="ptTeacher" title="Nauczyciel: odpowiedzi do tego kroku (PIN)" aria-label="Nauczyciel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c3 2.6 8 2.6 11 0v-4.2M21.5 9.5v5"/></svg></button>
     </header>
     <div class="pt-main" id="ptMain">
       <p class="pt-intro" id="ptIntro"></p>
       <section class="pt-step" id="ptStep" aria-live="polite"></section>
     </div>
     <nav class="pt-nav" aria-label="Nawigacja kroków">
-      <button type="button" class="btn ghost" id="ptPrev">← Wstecz</button>
-      <button type="button" class="btn accent" id="ptNext">Dalej →</button>
+      <button type="button" class="btn ghost" id="ptPrev"><span>Wstecz</span></button>
+      <button type="button" class="btn accent" id="ptNext"><span>Dalej</span></button>
     </nav>
     <dialog class="pt-dialog" id="ptDialog"></dialog>
   </main>
@@ -7449,6 +7760,7 @@ window.PyPaths = {
     } catch (e) { /* brak dostępu – tylko parametr w adresie */ }
     if (on) document.querySelectorAll('.teacher-only').forEach((el) => { el.hidden = false; });
     PyApp.isTeacher = on;
+    document.body.classList.toggle('is-teacher', on);
   })();
 
   // =========================================================
@@ -8536,6 +8848,8 @@ window.PyPaths = {
     }).join('');
     const done = path.steps.filter((_, i) => S(i).done).length;
     $('ptCount').innerHTML = `Krok <b>${cur + 1}</b> z ${path.steps.length}<small>${done} zaliczone</small>`;
+    // pasek pod nagłówkiem: długość = postęp, kolor = stan bieżącego kroku
+    $('view-path').style.setProperty('--pt-progress', path.steps.length ? done / path.steps.length : 0);
     // kolor paska widoczny z daleka: zielony – zaliczone, żółty – pracuje, czerwony – utknął
     const st = S(cur);
     $('view-path').dataset.status = st.done ? 'ok' : st.tries >= SOLUTION_AFTER ? 'stuck' : 'work';

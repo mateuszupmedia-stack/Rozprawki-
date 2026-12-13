@@ -136,6 +136,8 @@
     }).join('');
     const done = path.steps.filter((_, i) => S(i).done).length;
     $('ptCount').innerHTML = `Krok <b>${cur + 1}</b> z ${path.steps.length}<small>${done} zaliczone</small>`;
+    // pasek pod nagłówkiem: długość = postęp, kolor = stan bieżącego kroku
+    $('view-path').style.setProperty('--pt-progress', path.steps.length ? done / path.steps.length : 0);
     // kolor paska widoczny z daleka: zielony – zaliczone, żółty – pracuje, czerwony – utknął
     const st = S(cur);
     $('view-path').dataset.status = st.done ? 'ok' : st.tries >= SOLUTION_AFTER ? 'stuck' : 'work';

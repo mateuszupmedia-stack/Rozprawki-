@@ -15,15 +15,15 @@
       <span class="brand-name">PY <b>Blocks</b></span>
     </div>
     <nav class="views" aria-label="Tryby pracy">
-      <button type="button" class="view-tab active" data-view="path">🧭 Lekcja</button>
-      <button type="button" class="view-tab" data-view="blocks">🧩 Klocki</button>
-      <button type="button" class="view-tab" data-view="editor">⌨️ Edytor</button>
-      <button type="button" class="view-tab" data-view="exercises">✅ Ćwiczenia</button>
-      <button type="button" class="view-tab" data-view="cheat">📘 Ściągawka</button>
-      <button type="button" class="view-tab teacher-only" data-view="teacher" hidden>🎓 Nauczyciel</button>
+      <button type="button" class="view-tab active" data-view="path"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg><span>Lekcja</span></button>
+      <button type="button" class="view-tab" data-view="blocks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg><span>Klocki</span></button>
+      <button type="button" class="view-tab" data-view="editor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.4 5.5l-2.8 13"/></svg><span>Edytor</span></button>
+      <button type="button" class="view-tab" data-view="exercises"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16.2 9.6"/></svg><span>Ćwiczenia</span></button>
+      <button type="button" class="view-tab" data-view="cheat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 012 2V20H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h11.5M9 8.5h6"/></svg><span>Ściągawka</span></button>
+      <button type="button" class="view-tab teacher-only" data-view="teacher" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c3 2.6 8 2.6 11 0v-4.2M21.5 9.5v5"/></svg><span>Nauczyciel</span></button>
     </nav>
     <div class="course-pick">
-      <button type="button" class="btn ghost" id="btnCourse" title="Wybierz klasę">🏫</button>
+      <button type="button" class="btn ghost" id="btnCourse" title="Wybierz klasę" aria-label="Wybierz klasę"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M5 20.5V10l7-5 7 5v10.5"/><path d="M10 20.5v-5h4v5M12 11.5h.01"/></svg></button>
       <label for="courseSelect" class="course-label">Klasa:</label>
       <select id="courseSelect"></select>
     </div>
@@ -31,7 +31,7 @@
       <span class="sr-only">Temat lekcji</span>
       <select id="lessonSelect" aria-label="Temat lekcji"></select>
     </label>
-    <button type="button" class="btn ghost" id="btnClearAll" title="Nowy uczeń – usuń wszystkie rozwiązania i postęp z tego komputera">🧹 Wyczyść</button>
+    <button type="button" class="btn ghost" id="btnClearAll" aria-label="Wyczyść – nowy uczeń" title="Nowy uczeń – usuń wszystkie rozwiązania i postęp z tego komputera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 107.5-7.5H8"/><path d="M10.5 1.8L7.8 4.5l2.7 2.7"/></svg><span>Wyczyść</span></button>
     <button type="button" class="btn ghost" id="btnBig" title="Duży tekst – do rzutnika" aria-pressed="false">A+</button>
   </header>
 
@@ -47,15 +47,15 @@
       <div class="pt-title"><span class="lesson-nr" id="ptNr">13</span><div><p class="lesson-group">Lekcja krok po kroku</p><h1 id="ptTitle">Temat</h1></div></div>
       <ol class="pt-dots" id="ptDots" aria-label="Kroki lekcji"></ol>
       <div class="pt-count" id="ptCount" aria-live="polite"></div>
-      <button type="button" class="btn ghost small" id="ptTeacher" title="Nauczyciel: odpowiedzi do tego kroku (PIN)">🎓</button>
+      <button type="button" class="btn ghost small" id="ptTeacher" title="Nauczyciel: odpowiedzi do tego kroku (PIN)" aria-label="Nauczyciel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c3 2.6 8 2.6 11 0v-4.2M21.5 9.5v5"/></svg></button>
     </header>
     <div class="pt-main" id="ptMain">
       <p class="pt-intro" id="ptIntro"></p>
       <section class="pt-step" id="ptStep" aria-live="polite"></section>
     </div>
     <nav class="pt-nav" aria-label="Nawigacja kroków">
-      <button type="button" class="btn ghost" id="ptPrev">← Wstecz</button>
-      <button type="button" class="btn accent" id="ptNext">Dalej →</button>
+      <button type="button" class="btn ghost" id="ptPrev"><span>Wstecz</span></button>
+      <button type="button" class="btn accent" id="ptNext"><span>Dalej</span></button>
     </nav>
     <dialog class="pt-dialog" id="ptDialog"></dialog>
   </main>
