@@ -75,7 +75,7 @@
         <summary>Co warto wiedzieć</summary>
         <ul id="lessonTheory"></ul>
       </details>
-      <h2 class="ex-heading">Przykłady <small>kliknij, aby wczytać klocki</small></h2>
+      <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
       <ol class="examples" id="examplesList"></ol>
       <section class="task" id="taskBox" hidden aria-live="polite">
         <h3>Spróbuj samodzielnie</h3>
@@ -93,7 +93,18 @@
         <button type="button" id="btnToEditor" class="btn small accent" title="Przenieś ten program do edytora tekstowego">⌨️ Otwórz w edytorze</button>
         <input type="file" id="fileInput" accept=".json,application/json" hidden>
       </div>
-      <div class="ws-area"><div id="blocklyDiv"></div></div>
+      <div class="ws-area"><div id="blocklyDiv"></div>
+        <section class="coach" id="coach" hidden aria-live="polite" aria-labelledby="coachTitle">
+          <header class="coach-head">
+            <div><span class="coach-step" id="coachStep">Krok 1</span><h3 id="coachTitle">Zbuduj program</h3></div>
+            <button type="button" class="coach-ic" id="coachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
+            <button type="button" class="coach-ic" id="coachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+          </header>
+          <div class="coach-track"><i id="coachBar"></i></div>
+          <div class="coach-body" id="coachBody"></div>
+          <footer class="coach-foot"><button type="button" class="coach-link" id="coachReady">Pokaż gotowe klocki</button></footer>
+        </section>
+      </div>
     </section>
 
     <section class="right" aria-label="Kod i wynik">
@@ -148,6 +159,7 @@
         <button type="button" class="btn ghost" id="edTrace">🔍 Śledź krok po kroku</button>
         <button type="button" class="btn ghost" id="edStop" disabled title="Zatrzymaj program (Esc)">■ Stop</button>
         <span class="sep"></span>
+        <button type="button" class="btn small accent" id="edWrite" title="Napisz przykład z lekcji samodzielnie – z instrukcją linijka po linijce">✍️ Pisz krok po kroku</button>
         <label class="ed-ex"><span class="sr-only">Wczytaj przykład</span>
           <select id="edExamples" aria-label="Wczytaj przykład"></select>
         </label>
@@ -157,6 +169,15 @@
         <button type="button" class="btn small ghost" id="edSave">Zapisz .py</button>
         <input type="file" id="edFile" accept=".py,.txt,text/x-python,text/plain" hidden>
       </div>
+      <section class="coach inline" id="wcoach" hidden aria-live="polite" aria-labelledby="wcoachTitle">
+        <header class="coach-head">
+          <div><span class="coach-step" id="wcoachStep">Linijka 1</span><h3 id="wcoachTitle">Napisz program</h3></div>
+          <button type="button" class="coach-ic" id="wcoachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
+          <button type="button" class="coach-ic" id="wcoachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+        </header>
+        <div class="coach-track"><i id="wcoachBar"></i></div>
+        <div class="coach-body" id="wcoachBody"></div>
+      </section>
       <div class="ed-host" id="edHost"></div>
       <p class="ed-help">Tab – wcięcie (4 spacje), Shift+Tab – cofnij wcięcie, Enter po dwukropku – automatyczne wcięcie, Ctrl+Enter – uruchom, Ctrl+Z – cofnij.</p>
     </section>

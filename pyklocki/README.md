@@ -34,6 +34,12 @@ Po zmianach w kodzie odbuduj go poleceniem `python3 build-single.py`.
 Wystarczy otworzyć `pyklocki/index.html` w przeglądarce (Chrome, Edge, Firefox). Działa **offline** – wszystkie biblioteki są w folderze `vendor/`.
 Można też wrzucić folder `pyklocki/` na dowolny hosting (GitHub Pages, serwer szkolny).
 
+## Instrukcje krok po kroku (klocki i pisanie)
+
+- **Klocki:** kliknięcie przykładu otwiera pustą planszę i kartę z instrukcją: z której kategorii wziąć klocek, gdzie go podłączyć, co wstawić w okienka i jak ma wyglądać kod. Krok zalicza się sam; przy błędzie karta pokazuje „Masz / Ma być”. Przycisk **gotowe** wczytuje cały program (np. do pokazu).
+- **Edytor:** „✍️ Pisz krok po kroku” (albo lista przykładów → „Napisz sam”). Uczeń pisze linijka po linijce. Pomoc jest stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka. Spacje i rodzaj cudzysłowu nie mają znaczenia, wcięcia – tak.
+- Po zbudowaniu z klocków karta proponuje „✍️ Napisz to samo w Pythonie” – most od klocków do kodu.
+
 ## Wybór klasy
 
 Przy pierwszym uruchomieniu pojawia się okno **„Wybierz klasę”**. Później klasę zmienia się polem **Klasa** (albo przyciskiem 🏫) na górnym pasku. Lista tematów, ścieżka „Lekcja”, ćwiczenia i licznik postępu pokazują tylko tematy wybranej klasy. Wybór zapamiętuje się na danym komputerze.

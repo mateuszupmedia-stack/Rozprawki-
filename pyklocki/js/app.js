@@ -68,6 +68,14 @@
       const blocks = JSON.parse(JSON.stringify(lesson.examples[i].blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
       Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
       const code = PyBlocks.analyze(tmp).code; tmp.dispose(); return code;
+    },
+    // linijki przykładu z wyjaśnieniami (do instrukcji „Pisz krok po kroku”)
+    exampleLines(lesson, i) {
+      const tmp = new Blockly.Workspace();
+      const blocks = JSON.parse(JSON.stringify(lesson.examples[i].blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
+      Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
+      const lines = PyBlocks.analyze(tmp).lines.map((l) => ({ code: l.code, explain: l.explain || '', blank: !!l.blank }));
+      tmp.dispose(); return lines;
     }
   };
 
@@ -262,12 +270,17 @@
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'example';
+      btn.title = 'Zbuduj ten program sam – krok po kroku, z instrukcjami';
       btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
-      btn.addEventListener('click', () => loadExample(i));
-      li.appendChild(btn); ol.appendChild(li);
+      btn.addEventListener('click', () => startBuild(i));
+      const ready = document.createElement('button');
+      ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = 'gotowe';
+      ready.title = 'Wczytaj gotowe klocki (np. do pokazu)';
+      ready.addEventListener('click', () => loadExample(i));
+      li.append(btn, ready); ol.appendChild(li);
     });
     $('taskBox').hidden = true;
-    if (loadFirst) loadExample(0, true);
+    if (loadFirst) startBuild(0, true);
   }
   PyApp.on('lesson', (l, opts) => showLesson(l, !opts.keepBlocks));
   $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
@@ -275,6 +288,7 @@
   function loadExample(i, silent) {
     const ex = PyApp.lesson().examples[i];
     if (!silent && isDirty() && ws.getAllBlocks(false).length && !confirm('Wczytać przykład „' + ex.title + '”? Obecne klocki zostaną zastąpione.\n(Jeśli chcesz je zachować, najpierw kliknij „Zapisz”.)')) return;
+    endBuild();
     ws.clear();
     const blocks = JSON.parse(JSON.stringify(ex.blocks));
     blocks.forEach((b, k) => { b.x = 20; b.y = 20 + k * 40; });
@@ -288,6 +302,127 @@
     $('blocksTrace').innerHTML = '';
     update();
   }
+
+  // ---------- Zbuduj krok po kroku (instrukcje: jaki klocek, skąd, gdzie) ----------
+  // Uczeń zaczyna od pustej planszy. Plan powstaje z klocków przykładu: jedna linijka kodu = jeden krok.
+  // Postęp sprawdzamy, porównując kod ucznia z kodem przykładu linijka po linijce.
+  let coach = null; // { exIndex, steps, done, shown }
+  const CAT = {};
+  toolbox.contents.forEach((c) => (c.contents || []).forEach((it) => { if (it.type && !CAT[it.type]) CAT[it.type] = c.name; }));
+  const isNote = (b) => b && b.type === 'py_comment';
+  const codeLines = (a, w) => a.lines.filter((l) => !l.blank && l.blockId && !isNote(w.getBlockById(l.blockId))).map((l) => l.code.replace(/\s+$/, ''));
+
+  function buildPlan(ex) {
+    const tmp = new Blockly.Workspace();
+    const blocks = JSON.parse(JSON.stringify(ex.blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
+    Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
+    const a = PyBlocks.analyze(tmp);
+    const first = {}; a.lines.forEach((l) => { if (l.blockId && !(l.blockId in first)) first[l.blockId] = l.code.trim(); });
+    const label = (b) => first[b.id] || b.toString();
+    const steps = [];
+    a.lines.forEach((ln) => {
+      if (ln.blank || !ln.blockId) return;
+      const b = tmp.getBlockById(ln.blockId);
+      if (!b || isNote(b)) return;
+      // gdzie położyć klocek
+      const seq = (x, y) => !!x && x.getNextBlock() === y;
+      let prev = b.getPreviousBlock(), where;
+      if (!seq(prev, b)) prev = null;
+      while (prev && isNote(prev)) prev = seq(prev.getPreviousBlock(), prev) ? prev.getPreviousBlock() : null;
+      if (prev) {
+        where = `Podłącz go <b>pod</b> klocek <code>${esc(label(prev))}</code>.`;
+      } else if (b.getSurroundParent()) {
+        const par = b.getSurroundParent();
+        let top = b; while (seq(top.getPreviousBlock(), top)) top = top.getPreviousBlock();
+        const inp = par.inputList.find((i) => i.connection && i.connection.targetBlock() === top);
+        const part = inp && inp.name === 'ELSE' ? ' – w część <code>else:</code>' : inp && inp.name === 'DO2' ? ' – w część <code>elif</code>' : '';
+        where = `Włóż go <b>do środka</b> klocka <code>${esc(label(par))}</code>${part}.`;
+      } else {
+        where = steps.length ? 'Połóż go <b>osobno</b> na planszy, pod wcześniejszymi klockami (nie podłączaj).' : 'Połóż go na pustej planszy.';
+      }
+      // klocki do wstawienia w okienka
+      const parts = [];
+      const walk = (x) => x.getChildren(true).forEach((c) => { if (c.outputConnection) { parts.push(`<code>${esc(c.toString())}</code> <small>(${esc(CAT[c.type] || 'Wartości')})</small>`); walk(c); } });
+      walk(b);
+      steps.push({ code: ln.code.replace(/\s+$/, ''), cat: CAT[b.type] || 'Własny kod', where, parts: parts.slice(0, 6), explain: ln.explain || '' });
+    });
+    tmp.dispose();
+    return steps;
+  }
+
+  function startBuild(i, silent) {
+    const ex = PyApp.lesson().examples[i];
+    if (!silent && isDirty() && ws.getAllBlocks(false).length && !confirm('Zbudować przykład „' + ex.title + '” od zera? Obecne klocki znikną.\n(Jeśli chcesz je zachować, najpierw kliknij „Zapisz”.)')) return;
+    let steps = [];
+    try { steps = buildPlan(ex); } catch (e) { console.error(e); }
+    if (!steps.length) { loadExample(i, true); return; }
+    ws.clear(); takeSnapshot();
+    coach = { exIndex: i, steps, done: 0, finished: false };
+    document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
+    $('taskText').textContent = ex.task; $('taskBox').hidden = true;
+    consoleApi.clear(); $('blocksTrace').innerHTML = '';
+    $('coach').hidden = false; $('coach').classList.remove('min');
+    $('coachTitle').textContent = ex.title;
+    coachRender(0, null);
+    update();
+  }
+  function endBuild() { coach = null; const c = $('coach'); if (c) c.hidden = true; }
+
+  function coachCheck(a) {
+    const target = coach.steps.map((s) => s.code);
+    const mine = codeLines(a, ws);
+    let k = 0; while (k < target.length && k < mine.length && mine[k] === target[k]) k++;
+    let fb = null;
+    if (k < mine.length) {
+      const have = mine[k], want = target[k];
+      if (want === undefined) fb = { kind: 'warn', html: `Ten klocek jest niepotrzebny: <code>${esc(have.trim())}</code> – przeciągnij go do kosza.` };
+      else if (have.trim() === want.trim()) fb = { kind: 'warn', html: 'Klocek jest dobry, ale w złym miejscu. ' + coach.steps[k].where };
+      else fb = { kind: 'warn', html: `Prawie! Masz: <code>${esc(have.trim())}</code><br>Ma być: <code>${esc(want.trim())}</code>` };
+    }
+    const prev = coach.done; coach.done = k;
+    coachRender(k, fb, k > prev);
+  }
+
+  function coachRender(k, fb, advanced) {
+    const n = coach.steps.length, finished = k >= n && !fb;
+    $('coachBar').style.width = Math.round((Math.min(k, n) / n) * 100) + '%';
+    $('coachStep').textContent = finished ? 'Gotowe ✓' : 'Krok ' + (Math.min(k, n - 1) + 1) + ' z ' + n;
+    $('coach').classList.toggle('done', finished);
+    if (finished) {
+      const next = PyApp.lesson().examples[coach.exIndex + 1];
+      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania z lewej strony.</p>' +
+        '<div class="coach-actions"><button type="button" class="btn small" id="coachWrite">✍️ Napisz to samo w Pythonie</button>' +
+        (next ? `<button type="button" class="btn small accent" id="coachNext">Zbuduj następny: ${esc(next.title)}</button>` : '') + '</div>';
+      $('taskBox').hidden = false;
+      const exi = coach.exIndex;
+      $('coachWrite').addEventListener('click', () => PyApp.startWrite && PyApp.startWrite(exi));
+      if (next) $('coachNext').addEventListener('click', () => startBuild(exi + 1, true));
+      if (!coach.finished) { coach.finished = true; PyApp.celebrate && PyApp.celebrate(); }
+      return;
+    }
+    const s = coach.steps[Math.min(k, n - 1)];
+    $('coachBody').innerHTML =
+      (advanced && !fb ? '<p class="coach-ok">✓ Dobrze! Następny klocek:</p>' : '') +
+      `<p class="coach-text">Weź klocek z kategorii <button type="button" class="coach-cat" id="coachCat" title="Otwórz tę kategorię">${esc(s.cat)}</button>. ${s.where}</p>` +
+      (s.parts.length ? `<p class="coach-parts">W jego okienka wstaw: ${s.parts.join(', ')}</p>` : '') +
+      `<p class="coach-sub">Ustaw pola tak, żeby kod wyglądał tak:</p><pre class="coach-code">${PyUtil.highlight(s.code.trim())}</pre>` +
+      (s.explain ? `<p class="coach-why">${esc(s.explain)}</p>` : '') +
+      (fb ? `<p class="coach-fb ${fb.kind}">${fb.html}</p>` : '');
+    $('coachCat').addEventListener('click', () => openCategory(s.cat));
+  }
+
+  function openCategory(name) {
+    try {
+      const tb = ws.getToolbox();
+      const item = tb.getToolboxItems().find((it) => it.getName && it.getName() === name);
+      if (item) tb.setSelectedItem(item);
+    } catch (e) { /* starsza wersja Blockly */ }
+  }
+
+  $('coachClose').addEventListener('click', endBuild);
+  $('coachMin').addEventListener('click', () => $('coach').classList.toggle('min'));
+  $('coachReady').addEventListener('click', () => { if (coach) loadExample(coach.exIndex, true); });
+  PyApp.startBuild = startBuild;
 
   // ---------- Kod + wyjaśnienia ----------
   function renderCode(a) {
@@ -343,6 +478,7 @@
       try {
         lastAnalysis = PyBlocks.analyze(ws);
         renderCode(lastAnalysis); renderSteps(lastAnalysis);
+        if (coach) coachCheck(lastAnalysis);
         if ($('panel-flow').classList.contains('active')) renderFlow();
         markSelected();
       } catch (e) { console.error(e); }
@@ -439,13 +575,13 @@
     const f = e.target.files[0]; if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      Blockly.serialization.workspaces.load(data.ws || data, ws); takeSnapshot(); update();
+      endBuild(); Blockly.serialization.workspaces.load(data.ws || data, ws); takeSnapshot(); update();
     } catch (err) { alert('Nie udało się wczytać pliku. Czy to na pewno projekt PY Blocks (.json)?'); }
     e.target.value = '';
   });
   $('btnNew').addEventListener('click', () => {
     if (ws.getAllBlocks(false).length && !confirm('Wyczyścić obszar roboczy? Niezapisane klocki znikną.')) return;
-    ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
+    endBuild(); ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
   });
 
   // obszar klocków powstaje w ukrytym widoku – przy pierwszym pokazaniu przeliczamy rozmiar i centrujemy

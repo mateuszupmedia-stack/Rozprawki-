@@ -894,3 +894,48 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
   body.is-teacher #btnClearAll span { display: none; }
   body.is-teacher #btnClearAll { padding: 0; width: 34px; height: 34px; justify-content: center; }
 }
+
+/* =========================================================
+   INSTRUKCJE KROK PO KROKU – klocki (karta) i edytor (pasek)
+   ========================================================= */
+.examples li { position: relative; }
+.example { padding-right: 70px; }
+.ex-ready { position: absolute; right: 10px; top: 9px; border: 0; background: var(--fill); color: var(--muted); font: 500 12px/1 var(--sans); padding: 5px 9px; border-radius: 999px; cursor: pointer; }
+.ex-ready:hover { background: var(--fill-2); color: var(--text); }
+
+.coach { position: absolute; top: 12px; right: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; z-index: 30;
+  background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .12); padding: 14px 16px 10px; font-size: 14.5px; line-height: 1.45; }
+.coach-head { display: flex; align-items: flex-start; gap: 6px; }
+.coach-head > div { flex: 1; min-width: 0; }
+.coach-step { font-size: 12px; font-weight: 600; color: var(--accent); }
+.coach.done .coach-step { color: var(--ok); }
+.coach-head h3 { margin: 1px 0 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.coach-ic { flex: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--fill); color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
+.coach-ic:hover { background: var(--fill-2); color: var(--text); }
+.coach-track { height: 4px; border-radius: 4px; background: var(--fill); margin: 10px 0 12px; overflow: hidden; }
+.coach-track i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .35s var(--ease); }
+.coach.done .coach-track i { background: var(--green); }
+.coach-body p { margin: 0 0 8px; }
+.coach-text code, .coach-parts code, .coach-fb code { font-family: var(--mono); font-size: 13px; background: var(--fill); padding: 1px 5px; border-radius: 5px; }
+.coach-cat { border: 0; background: var(--accent-soft); color: var(--accent); font: 600 14px/1.2 var(--sans); padding: 2px 9px; border-radius: 999px; cursor: pointer; }
+.coach-cat:hover { background: #d6e6fb; }
+.coach-parts { color: var(--muted); font-size: 13.5px; }
+.coach-parts small { color: var(--tertiary, #8e8e93); }
+.coach-sub { color: var(--muted); font-size: 13px; margin-bottom: 4px !important; }
+.coach-code { margin: 0 0 8px; background: var(--code-bg); color: #f5f5f7; font: 14px/1.5 var(--mono); padding: 9px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+.coach-why { color: var(--muted); font-size: 13px; }
+.coach-ok { color: var(--ok); font-weight: 600; animation: coachPop .35s var(--ease); }
+.coach-fb { padding: 8px 10px; border-radius: 10px; font-size: 13.5px; }
+.coach-fb.warn { background: rgba(255, 149, 0, .12); color: #8a4b00; }
+.coach-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.coach-foot { border-top: 1px solid var(--hair); margin-top: 6px; padding-top: 8px; }
+.coach-link { border: 0; background: none; color: var(--accent); font: 500 13px var(--sans); padding: 0; cursor: pointer; }
+.coach-link:hover { text-decoration: underline; }
+.coach.min .coach-body, .coach.min .coach-foot { display: none; }
+.coach.min .coach-track { margin-bottom: 2px; }
+@keyframes coachPop { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coach-ok { animation: none; } .coach-track i { transition: none; } }
+@media (max-width: 760px) { .coach { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 55%; } }
+.coach.inline { position: static; width: auto; max-height: none; overflow: visible; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .05); }
+.coach.inline .coach-body { max-width: 760px; }

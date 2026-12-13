@@ -904,6 +904,51 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
   body.is-teacher #btnClearAll { padding: 0; width: 34px; height: 34px; justify-content: center; }
 }
 
+/* =========================================================
+   INSTRUKCJE KROK PO KROKU – klocki (karta) i edytor (pasek)
+   ========================================================= */
+.examples li { position: relative; }
+.example { padding-right: 70px; }
+.ex-ready { position: absolute; right: 10px; top: 9px; border: 0; background: var(--fill); color: var(--muted); font: 500 12px/1 var(--sans); padding: 5px 9px; border-radius: 999px; cursor: pointer; }
+.ex-ready:hover { background: var(--fill-2); color: var(--text); }
+
+.coach { position: absolute; top: 12px; right: 12px; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; z-index: 30;
+  background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 32px rgba(0, 0, 0, .12); padding: 14px 16px 10px; font-size: 14.5px; line-height: 1.45; }
+.coach-head { display: flex; align-items: flex-start; gap: 6px; }
+.coach-head > div { flex: 1; min-width: 0; }
+.coach-step { font-size: 12px; font-weight: 600; color: var(--accent); }
+.coach.done .coach-step { color: var(--ok); }
+.coach-head h3 { margin: 1px 0 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.coach-ic { flex: none; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--fill); color: var(--muted); font-size: 13px; line-height: 1; cursor: pointer; }
+.coach-ic:hover { background: var(--fill-2); color: var(--text); }
+.coach-track { height: 4px; border-radius: 4px; background: var(--fill); margin: 10px 0 12px; overflow: hidden; }
+.coach-track i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .35s var(--ease); }
+.coach.done .coach-track i { background: var(--green); }
+.coach-body p { margin: 0 0 8px; }
+.coach-text code, .coach-parts code, .coach-fb code { font-family: var(--mono); font-size: 13px; background: var(--fill); padding: 1px 5px; border-radius: 5px; }
+.coach-cat { border: 0; background: var(--accent-soft); color: var(--accent); font: 600 14px/1.2 var(--sans); padding: 2px 9px; border-radius: 999px; cursor: pointer; }
+.coach-cat:hover { background: #d6e6fb; }
+.coach-parts { color: var(--muted); font-size: 13.5px; }
+.coach-parts small { color: var(--tertiary, #8e8e93); }
+.coach-sub { color: var(--muted); font-size: 13px; margin-bottom: 4px !important; }
+.coach-code { margin: 0 0 8px; background: var(--code-bg); color: #f5f5f7; font: 14px/1.5 var(--mono); padding: 9px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+.coach-why { color: var(--muted); font-size: 13px; }
+.coach-ok { color: var(--ok); font-weight: 600; animation: coachPop .35s var(--ease); }
+.coach-fb { padding: 8px 10px; border-radius: 10px; font-size: 13.5px; }
+.coach-fb.warn { background: rgba(255, 149, 0, .12); color: #8a4b00; }
+.coach-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.coach-foot { border-top: 1px solid var(--hair); margin-top: 6px; padding-top: 8px; }
+.coach-link { border: 0; background: none; color: var(--accent); font: 500 13px var(--sans); padding: 0; cursor: pointer; }
+.coach-link:hover { text-decoration: underline; }
+.coach.min .coach-body, .coach.min .coach-foot { display: none; }
+.coach.min .coach-track { margin-bottom: 2px; }
+@keyframes coachPop { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .coach-ok { animation: none; } .coach-track i { transition: none; } }
+@media (max-width: 760px) { .coach { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 55%; } }
+.coach.inline { position: static; width: auto; max-height: none; overflow: visible; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .05); }
+.coach.inline .coach-body { max-width: 760px; }
+
 </style>
 </head>
 <body>
@@ -973,7 +1018,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <summary>Co warto wiedzieć</summary>
         <ul id="lessonTheory"></ul>
       </details>
-      <h2 class="ex-heading">Przykłady <small>kliknij, aby wczytać klocki</small></h2>
+      <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
       <ol class="examples" id="examplesList"></ol>
       <section class="task" id="taskBox" hidden aria-live="polite">
         <h3>Spróbuj samodzielnie</h3>
@@ -991,7 +1036,18 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <button type="button" id="btnToEditor" class="btn small accent" title="Przenieś ten program do edytora tekstowego">⌨️ Otwórz w edytorze</button>
         <input type="file" id="fileInput" accept=".json,application/json" hidden>
       </div>
-      <div class="ws-area"><div id="blocklyDiv"></div></div>
+      <div class="ws-area"><div id="blocklyDiv"></div>
+        <section class="coach" id="coach" hidden aria-live="polite" aria-labelledby="coachTitle">
+          <header class="coach-head">
+            <div><span class="coach-step" id="coachStep">Krok 1</span><h3 id="coachTitle">Zbuduj program</h3></div>
+            <button type="button" class="coach-ic" id="coachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
+            <button type="button" class="coach-ic" id="coachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+          </header>
+          <div class="coach-track"><i id="coachBar"></i></div>
+          <div class="coach-body" id="coachBody"></div>
+          <footer class="coach-foot"><button type="button" class="coach-link" id="coachReady">Pokaż gotowe klocki</button></footer>
+        </section>
+      </div>
     </section>
 
     <section class="right" aria-label="Kod i wynik">
@@ -1046,6 +1102,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <button type="button" class="btn ghost" id="edTrace">🔍 Śledź krok po kroku</button>
         <button type="button" class="btn ghost" id="edStop" disabled title="Zatrzymaj program (Esc)">■ Stop</button>
         <span class="sep"></span>
+        <button type="button" class="btn small accent" id="edWrite" title="Napisz przykład z lekcji samodzielnie – z instrukcją linijka po linijce">✍️ Pisz krok po kroku</button>
         <label class="ed-ex"><span class="sr-only">Wczytaj przykład</span>
           <select id="edExamples" aria-label="Wczytaj przykład"></select>
         </label>
@@ -1055,6 +1112,15 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <button type="button" class="btn small ghost" id="edSave">Zapisz .py</button>
         <input type="file" id="edFile" accept=".py,.txt,text/x-python,text/plain" hidden>
       </div>
+      <section class="coach inline" id="wcoach" hidden aria-live="polite" aria-labelledby="wcoachTitle">
+        <header class="coach-head">
+          <div><span class="coach-step" id="wcoachStep">Linijka 1</span><h3 id="wcoachTitle">Napisz program</h3></div>
+          <button type="button" class="coach-ic" id="wcoachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
+          <button type="button" class="coach-ic" id="wcoachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+        </header>
+        <div class="coach-track"><i id="wcoachBar"></i></div>
+        <div class="coach-body" id="wcoachBody"></div>
+      </section>
       <div class="ed-host" id="edHost"></div>
       <p class="ed-help">Tab – wcięcie (4 spacje), Shift+Tab – cofnij wcięcie, Enter po dwukropku – automatyczne wcięcie, Ctrl+Enter – uruchom, Ctrl+Z – cofnij.</p>
     </section>
@@ -6613,7 +6679,8 @@ window.PyTeacherGuide = [
   ['Powtórki ↺ i żółw 🐢', 'Rozgrzewka w trybie Lekcja zawiera pytania ↺ z tematów sprzed 1, 3 i 6 lekcji – błąd w powtórce to sygnał, że temat warto krótko przypomnieć. Programy z import turtle rysują w okienku w prawym dolnym rogu (⤢ powiększa – dobre na rzutnik).'],
   ['Wybór klasy', 'Na górnym pasku pole „Klasa” (albo 🏫): SP kl. 8, LO kl. II, LO kl. III. Tematy, ćwiczenia i ścieżki dopasowują się do klasy. Na komputerach w pracowni wybierz klasę raz na początku lekcji – wybór się zapamiętuje.'],
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
-  ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – pojawią się klocki, kod i wyjaśnienia. Przy rzutniku włącz „Duży tekst” (przycisk A+).'],
+  ['Budowanie i pisanie z instrukcją', 'Klocki: kliknięcie przykładu daje pustą planszę i kartę z instrukcją – jaki klocek, z której kategorii i gdzie go podłączyć. Krok zalicza się sam, gdy klocek pasuje; „Prawie!” pokazuje różnicę. Mały przycisk „gotowe” wczytuje cały program (do pokazu). Edytor: „✍️ Pisz krok po kroku” – uczeń pisze sam linijka po linijce; pomoc stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka.'],
+  ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – uczeń zbuduje go według instrukcji (do pokazu na rzutniku użyj przycisku „gotowe”). Przy rzutniku włącz „Duży tekst” (przycisk A+).'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
   ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „Śledź krok po kroku” pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
   ['Ćwiczenia', 'Zakładka Ćwiczenia ma zadania sprawdzane automatycznie. Postęp zapisuje się w przeglądarce ucznia. Rozwiązanie uczeń zobaczy dopiero po 3 nieudanych próbach.'],
@@ -7698,6 +7765,14 @@ window.PyPaths = {
       const blocks = JSON.parse(JSON.stringify(lesson.examples[i].blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
       Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
       const code = PyBlocks.analyze(tmp).code; tmp.dispose(); return code;
+    },
+    // linijki przykładu z wyjaśnieniami (do instrukcji „Pisz krok po kroku”)
+    exampleLines(lesson, i) {
+      const tmp = new Blockly.Workspace();
+      const blocks = JSON.parse(JSON.stringify(lesson.examples[i].blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
+      Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
+      const lines = PyBlocks.analyze(tmp).lines.map((l) => ({ code: l.code, explain: l.explain || '', blank: !!l.blank }));
+      tmp.dispose(); return lines;
     }
   };
 
@@ -7892,12 +7967,17 @@ window.PyPaths = {
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'example';
+      btn.title = 'Zbuduj ten program sam – krok po kroku, z instrukcjami';
       btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
-      btn.addEventListener('click', () => loadExample(i));
-      li.appendChild(btn); ol.appendChild(li);
+      btn.addEventListener('click', () => startBuild(i));
+      const ready = document.createElement('button');
+      ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = 'gotowe';
+      ready.title = 'Wczytaj gotowe klocki (np. do pokazu)';
+      ready.addEventListener('click', () => loadExample(i));
+      li.append(btn, ready); ol.appendChild(li);
     });
     $('taskBox').hidden = true;
-    if (loadFirst) loadExample(0, true);
+    if (loadFirst) startBuild(0, true);
   }
   PyApp.on('lesson', (l, opts) => showLesson(l, !opts.keepBlocks));
   $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
@@ -7905,6 +7985,7 @@ window.PyPaths = {
   function loadExample(i, silent) {
     const ex = PyApp.lesson().examples[i];
     if (!silent && isDirty() && ws.getAllBlocks(false).length && !confirm('Wczytać przykład „' + ex.title + '”? Obecne klocki zostaną zastąpione.\n(Jeśli chcesz je zachować, najpierw kliknij „Zapisz”.)')) return;
+    endBuild();
     ws.clear();
     const blocks = JSON.parse(JSON.stringify(ex.blocks));
     blocks.forEach((b, k) => { b.x = 20; b.y = 20 + k * 40; });
@@ -7918,6 +7999,127 @@ window.PyPaths = {
     $('blocksTrace').innerHTML = '';
     update();
   }
+
+  // ---------- Zbuduj krok po kroku (instrukcje: jaki klocek, skąd, gdzie) ----------
+  // Uczeń zaczyna od pustej planszy. Plan powstaje z klocków przykładu: jedna linijka kodu = jeden krok.
+  // Postęp sprawdzamy, porównując kod ucznia z kodem przykładu linijka po linijce.
+  let coach = null; // { exIndex, steps, done, shown }
+  const CAT = {};
+  toolbox.contents.forEach((c) => (c.contents || []).forEach((it) => { if (it.type && !CAT[it.type]) CAT[it.type] = c.name; }));
+  const isNote = (b) => b && b.type === 'py_comment';
+  const codeLines = (a, w) => a.lines.filter((l) => !l.blank && l.blockId && !isNote(w.getBlockById(l.blockId))).map((l) => l.code.replace(/\s+$/, ''));
+
+  function buildPlan(ex) {
+    const tmp = new Blockly.Workspace();
+    const blocks = JSON.parse(JSON.stringify(ex.blocks)).map((b, k) => Object.assign(b, { x: 0, y: k * 1000 }));
+    Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, tmp);
+    const a = PyBlocks.analyze(tmp);
+    const first = {}; a.lines.forEach((l) => { if (l.blockId && !(l.blockId in first)) first[l.blockId] = l.code.trim(); });
+    const label = (b) => first[b.id] || b.toString();
+    const steps = [];
+    a.lines.forEach((ln) => {
+      if (ln.blank || !ln.blockId) return;
+      const b = tmp.getBlockById(ln.blockId);
+      if (!b || isNote(b)) return;
+      // gdzie położyć klocek
+      const seq = (x, y) => !!x && x.getNextBlock() === y;
+      let prev = b.getPreviousBlock(), where;
+      if (!seq(prev, b)) prev = null;
+      while (prev && isNote(prev)) prev = seq(prev.getPreviousBlock(), prev) ? prev.getPreviousBlock() : null;
+      if (prev) {
+        where = `Podłącz go <b>pod</b> klocek <code>${esc(label(prev))}</code>.`;
+      } else if (b.getSurroundParent()) {
+        const par = b.getSurroundParent();
+        let top = b; while (seq(top.getPreviousBlock(), top)) top = top.getPreviousBlock();
+        const inp = par.inputList.find((i) => i.connection && i.connection.targetBlock() === top);
+        const part = inp && inp.name === 'ELSE' ? ' – w część <code>else:</code>' : inp && inp.name === 'DO2' ? ' – w część <code>elif</code>' : '';
+        where = `Włóż go <b>do środka</b> klocka <code>${esc(label(par))}</code>${part}.`;
+      } else {
+        where = steps.length ? 'Połóż go <b>osobno</b> na planszy, pod wcześniejszymi klockami (nie podłączaj).' : 'Połóż go na pustej planszy.';
+      }
+      // klocki do wstawienia w okienka
+      const parts = [];
+      const walk = (x) => x.getChildren(true).forEach((c) => { if (c.outputConnection) { parts.push(`<code>${esc(c.toString())}</code> <small>(${esc(CAT[c.type] || 'Wartości')})</small>`); walk(c); } });
+      walk(b);
+      steps.push({ code: ln.code.replace(/\s+$/, ''), cat: CAT[b.type] || 'Własny kod', where, parts: parts.slice(0, 6), explain: ln.explain || '' });
+    });
+    tmp.dispose();
+    return steps;
+  }
+
+  function startBuild(i, silent) {
+    const ex = PyApp.lesson().examples[i];
+    if (!silent && isDirty() && ws.getAllBlocks(false).length && !confirm('Zbudować przykład „' + ex.title + '” od zera? Obecne klocki znikną.\n(Jeśli chcesz je zachować, najpierw kliknij „Zapisz”.)')) return;
+    let steps = [];
+    try { steps = buildPlan(ex); } catch (e) { console.error(e); }
+    if (!steps.length) { loadExample(i, true); return; }
+    ws.clear(); takeSnapshot();
+    coach = { exIndex: i, steps, done: 0, finished: false };
+    document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
+    $('taskText').textContent = ex.task; $('taskBox').hidden = true;
+    consoleApi.clear(); $('blocksTrace').innerHTML = '';
+    $('coach').hidden = false; $('coach').classList.remove('min');
+    $('coachTitle').textContent = ex.title;
+    coachRender(0, null);
+    update();
+  }
+  function endBuild() { coach = null; const c = $('coach'); if (c) c.hidden = true; }
+
+  function coachCheck(a) {
+    const target = coach.steps.map((s) => s.code);
+    const mine = codeLines(a, ws);
+    let k = 0; while (k < target.length && k < mine.length && mine[k] === target[k]) k++;
+    let fb = null;
+    if (k < mine.length) {
+      const have = mine[k], want = target[k];
+      if (want === undefined) fb = { kind: 'warn', html: `Ten klocek jest niepotrzebny: <code>${esc(have.trim())}</code> – przeciągnij go do kosza.` };
+      else if (have.trim() === want.trim()) fb = { kind: 'warn', html: 'Klocek jest dobry, ale w złym miejscu. ' + coach.steps[k].where };
+      else fb = { kind: 'warn', html: `Prawie! Masz: <code>${esc(have.trim())}</code><br>Ma być: <code>${esc(want.trim())}</code>` };
+    }
+    const prev = coach.done; coach.done = k;
+    coachRender(k, fb, k > prev);
+  }
+
+  function coachRender(k, fb, advanced) {
+    const n = coach.steps.length, finished = k >= n && !fb;
+    $('coachBar').style.width = Math.round((Math.min(k, n) / n) * 100) + '%';
+    $('coachStep').textContent = finished ? 'Gotowe ✓' : 'Krok ' + (Math.min(k, n - 1) + 1) + ' z ' + n;
+    $('coach').classList.toggle('done', finished);
+    if (finished) {
+      const next = PyApp.lesson().examples[coach.exIndex + 1];
+      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania z lewej strony.</p>' +
+        '<div class="coach-actions"><button type="button" class="btn small" id="coachWrite">✍️ Napisz to samo w Pythonie</button>' +
+        (next ? `<button type="button" class="btn small accent" id="coachNext">Zbuduj następny: ${esc(next.title)}</button>` : '') + '</div>';
+      $('taskBox').hidden = false;
+      const exi = coach.exIndex;
+      $('coachWrite').addEventListener('click', () => PyApp.startWrite && PyApp.startWrite(exi));
+      if (next) $('coachNext').addEventListener('click', () => startBuild(exi + 1, true));
+      if (!coach.finished) { coach.finished = true; PyApp.celebrate && PyApp.celebrate(); }
+      return;
+    }
+    const s = coach.steps[Math.min(k, n - 1)];
+    $('coachBody').innerHTML =
+      (advanced && !fb ? '<p class="coach-ok">✓ Dobrze! Następny klocek:</p>' : '') +
+      `<p class="coach-text">Weź klocek z kategorii <button type="button" class="coach-cat" id="coachCat" title="Otwórz tę kategorię">${esc(s.cat)}</button>. ${s.where}</p>` +
+      (s.parts.length ? `<p class="coach-parts">W jego okienka wstaw: ${s.parts.join(', ')}</p>` : '') +
+      `<p class="coach-sub">Ustaw pola tak, żeby kod wyglądał tak:</p><pre class="coach-code">${PyUtil.highlight(s.code.trim())}</pre>` +
+      (s.explain ? `<p class="coach-why">${esc(s.explain)}</p>` : '') +
+      (fb ? `<p class="coach-fb ${fb.kind}">${fb.html}</p>` : '');
+    $('coachCat').addEventListener('click', () => openCategory(s.cat));
+  }
+
+  function openCategory(name) {
+    try {
+      const tb = ws.getToolbox();
+      const item = tb.getToolboxItems().find((it) => it.getName && it.getName() === name);
+      if (item) tb.setSelectedItem(item);
+    } catch (e) { /* starsza wersja Blockly */ }
+  }
+
+  $('coachClose').addEventListener('click', endBuild);
+  $('coachMin').addEventListener('click', () => $('coach').classList.toggle('min'));
+  $('coachReady').addEventListener('click', () => { if (coach) loadExample(coach.exIndex, true); });
+  PyApp.startBuild = startBuild;
 
   // ---------- Kod + wyjaśnienia ----------
   function renderCode(a) {
@@ -7973,6 +8175,7 @@ window.PyPaths = {
       try {
         lastAnalysis = PyBlocks.analyze(ws);
         renderCode(lastAnalysis); renderSteps(lastAnalysis);
+        if (coach) coachCheck(lastAnalysis);
         if ($('panel-flow').classList.contains('active')) renderFlow();
         markSelected();
       } catch (e) { console.error(e); }
@@ -8069,13 +8272,13 @@ window.PyPaths = {
     const f = e.target.files[0]; if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      Blockly.serialization.workspaces.load(data.ws || data, ws); takeSnapshot(); update();
+      endBuild(); Blockly.serialization.workspaces.load(data.ws || data, ws); takeSnapshot(); update();
     } catch (err) { alert('Nie udało się wczytać pliku. Czy to na pewno projekt PY Blocks (.json)?'); }
     e.target.value = '';
   });
   $('btnNew').addEventListener('click', () => {
     if (ws.getAllBlocks(false).length && !confirm('Wyczyścić obszar roboczy? Niezapisane klocki znikną.')) return;
-    ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
+    endBuild(); ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
   });
 
   // obszar klocków powstaje w ukrytym widoku – przy pierwszym pokazaniu przeliczamy rozmiar i centrujemy
@@ -8120,10 +8323,11 @@ window.PyPaths = {
   const START = '# Witaj w edytorze Pythona!\n# Napisz program i kliknij ▶ Uruchom (albo Ctrl+Enter).\n\nimie = input("Jak masz na imię? ")\nprint("Cześć,", imie)\n';
 
   let saved = null;
+  let wcoach = null, wtimer = null; // tryb „Pisz krok po kroku”
   try { saved = localStorage.getItem(KEY); } catch (e) { /* brak dostępu */ }
   const editor = PyEditor($('edHost'), {
     value: saved || START,
-    onChange: (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* brak miejsca */ } }
+    onChange: (v) => { try { localStorage.setItem(KEY, v); } catch (e) { /* brak miejsca */ } if (wcoach) { clearTimeout(wtimer); wtimer = setTimeout(wcheck, 200); } }
   });
   const cons = PyConsole($('edConsole'));
 
@@ -8162,14 +8366,19 @@ window.PyPaths = {
   // ---------- przykłady z bieżącej lekcji ----------
   function fillExamples(lesson) {
     const sel = $('edExamples');
-    sel.innerHTML = `<option value="">📂 Wczytaj przykład z lekcji ${PyApp.lessonNo(lesson)}…</option>` +
-      lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('');
+    sel.innerHTML = `<option value="">📂 Przykłady z lekcji ${PyApp.lessonNo(lesson)}…</option>` +
+      '<optgroup label="✍️ Napisz sam – krok po kroku">' +
+      lesson.examples.map((ex, i) => `<option value="w${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>' +
+      '<optgroup label="📂 Wczytaj gotowy kod">' +
+      lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
   }
   PyApp.on('lesson', fillExamples);
   $('edExamples').addEventListener('change', (e) => {
     if (e.target.value === '') return;
+    if (e.target.value[0] === 'w') { const wi = +e.target.value.slice(1); e.target.value = ''; startWrite(wi); return; }
     const lesson = PyApp.lesson(); const i = +e.target.value; const ex = lesson.examples[i];
     if (confirmReplace()) {
+      endWrite();
       editor.setValue('# ' + ex.title + '\n# ' + ex.desc + '\n# Spróbuj: ' + ex.task + '\n\n' + PyApp.exampleCode(lesson, i));
       editor.onChange && editor.onChange();
       try { localStorage.setItem(KEY, editor.getValue()); } catch (err) { /* brak miejsca */ }
@@ -8184,14 +8393,127 @@ window.PyPaths = {
   // przeniesienie kodu z klocków / ściągawki / ćwiczeń
   PyApp.openInEditor = (code) => {
     if (!confirmReplace()) return;
+    endWrite();
     editor.setValue(code);
     try { localStorage.setItem(KEY, code); } catch (e) { /* brak miejsca */ }
     PyApp.showView('editor'); showTab('console'); cons.clear();
     editor.focus();
   };
 
+  // ---------- Pisz krok po kroku: instrukcja linijka po linijce ----------
+  // Uczeń pisze sam. Najpierw dostaje opis słowny, potem (na żądanie) szablon linijki, a na końcu całą linijkę.
+  // Kod sprawdzamy na bieżąco: spacje wewnątrz linijki i rodzaj cudzysłowu nie mają znaczenia, wcięcie – ma.
+  const KEEP = new Set(['for', 'in', 'range', 'if', 'elif', 'else', 'while', 'def', 'return', 'print', 'input', 'int', 'str', 'float',
+    'and', 'or', 'not', 'import', 'True', 'False', 'None', 'break', 'continue', 'len', 'sum', 'min', 'max', 'abs', 'sorted', 'round',
+    'random', 'randint', 'turtle', 'append', 'sort', 'ord', 'chr', 'bin', 'hex', 'forward', 'backward', 'left', 'right', 'penup', 'pendown',
+    'color', 'fillcolor', 'bgcolor', 'begin_fill', 'end_fill', 'pensize', 'speed', 'circle', 'dot', 'goto', 'setheading', 'hideturtle', 'home']);
+
+  function norm(line) {
+    line = line.replace(/\t/g, '    ').replace(/\s+$/, '');
+    const ind = line.match(/^ */)[0].length;
+    let out = '', q = null;
+    for (const ch of line.slice(ind)) {
+      if (q) { if (ch === q) { out += '"'; q = null; } else out += ch; continue; }
+      if (ch === '"' || ch === "'") { q = ch; out += '"'; continue; }
+      if (ch === '#') break;
+      if (!/\s/.test(ch)) out += ch;
+    }
+    return { ind, c: out };
+  }
+  // szablon linijki: słowa kluczowe i nawiasy zostają, resztę zastępuje ▢
+  function template(code) {
+    return code.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '"▢"').replace(/\b\d+(\.\d+)?\b/g, '▢')
+      .replace(/[A-Za-z_ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][\w.ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]*/g, (w) => w.split('.').every((p) => KEEP.has(p)) ? w : '▢');
+  }
+
+  function startWrite(i, force) {
+    const lesson = PyApp.lesson(), ex = lesson.examples[i];
+    let lines = [];
+    try { lines = PyApp.exampleLines(lesson, i); } catch (e) { console.error(e); }
+    const steps = lines.filter((l) => !l.blank && !/^\s*#/.test(l.code)).map((l) => {
+      const n = norm(l.code); return { code: l.code.replace(/\s+$/, ''), explain: l.explain, ind: n.ind, c: n.c };
+    });
+    if (!steps.length) return;
+    PyApp.showView('editor');
+    const v = editor.getValue().trim();
+    if (v && v !== START.trim() && !wcoach && !force && !confirm('Zacząć pisać „' + ex.title + '” od zera? Obecny kod w edytorze zniknie.\n(Jeśli chcesz go zachować, najpierw kliknij „Zapisz .py”.)')) return;
+    wcoach = { exIndex: i, steps, done: 0, hint: 0, finished: false };
+    editor.setValue('# ' + ex.title + ' – napisz program linijka po linijce\n');
+    try { localStorage.setItem(KEY, editor.getValue()); } catch (e) { /* brak miejsca */ }
+    cons.clear(); showTab('console');
+    $('wcoach').hidden = false; $('wcoach').classList.remove('min');
+    $('wcoachTitle').textContent = ex.title;
+    wcheck();
+    const ta = editor.textarea; ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length;
+  }
+  function endWrite() { wcoach = null; const c = $('wcoach'); if (c) c.hidden = true; }
+  PyApp.startWrite = startWrite;
+  $('edWrite').addEventListener('click', () => {
+    const act = [...document.querySelectorAll('.example')].findIndex((el) => el.classList.contains('active'));
+    startWrite(act >= 0 ? act : 0);
+  });
+
+  function wcheck() {
+    if (!wcoach) return;
+    const steps = wcoach.steps;
+    const mine = editor.getValue().split('\n').map((t, idx) => Object.assign(norm(t), { nr: idx + 1, raw: t }))
+      .filter((m) => m.c !== '');
+    let k = 0; while (k < steps.length && k < mine.length && mine[k].c === steps[k].c && mine[k].ind === steps[k].ind) k++;
+    let fb = null;
+    if (k < mine.length) {
+      const m = mine[k], t = steps[k], last = k === mine.length - 1;
+      if (!t) fb = `Linijka ${m.nr} jest już niepotrzebna – program jest gotowy bez niej.`;
+      else if (m.c === t.c) fb = `Linijka ${m.nr} jest dobra, ale ma złe wcięcie: ` + (t.ind ? `potrzeba ${t.ind} spacji (wciśnij Tab ${t.ind / 4 > 1 ? t.ind / 4 + ' razy' : ''}).` : 'ma być bez wcięcia, przy lewej krawędzi (Shift+Tab).');
+      else if (last && t.c.startsWith(m.c) && m.ind === t.ind) fb = null; // uczeń jeszcze pisze tę linijkę
+      else {
+        const tips = [];
+        if (m.ind !== t.ind) tips.push(t.ind ? `wcięcie: ${t.ind} spacji` : 'bez wcięcia');
+        if (t.c.endsWith(':') && !m.c.endsWith(':')) tips.push('brakuje dwukropka <code>:</code> na końcu');
+        const cnt = (x, ch) => x.split(ch).length - 1;
+        if (cnt(m.c, '(') !== cnt(m.c, ')')) tips.push('sprawdź nawiasy – każdy <code>(</code> musi mieć swój <code>)</code>');
+        if (cnt(m.c, '"') % 2) tips.push('brakuje cudzysłowu zamykającego tekst');
+        fb = `Linijka ${m.nr} jeszcze nie pasuje` + (tips.length ? ': ' + tips.join('; ') + '.' : '. Porównaj ją z podpowiedzią.');
+        editor.mark(m.nr, 'err');
+      }
+    }
+    if (k > wcoach.done) wcoach.hint = 0;
+    const advanced = k > wcoach.done; wcoach.done = k;
+    wrender(k, fb, advanced);
+  }
+
+  function wrender(k, fb, advanced) {
+    const steps = wcoach.steps, n = steps.length, finished = k >= n && !fb;
+    $('wcoachBar').style.width = Math.round((Math.min(k, n) / n) * 100) + '%';
+    $('wcoachStep').textContent = finished ? 'Gotowe ✓' : 'Linijka ' + (Math.min(k, n - 1) + 1) + ' z ' + n;
+    $('wcoach').classList.toggle('done', finished);
+    if (finished) {
+      $('wcoachBody').innerHTML = '<p class="coach-text"><b>🎉 Program napisany samodzielnie!</b> Kliknij <b>▶ Uruchom</b> (albo Ctrl+Enter) i sprawdź, czy działa.</p>' +
+        '<div class="coach-actions"><button type="button" class="btn small" id="wcoachAgain">Napisz jeszcze raz</button></div>';
+      $('wcoachAgain').addEventListener('click', () => startWrite(wcoach.exIndex, true));
+      if (!wcoach.finished) wcoach.finished = true;
+      return;
+    }
+    const s = steps[Math.min(k, n - 1)];
+    const prevInd = k > 0 ? steps[k - 1].ind : 0;
+    const indTxt = s.ind ? (s.ind > prevInd ? `Pisz <b>z wcięciem</b> (${s.ind} spacji – Enter po dwukropku zrobi je sam).` : `Pisz z wcięciem ${s.ind} spacji.`) :
+      (prevInd ? 'Pisz <b>bez wcięcia</b> – przy lewej krawędzi (Shift+Tab cofa wcięcie).' : '');
+    const h = wcoach.hint;
+    $('wcoachBody').innerHTML =
+      (advanced && !fb ? '<p class="coach-ok">✓ Dobrze! Następna linijka:</p>' : '') +
+      `<p class="coach-text">${esc(s.explain || 'Napisz kolejną linijkę programu.')}</p>` +
+      (indTxt ? `<p class="coach-parts">${indTxt}</p>` : '') +
+      (h >= 1 ? `<p class="coach-sub">Szablon – w miejsce ▢ wpisz właściwe wartości:</p><pre class="coach-code">${esc(template(s.code.trim()))}</pre>` : '') +
+      (h >= 2 ? `<p class="coach-sub">Cała linijka:</p><pre class="coach-code">${PyUtil.highlight(s.code.trim())}</pre>` : '') +
+      (fb ? `<p class="coach-fb warn">${fb}</p>` : '') +
+      (h < 2 ? `<div class="coach-actions"><button type="button" class="btn small" id="wcoachHint">${h === 0 ? '💡 Podpowiedź' : '👀 Pokaż całą linijkę'}</button></div>` : '');
+    const hb = $('wcoachHint');
+    if (hb) hb.addEventListener('click', () => { wcoach.hint = h + 1; wrender(wcoach.done, fb, false); editor.focus(); });
+  }
+  $('wcoachClose').addEventListener('click', endWrite);
+  $('wcoachMin').addEventListener('click', () => $('wcoach').classList.toggle('min'));
+
   // ---------- plik ----------
-  $('edNew').addEventListener('click', () => { if (confirmReplace()) { editor.setValue(''); editor.focus(); } });
+  $('edNew').addEventListener('click', () => { if (confirmReplace()) { endWrite(); editor.setValue(''); editor.focus(); } });
   $('edSave').addEventListener('click', () => PyApp.download('program.py', editor.getValue(), 'text/x-python'));
   $('edOpen').addEventListener('click', () => $('edFile').click());
   $('edFile').addEventListener('change', async (e) => {
