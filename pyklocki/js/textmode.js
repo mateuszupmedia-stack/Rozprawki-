@@ -60,7 +60,7 @@
       '<optgroup label="📂 Wczytaj gotowy kod">' +
       lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
   }
-  PyApp.on('lesson', fillExamples);
+  PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); });
   $('edExamples').addEventListener('change', (e) => {
     if (e.target.value === '') return;
     if (e.target.value[0] === 'w') { const wi = +e.target.value.slice(1); e.target.value = ''; startWrite(wi); return; }
@@ -124,7 +124,8 @@
     if (!steps.length) return;
     PyApp.showView('editor');
     const v = editor.getValue().trim();
-    if (v && v !== START.trim() && !wcoach && !force && !confirm('Zacząć pisać „' + ex.title + '” od zera? Obecny kod w edytorze zniknie.\n(Jeśli chcesz go zachować, najpierw kliknij „Zapisz .py”.)')) return;
+    const written = v.split('\n').some((l) => l.trim() && !l.trim().startsWith('#'));
+    if (written && v !== START.trim() && !force && !confirm('Zacząć pisać „' + ex.title + '” od zera? Obecny kod w edytorze zniknie.\n(Jeśli chcesz go zachować, najpierw kliknij „Zapisz .py”.)')) return;
     wcoach = { exIndex: i, steps, done: 0, hint: 0, finished: false };
     editor.setValue('# ' + ex.title + ' – napisz program linijka po linijce\n');
     try { localStorage.setItem(KEY, editor.getValue()); } catch (e) { /* brak miejsca */ }

@@ -939,3 +939,17 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 @media (max-width: 760px) { .coach { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 55%; } }
 .coach.inline { position: static; width: auto; max-height: none; overflow: visible; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .05); }
 .coach.inline .coach-body { max-width: 760px; }
+/* telefon / tablet: widoki rosną z treścią (stopka nie nachodzi na konsolę) */
+@media (max-width: 960px) { .view:not(#view-path) { flex: none; } }
+/* karta instrukcji nad listą kategorii Blockly */
+.coach { z-index: 80; }
+/* kropki kroków: gdy się nie mieszczą, przechodzą do własnego wiersza (nie w kolumnę) */
+.pt-dots { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 960px) {
+  .pt-title { order: 1; flex: 1 1 0; min-width: 0; }
+  .pt-count { order: 2; }
+  #ptTeacher { order: 3; }
+  .pt-dots { order: 4; flex-basis: 100%; justify-content: flex-start; }
+}
+/* pasek górny nigdy się nie ściska (na telefonie widoki są wyższe niż ekran) */
+.topbar, .pt-top { flex-shrink: 0; }

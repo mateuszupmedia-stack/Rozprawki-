@@ -377,6 +377,7 @@
       const have = mine[k], want = target[k];
       if (want === undefined) fb = { kind: 'warn', html: `Ten klocek jest niepotrzebny: <code>${esc(have.trim())}</code> – przeciągnij go do kosza.` };
       else if (have.trim() === want.trim()) fb = { kind: 'warn', html: 'Klocek jest dobry, ale w złym miejscu. ' + coach.steps[k].where };
+      else if (mine.slice(k + 1).some((x) => x.trim() === want.trim())) fb = { kind: 'warn', html: `Klocki są dobre, ale w złej kolejności. Python czyta planszę <b>od góry do dołu</b> – przesuń grupę z klockiem <code>${esc(want.trim())}</code> <b>wyżej</b> niż <code>${esc(have.trim())}</code>.` };
       else fb = { kind: 'warn', html: `Prawie! Masz: <code>${esc(have.trim())}</code><br>Ma być: <code>${esc(want.trim())}</code>` };
     }
     const prev = coach.done; coach.done = k;

@@ -948,6 +948,20 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 @media (max-width: 760px) { .coach { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 55%; } }
 .coach.inline { position: static; width: auto; max-height: none; overflow: visible; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 16px rgba(0, 0, 0, .05); }
 .coach.inline .coach-body { max-width: 760px; }
+/* telefon / tablet: widoki rosną z treścią (stopka nie nachodzi na konsolę) */
+@media (max-width: 960px) { .view:not(#view-path) { flex: none; } }
+/* karta instrukcji nad listą kategorii Blockly */
+.coach { z-index: 80; }
+/* kropki kroków: gdy się nie mieszczą, przechodzą do własnego wiersza (nie w kolumnę) */
+.pt-dots { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 960px) {
+  .pt-title { order: 1; flex: 1 1 0; min-width: 0; }
+  .pt-count { order: 2; }
+  #ptTeacher { order: 3; }
+  .pt-dots { order: 4; flex-basis: 100%; justify-content: flex-start; }
+}
+/* pasek górny nigdy się nie ściska (na telefonie widoki są wyższe niż ekran) */
+.topbar, .pt-top { flex-shrink: 0; }
 
 </style>
 </head>
@@ -8074,6 +8088,7 @@ window.PyPaths = {
       const have = mine[k], want = target[k];
       if (want === undefined) fb = { kind: 'warn', html: `Ten klocek jest niepotrzebny: <code>${esc(have.trim())}</code> – przeciągnij go do kosza.` };
       else if (have.trim() === want.trim()) fb = { kind: 'warn', html: 'Klocek jest dobry, ale w złym miejscu. ' + coach.steps[k].where };
+      else if (mine.slice(k + 1).some((x) => x.trim() === want.trim())) fb = { kind: 'warn', html: `Klocki są dobre, ale w złej kolejności. Python czyta planszę <b>od góry do dołu</b> – przesuń grupę z klockiem <code>${esc(want.trim())}</code> <b>wyżej</b> niż <code>${esc(have.trim())}</code>.` };
       else fb = { kind: 'warn', html: `Prawie! Masz: <code>${esc(have.trim())}</code><br>Ma być: <code>${esc(want.trim())}</code>` };
     }
     const prev = coach.done; coach.done = k;
@@ -8372,7 +8387,7 @@ window.PyPaths = {
       '<optgroup label="📂 Wczytaj gotowy kod">' +
       lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
   }
-  PyApp.on('lesson', fillExamples);
+  PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); });
   $('edExamples').addEventListener('change', (e) => {
     if (e.target.value === '') return;
     if (e.target.value[0] === 'w') { const wi = +e.target.value.slice(1); e.target.value = ''; startWrite(wi); return; }
@@ -8436,7 +8451,8 @@ window.PyPaths = {
     if (!steps.length) return;
     PyApp.showView('editor');
     const v = editor.getValue().trim();
-    if (v && v !== START.trim() && !wcoach && !force && !confirm('Zacząć pisać „' + ex.title + '” od zera? Obecny kod w edytorze zniknie.\n(Jeśli chcesz go zachować, najpierw kliknij „Zapisz .py”.)')) return;
+    const written = v.split('\n').some((l) => l.trim() && !l.trim().startsWith('#'));
+    if (written && v !== START.trim() && !force && !confirm('Zacząć pisać „' + ex.title + '” od zera? Obecny kod w edytorze zniknie.\n(Jeśli chcesz go zachować, najpierw kliknij „Zapisz .py”.)')) return;
     wcoach = { exIndex: i, steps, done: 0, hint: 0, finished: false };
     editor.setValue('# ' + ex.title + ' – napisz program linijka po linijce\n');
     try { localStorage.setItem(KEY, editor.getValue()); } catch (e) { /* brak miejsca */ }
