@@ -953,3 +953,22 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 }
 /* pasek górny nigdy się nie ściska (na telefonie widoki są wyższe niż ekran) */
 .topbar, .pt-top { flex-shrink: 0; }
+
+/* =========================================================
+   CZYTELNOŚĆ KROKÓW LEKCJI
+   ========================================================= */
+/* kolumny nigdy nie nachodzą na siebie */
+.pt-cols > * { min-width: 0; }
+/* kod zawija długie linijki zamiast rozpychać tabelę */
+.pt-code { table-layout: auto; }
+.pt-code td.src { white-space: pre-wrap; word-break: break-word; }
+.pt-code td.src code { white-space: inherit; }
+/* objaśnienia: czytelna kolumna, nie pasek na jedno słowo */
+.pt-code.has-notes td.note { width: 40%; min-width: 200px; padding-left: 16px; }
+.pt-code tr[data-line]:hover td { background: rgba(0, 113, 227, .05); }
+/* Poznaj: kod → uruchom → pytanie (jeden kierunek czytania) */
+.pt-stack { display: flex; flex-direction: column; gap: 4px; }
+.pt-stack .pt-run { max-width: 760px; }
+@media (max-width: 760px) {
+  .pt-code.has-notes td.note { min-width: 140px; }
+}

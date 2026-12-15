@@ -151,6 +151,7 @@
   function openStep(i) {
     cleanup();
     cur = i; L().cur = i; save();
+    $('ptIntro').hidden = i !== 0; // opis lekcji tylko na starcie – dalej nie zabiera miejsca
     const step = path.steps[i], T = TYPES[step.type], st = S(i);
     const box = $('ptStep');
     box.innerHTML = `
@@ -215,9 +216,14 @@
   // kod z numerami linii i opisami etapów (subgoal labels)
   function codeTable(code, notes, labels) {
     const lines = code.replace(/\n+$/, '').split('\n');
-    return `<table class="pt-code"><tbody>${lines.map((ln, k) => {
+    const hasNotes = !!notes && lines.some((_, k) => notes[k + 1]);
+    let prevNote = '';
+    return `<table class="pt-code${hasNotes ? ' has-notes' : ''}"><tbody>${lines.map((ln, k) => {
       const nr = k + 1; const lab = labels && labels[nr];
-      return `${lab ? `<tr class="pt-label"><td></td><td colspan="2"><span>${esc(lab)}</span></td></tr>` : ''}<tr data-line="${nr}"><td class="ln">${nr}</td><td class="src"><code>${PyUtil.highlight(ln) || ' '}</code></td><td class="note">${notes && notes[nr] ? esc(notes[nr]) : ''}</td></tr>`;
+      // to samo objaśnienie w kolejnej linijce (np. dwa komentarze) pokazujemy tylko raz
+      let note = notes && notes[nr] ? notes[nr] : '';
+      if (note && note === prevNote) note = ''; else if (note) prevNote = note;
+      return `${lab ? `<tr class="pt-label"><td></td><td colspan="2"><span>${esc(lab)}</span></td></tr>` : ''}<tr data-line="${nr}"><td class="ln">${nr}</td><td class="src"><code>${PyUtil.highlight(ln) || ' '}</code></td>${hasNotes ? `<td class="note">${esc(note)}</td>` : ''}</tr>`;
     }).join('')}</tbody></table>`;
   }
   function markLine(container, line) {
@@ -338,7 +344,7 @@
 
   // ---------- POZNAJ: przykład z etapami + pytanie sprawdzające ----------
   RENDER.learn = (step, body, api) => {
-    body.innerHTML = `<div class="pt-cols"><div>${codeTable(step.code, step.notes, step.labels)}</div><div class="pt-run"></div></div>
+    body.innerHTML = `<div class="pt-stack">${codeTable(step.code, step.notes, step.labels)}<div class="pt-run"></div></div>
       ${step.check ? '<div class="pt-check"><h3>Sprawdź, czy rozumiesz</h3><div class="pt-checkq"></div></div>' : '<div class="pt-ack"></div>'}`;
     const tbl = body.querySelector('.pt-code');
     let ran = false;
