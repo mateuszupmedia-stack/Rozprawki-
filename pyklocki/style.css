@@ -1023,3 +1023,49 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
   max-width: calc(100vw - 32px); padding: 12px 14px 12px 18px; border-radius: 16px; background: rgba(29, 29, 31, .92); color: #fff; font-size: 14.5px;
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
 .session-bar .btn.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
+
+/* =========================================================
+   KLOCKI: instrukcja jako zakładka, przykłady w menu nad planszą
+   ========================================================= */
+.coach.tabbed { position: static; width: auto; max-height: none; overflow: visible; z-index: auto; margin: 0; border-radius: 0; box-shadow: none;
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 16px 18px; font-size: 15px; }
+.coach.tabbed .coach-head h3 { font-size: 18px; }
+.guide-empty { margin: 0; padding: 24px 18px; color: var(--muted); line-height: 1.5; }
+.coach-task { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 14px; line-height: 1.45; }
+.ws-ex select { font: 500 13px var(--sans); color: var(--text); border: 0; border-radius: 999px; padding: 6px 30px 6px 12px; max-width: 280px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%236e6e73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center; }
+.ws-ex select:hover { background-color: var(--fill-2); }
+#view-blocks .ws-toolbar { flex-wrap: wrap; align-items: center; }
+#btnStartGuide { margin: 16px 0 8px; }
+#view-blocks .side .tab { padding-left: 8px; padding-right: 8px; }
+@media (max-width: 760px) { .coach.tabbed { top: auto; left: auto; right: auto; bottom: auto; } }
+/* instrukcja w zakładce – większy, czytelny tekst */
+.coach.tabbed { font-size: 16px; line-height: 1.5; }
+.coach.tabbed .coach-step { font-size: 13px; }
+.coach.tabbed .coach-head h3 { font-size: 20px; }
+.coach.tabbed .coach-text { font-size: 16px; }
+.coach.tabbed .coach-cat { font-size: 15px; }
+.coach.tabbed .coach-parts, .coach.tabbed .coach-why, .coach.tabbed .coach-fb, .coach.tabbed .coach-task { font-size: 14.5px; }
+.coach.tabbed .coach-sub { font-size: 14px; }
+.coach.tabbed .coach-code { font-size: 15.5px; padding: 11px 14px; }
+.coach.tabbed .coach-text code, .coach.tabbed .coach-parts code, .coach.tabbed .coach-fb code { font-size: 14px; }
+.coach.tabbed .coach-link { font-size: 14px; }
+.coach.tabbed .coach-track { height: 6px; }
+.guide-empty { font-size: 16px; }
+/* sześć zakładek mieści się w jednym rzędzie */
+#view-blocks .side .tabs { gap: 0; padding: 8px 8px; }
+#view-blocks .side .tab { padding: 6px 7px; font-size: 13.5px; }
+#view-blocks.layout { grid-template-columns: minmax(calc(360px * var(--z)), calc(28vw * var(--z))) minmax(380px, 1fr) minmax(calc(300px * var(--z)), calc(25vw * var(--z))); }
+.coach.tabbed .coach-text { font-size: 18px; line-height: 1.45; }
+.coach.tabbed .coach-cat { font-size: 17px; }
+.coach.tabbed .coach-head h3 { font-size: 22px; }
+.coach.tabbed .coach-parts, .coach.tabbed .coach-why, .coach.tabbed .coach-fb, .coach.tabbed .coach-task { font-size: 16px; }
+.coach.tabbed .coach-sub { font-size: 15px; }
+.coach.tabbed .coach-code { font-size: 17px; }
+.coach.tabbed .coach-text code, .coach.tabbed .coach-parts code, .coach.tabbed .coach-fb code { font-size: 15px; }
+.coach.tabbed .coach-ok { font-size: 17px; }
+/* instrukcja w zakładce jest już w skalowanym panelu – bez podwójnego zoomu */
+#view-blocks .coach.tabbed { zoom: 1; }
+.coach.tabbed .coach-text { font-size: 17px; }
+.coach.tabbed .coach-code { font-size: 16px; }
+.coach.tabbed .coach-head h3 { font-size: 20px; }

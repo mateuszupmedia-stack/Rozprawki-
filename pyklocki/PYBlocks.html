@@ -1033,6 +1033,52 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
 .session-bar .btn.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
 
+/* =========================================================
+   KLOCKI: instrukcja jako zakładka, przykłady w menu nad planszą
+   ========================================================= */
+.coach.tabbed { position: static; width: auto; max-height: none; overflow: visible; z-index: auto; margin: 0; border-radius: 0; box-shadow: none;
+  background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 16px 18px; font-size: 15px; }
+.coach.tabbed .coach-head h3 { font-size: 18px; }
+.guide-empty { margin: 0; padding: 24px 18px; color: var(--muted); line-height: 1.5; }
+.coach-task { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 14px; line-height: 1.45; }
+.ws-ex select { font: 500 13px var(--sans); color: var(--text); border: 0; border-radius: 999px; padding: 6px 30px 6px 12px; max-width: 280px; cursor: pointer;
+  -webkit-appearance: none; appearance: none; background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%236e6e73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center; }
+.ws-ex select:hover { background-color: var(--fill-2); }
+#view-blocks .ws-toolbar { flex-wrap: wrap; align-items: center; }
+#btnStartGuide { margin: 16px 0 8px; }
+#view-blocks .side .tab { padding-left: 8px; padding-right: 8px; }
+@media (max-width: 760px) { .coach.tabbed { top: auto; left: auto; right: auto; bottom: auto; } }
+/* instrukcja w zakładce – większy, czytelny tekst */
+.coach.tabbed { font-size: 16px; line-height: 1.5; }
+.coach.tabbed .coach-step { font-size: 13px; }
+.coach.tabbed .coach-head h3 { font-size: 20px; }
+.coach.tabbed .coach-text { font-size: 16px; }
+.coach.tabbed .coach-cat { font-size: 15px; }
+.coach.tabbed .coach-parts, .coach.tabbed .coach-why, .coach.tabbed .coach-fb, .coach.tabbed .coach-task { font-size: 14.5px; }
+.coach.tabbed .coach-sub { font-size: 14px; }
+.coach.tabbed .coach-code { font-size: 15.5px; padding: 11px 14px; }
+.coach.tabbed .coach-text code, .coach.tabbed .coach-parts code, .coach.tabbed .coach-fb code { font-size: 14px; }
+.coach.tabbed .coach-link { font-size: 14px; }
+.coach.tabbed .coach-track { height: 6px; }
+.guide-empty { font-size: 16px; }
+/* sześć zakładek mieści się w jednym rzędzie */
+#view-blocks .side .tabs { gap: 0; padding: 8px 8px; }
+#view-blocks .side .tab { padding: 6px 7px; font-size: 13.5px; }
+#view-blocks.layout { grid-template-columns: minmax(calc(360px * var(--z)), calc(28vw * var(--z))) minmax(380px, 1fr) minmax(calc(300px * var(--z)), calc(25vw * var(--z))); }
+.coach.tabbed .coach-text { font-size: 18px; line-height: 1.45; }
+.coach.tabbed .coach-cat { font-size: 17px; }
+.coach.tabbed .coach-head h3 { font-size: 22px; }
+.coach.tabbed .coach-parts, .coach.tabbed .coach-why, .coach.tabbed .coach-fb, .coach.tabbed .coach-task { font-size: 16px; }
+.coach.tabbed .coach-sub { font-size: 15px; }
+.coach.tabbed .coach-code { font-size: 17px; }
+.coach.tabbed .coach-text code, .coach.tabbed .coach-parts code, .coach.tabbed .coach-fb code { font-size: 15px; }
+.coach.tabbed .coach-ok { font-size: 17px; }
+/* instrukcja w zakładce jest już w skalowanym panelu – bez podwójnego zoomu */
+#view-blocks .coach.tabbed { zoom: 1; }
+.coach.tabbed .coach-text { font-size: 17px; }
+.coach.tabbed .coach-code { font-size: 16px; }
+.coach.tabbed .coach-head h3 { font-size: 20px; }
+
 </style>
 </head>
 <body>
@@ -1095,6 +1141,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
     <section class="side" id="lessonPanel" aria-label="Lekcja, kod i schemat">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" class="tab active" data-tab="lesson" aria-selected="true">Lekcja</button>
+        <button type="button" role="tab" class="tab" data-tab="guide" aria-selected="false" title="Instrukcja budowania krok po kroku">Instrukcja</button>
         <button type="button" role="tab" class="tab" data-tab="code" aria-selected="false" title="Kod w Pythonie z wyjaśnieniem każdej linijki">Kod</button>
         <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false" title="Opis słowny algorytmu">Kroki</button>
         <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false" title="Schemat blokowy">Schemat</button>
@@ -1118,13 +1165,24 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
           <summary>Co warto wiedzieć</summary>
           <ul id="lessonTheory"></ul>
         </details>
-        <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
-        <ol class="examples" id="examplesList"></ol>
         <section class="task" id="taskBox" hidden aria-live="polite">
           <h3>Spróbuj samodzielnie</h3>
           <p id="taskText"></p>
         </section>
+        <button type="button" class="btn wide accent" id="btnStartGuide">🧩 Zbuduj przykład krok po kroku</button>
         <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
+      </div>
+      <div class="panel" id="panel-guide" role="tabpanel">
+        <p class="guide-empty" id="coachEmpty">Wybierz przykład z listy <b>📚 Przykłady</b> nad planszą – tutaj pojawi się instrukcja: jaki klocek wziąć, skąd i gdzie go położyć.</p>
+        <section class="coach tabbed" id="coach" hidden aria-live="polite" aria-labelledby="coachTitle">
+          <header class="coach-head">
+            <div><span class="coach-step" id="coachStep">Krok 1</span><h3 id="coachTitle">Zbuduj program</h3></div>
+            <button type="button" class="coach-ic" id="coachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+          </header>
+          <div class="coach-track"><i id="coachBar"></i></div>
+          <div class="coach-body" id="coachBody"></div>
+          <footer class="coach-foot"><button type="button" class="coach-link" id="coachReady">Pokaż gotowe klocki</button></footer>
+        </section>
       </div>
       <div class="panel" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
       <div class="panel" id="panel-steps" role="tabpanel">
@@ -1147,6 +1205,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 
     <section class="workspace-wrap" aria-label="Obszar klocków">
       <div class="ws-toolbar">
+        <label class="ws-ex"><span class="sr-only">Przykłady</span><select id="wsExamples" aria-label="Przykłady z lekcji"></select></label>
         <button type="button" id="btnNew" class="btn small ghost" title="Wyczyść obszar roboczy">Nowy</button>
         <button type="button" id="btnSave" class="btn small ghost" title="Zapisz projekt do pliku">Zapisz</button>
         <button type="button" id="btnOpen" class="btn small ghost" title="Wczytaj projekt z pliku">Wczytaj</button>
@@ -1155,16 +1214,6 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <input type="file" id="fileInput" accept=".json,application/json" hidden>
       </div>
       <div class="ws-area"><div id="blocklyDiv"></div>
-        <section class="coach" id="coach" hidden aria-live="polite" aria-labelledby="coachTitle">
-          <header class="coach-head">
-            <div><span class="coach-step" id="coachStep">Krok 1</span><h3 id="coachTitle">Zbuduj program</h3></div>
-            <button type="button" class="coach-ic" id="coachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
-            <button type="button" class="coach-ic" id="coachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
-          </header>
-          <div class="coach-track"><i id="coachBar"></i></div>
-          <div class="coach-body" id="coachBody"></div>
-          <footer class="coach-foot"><button type="button" class="coach-link" id="coachReady">Pokaż gotowe klocki</button></footer>
-        </section>
       </div>
     </section>
 
@@ -6775,7 +6824,7 @@ window.PyTeacherGuide = [
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Budowanie i pisanie z instrukcją', 'Klocki: kliknięcie przykładu daje pustą planszę i kartę z instrukcją – jaki klocek, z której kategorii i gdzie go podłączyć. Krok zalicza się sam, gdy klocek pasuje; „Prawie!” pokazuje różnicę. Mały przycisk „gotowe” wczytuje cały program (do pokazu). Edytor: „✍️ Pisz krok po kroku” – uczeń pisze sam linijka po linijce; pomoc stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – uczeń zbuduje go według instrukcji (do pokazu na rzutniku użyj przycisku „gotowe”). Przy rzutniku powiększ widok przyciskiem + na środku górnego paska.'],
-  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria i przykłady), Kod (Python z wyjaśnieniami), Kroki, Schemat i Śledzenie. Środek to plansza, prawa kolumna to terminal z przyciskami Uruchom / Krok po kroku / Stop. Po kliknięciu przykładu otwiera się zakładka Kod – widać, jak z klocków powstaje Python.'],
+  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod, Kroki, Schemat i Śledzenie. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal.'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
   ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „Śledź krok po kroku” pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
   ['Ćwiczenia', 'Zakładka Ćwiczenia ma zadania sprawdzane automatycznie. Postęp zapisuje się w przeglądarce ucznia. Rozwiązanie uczeń zobaczy dopiero po 3 nieudanych próbach.'],
@@ -8103,24 +8152,30 @@ window.PyPaths = {
     $('lessonTitle').textContent = lesson.title;
     $('lessonGoal').textContent = lesson.goal;
     $('lessonTheory').innerHTML = lesson.theory.map((t) => '<li>' + t + '</li>').join('');
-    const ol = $('examplesList'); ol.innerHTML = '';
-    lesson.examples.forEach((ex, i) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'example';
-      btn.title = 'Zbuduj ten program sam – krok po kroku, z instrukcjami';
-      btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
-      btn.addEventListener('click', () => { startBuild(i); showTab('code'); });
-      const ready = document.createElement('button');
-      ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = PyApp.isTeacher ? 'gotowe' : '🔒 gotowe';
-      ready.title = 'Gotowe klocki – tylko dla nauczyciela (PIN)';
-      ready.addEventListener('click', () => withPin(() => { loadExample(i); showTab('code'); }));
-      li.append(btn, ready); ol.appendChild(li);
-    });
+    activeExample = -1; fillExamples(lesson);
     $('taskBox').hidden = true;
     if (loadFirst) startBuild(0, true);
   }
   PyApp.on('lesson', (l, opts) => { showLesson(l, !opts.keepBlocks); showTab('lesson'); });
+
+  // Lista przykładów: menu „📚 Przykłady” nad planszą.
+  // „Zbuduj krok po kroku” – dla wszystkich; „gotowe klocki” – tylko nauczyciel (PIN).
+  let activeExample = -1;
+  function fillExamples(lesson) {
+    const sel = $('wsExamples'); lesson = lesson || PyApp.lesson();
+    const cur = lesson.examples[activeExample];
+    sel.innerHTML = `<option value="">📚 ${cur ? 'Przykład ' + (activeExample + 1) + ': ' + esc(cur.title) : 'Przykłady (' + lesson.examples.length + ')'}</option>` +
+      '<optgroup label="🧩 Zbuduj krok po kroku">' + lesson.examples.map((ex, i) => `<option value="b${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>' +
+      `<optgroup label="${PyApp.isTeacher ? '📂 Gotowe klocki' : '🔒 Gotowe klocki – nauczyciel (PIN)'}">` + lesson.examples.map((ex, i) => `<option value="r${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
+    sel.value = '';
+  }
+  function setActiveExample(i) { activeExample = i; PyApp.activeExample = i; fillExamples(); }
+  $('wsExamples').addEventListener('change', (e) => {
+    const v = e.target.value; e.target.value = ''; if (!v) return;
+    const i = +v.slice(1);
+    if (v[0] === 'b') { startBuild(i); showTab('guide'); } else withPin(() => { loadExample(i); showTab('code'); });
+  });
+  $('btnStartGuide').addEventListener('click', () => { if (!coach) startBuild(activeExample >= 0 ? activeExample : 0); showTab('guide'); });
   $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
 
   function loadExample(i, silent) {
@@ -8134,7 +8189,7 @@ window.PyPaths = {
     ws.cleanUp();
     ws.scrollCenter();
     takeSnapshot();
-    document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
+    setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = false;
     consoleApi.clear();
     $('blocksTrace').innerHTML = '';
@@ -8199,15 +8254,15 @@ window.PyPaths = {
     if (!steps.length) { loadExample(i, true); return; }
     ws.clear(); takeSnapshot();
     coach = { exIndex: i, steps, done: 0, finished: false };
-    document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
+    setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = true;
     consoleApi.clear(); $('blocksTrace').innerHTML = '';
-    $('coach').hidden = false; $('coach').classList.remove('min');
+    $('coach').hidden = false; $('coachEmpty').hidden = true;
     $('coachTitle').textContent = ex.title;
     coachRender(0, null);
     update();
   }
-  function endBuild() { coach = null; const c = $('coach'); if (c) c.hidden = true; }
+  function endBuild() { coach = null; $('coach').hidden = true; $('coachEmpty').hidden = false; }
 
   function coachCheck(a) {
     const target = coach.steps.map((s) => s.code);
@@ -8232,7 +8287,8 @@ window.PyPaths = {
     $('coach').classList.toggle('done', finished);
     if (finished) {
       const next = PyApp.lesson().examples[coach.exIndex + 1];
-      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania w zakładce <b>Lekcja</b>.</p>' +
+      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> nad terminalem i sprawdź, co robi.</p>' +
+        `<div class="coach-task"><b>Spróbuj samodzielnie:</b> ${esc(PyApp.lesson().examples[coach.exIndex].task || '')}</div>` +
         '<div class="coach-actions"><button type="button" class="btn small" id="coachWrite">✍️ Napisz to samo w Pythonie</button>' +
         (next ? `<button type="button" class="btn small accent" id="coachNext">Zbuduj następny: ${esc(next.title)}</button>` : '') + '</div>';
       $('taskBox').hidden = false;
@@ -8262,10 +8318,10 @@ window.PyPaths = {
   }
 
   $('coachClose').addEventListener('click', endBuild);
-  $('coachMin').addEventListener('click', () => $('coach').classList.toggle('min'));
   $('coachReady').addEventListener('click', () => { if (coach) { const i = coach.exIndex; withPin(() => loadExample(i, true)); } });
   if (!PyApp.isTeacher) $('coachReady').textContent = '🔒 Pokaż gotowe klocki (nauczyciel)';
   PyApp.startBuild = startBuild;
+  PyApp.loadExample = (i) => loadExample(i, true); // gotowe klocki bez pytań (testy, tryb nauczyciela)
 
   // ---------- Kod + wyjaśnienia ----------
   function renderCode(a) {
@@ -8425,7 +8481,7 @@ window.PyPaths = {
   });
   $('btnNew').addEventListener('click', () => {
     if (ws.getAllBlocks(false).length && !confirm('Wyczyścić obszar roboczy? Niezapisane klocki znikną.')) return;
-    endBuild(); ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
+    endBuild(); ws.clear(); $('taskBox').hidden = true; setActiveExample(-1); takeSnapshot(); update();
   });
 
   // obszar klocków powstaje w ukrytym widoku – przy pierwszym pokazaniu przeliczamy rozmiar i centrujemy
@@ -8597,8 +8653,7 @@ window.PyPaths = {
   function endWrite() { wcoach = null; const c = $('wcoach'); if (c) c.hidden = true; }
   PyApp.startWrite = startWrite;
   $('edWrite').addEventListener('click', () => {
-    const act = [...document.querySelectorAll('.example')].findIndex((el) => el.classList.contains('active'));
-    startWrite(act >= 0 ? act : 0);
+    startWrite(PyApp.activeExample >= 0 ? PyApp.activeExample : 0);
   });
 
   function wcheck() {

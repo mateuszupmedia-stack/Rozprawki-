@@ -311,24 +311,30 @@
     $('lessonTitle').textContent = lesson.title;
     $('lessonGoal').textContent = lesson.goal;
     $('lessonTheory').innerHTML = lesson.theory.map((t) => '<li>' + t + '</li>').join('');
-    const ol = $('examplesList'); ol.innerHTML = '';
-    lesson.examples.forEach((ex, i) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'example';
-      btn.title = 'Zbuduj ten program sam – krok po kroku, z instrukcjami';
-      btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
-      btn.addEventListener('click', () => { startBuild(i); showTab('code'); });
-      const ready = document.createElement('button');
-      ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = PyApp.isTeacher ? 'gotowe' : '🔒 gotowe';
-      ready.title = 'Gotowe klocki – tylko dla nauczyciela (PIN)';
-      ready.addEventListener('click', () => withPin(() => { loadExample(i); showTab('code'); }));
-      li.append(btn, ready); ol.appendChild(li);
-    });
+    activeExample = -1; fillExamples(lesson);
     $('taskBox').hidden = true;
     if (loadFirst) startBuild(0, true);
   }
   PyApp.on('lesson', (l, opts) => { showLesson(l, !opts.keepBlocks); showTab('lesson'); });
+
+  // Lista przykładów: menu „📚 Przykłady” nad planszą.
+  // „Zbuduj krok po kroku” – dla wszystkich; „gotowe klocki” – tylko nauczyciel (PIN).
+  let activeExample = -1;
+  function fillExamples(lesson) {
+    const sel = $('wsExamples'); lesson = lesson || PyApp.lesson();
+    const cur = lesson.examples[activeExample];
+    sel.innerHTML = `<option value="">📚 ${cur ? 'Przykład ' + (activeExample + 1) + ': ' + esc(cur.title) : 'Przykłady (' + lesson.examples.length + ')'}</option>` +
+      '<optgroup label="🧩 Zbuduj krok po kroku">' + lesson.examples.map((ex, i) => `<option value="b${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>' +
+      `<optgroup label="${PyApp.isTeacher ? '📂 Gotowe klocki' : '🔒 Gotowe klocki – nauczyciel (PIN)'}">` + lesson.examples.map((ex, i) => `<option value="r${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
+    sel.value = '';
+  }
+  function setActiveExample(i) { activeExample = i; PyApp.activeExample = i; fillExamples(); }
+  $('wsExamples').addEventListener('change', (e) => {
+    const v = e.target.value; e.target.value = ''; if (!v) return;
+    const i = +v.slice(1);
+    if (v[0] === 'b') { startBuild(i); showTab('guide'); } else withPin(() => { loadExample(i); showTab('code'); });
+  });
+  $('btnStartGuide').addEventListener('click', () => { if (!coach) startBuild(activeExample >= 0 ? activeExample : 0); showTab('guide'); });
   $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
 
   function loadExample(i, silent) {
@@ -342,7 +348,7 @@
     ws.cleanUp();
     ws.scrollCenter();
     takeSnapshot();
-    document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
+    setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = false;
     consoleApi.clear();
     $('blocksTrace').innerHTML = '';
@@ -407,15 +413,15 @@
     if (!steps.length) { loadExample(i, true); return; }
     ws.clear(); takeSnapshot();
     coach = { exIndex: i, steps, done: 0, finished: false };
-    document.querySelectorAll('.example').forEach((el, k) => el.classList.toggle('active', k === i));
+    setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = true;
     consoleApi.clear(); $('blocksTrace').innerHTML = '';
-    $('coach').hidden = false; $('coach').classList.remove('min');
+    $('coach').hidden = false; $('coachEmpty').hidden = true;
     $('coachTitle').textContent = ex.title;
     coachRender(0, null);
     update();
   }
-  function endBuild() { coach = null; const c = $('coach'); if (c) c.hidden = true; }
+  function endBuild() { coach = null; $('coach').hidden = true; $('coachEmpty').hidden = false; }
 
   function coachCheck(a) {
     const target = coach.steps.map((s) => s.code);
@@ -440,7 +446,8 @@
     $('coach').classList.toggle('done', finished);
     if (finished) {
       const next = PyApp.lesson().examples[coach.exIndex + 1];
-      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania w zakładce <b>Lekcja</b>.</p>' +
+      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> nad terminalem i sprawdź, co robi.</p>' +
+        `<div class="coach-task"><b>Spróbuj samodzielnie:</b> ${esc(PyApp.lesson().examples[coach.exIndex].task || '')}</div>` +
         '<div class="coach-actions"><button type="button" class="btn small" id="coachWrite">✍️ Napisz to samo w Pythonie</button>' +
         (next ? `<button type="button" class="btn small accent" id="coachNext">Zbuduj następny: ${esc(next.title)}</button>` : '') + '</div>';
       $('taskBox').hidden = false;
@@ -470,10 +477,10 @@
   }
 
   $('coachClose').addEventListener('click', endBuild);
-  $('coachMin').addEventListener('click', () => $('coach').classList.toggle('min'));
   $('coachReady').addEventListener('click', () => { if (coach) { const i = coach.exIndex; withPin(() => loadExample(i, true)); } });
   if (!PyApp.isTeacher) $('coachReady').textContent = '🔒 Pokaż gotowe klocki (nauczyciel)';
   PyApp.startBuild = startBuild;
+  PyApp.loadExample = (i) => loadExample(i, true); // gotowe klocki bez pytań (testy, tryb nauczyciela)
 
   // ---------- Kod + wyjaśnienia ----------
   function renderCode(a) {
@@ -633,7 +640,7 @@
   });
   $('btnNew').addEventListener('click', () => {
     if (ws.getAllBlocks(false).length && !confirm('Wyczyścić obszar roboczy? Niezapisane klocki znikną.')) return;
-    endBuild(); ws.clear(); $('taskBox').hidden = true; document.querySelectorAll('.example').forEach((el) => el.classList.remove('active')); takeSnapshot(); update();
+    endBuild(); ws.clear(); $('taskBox').hidden = true; setActiveExample(-1); takeSnapshot(); update();
   });
 
   // obszar klocków powstaje w ukrytym widoku – przy pierwszym pokazaniu przeliczamy rozmiar i centrujemy

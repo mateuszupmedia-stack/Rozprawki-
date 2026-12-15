@@ -139,8 +139,7 @@
   function endWrite() { wcoach = null; const c = $('wcoach'); if (c) c.hidden = true; }
   PyApp.startWrite = startWrite;
   $('edWrite').addEventListener('click', () => {
-    const act = [...document.querySelectorAll('.example')].findIndex((el) => el.classList.contains('active'));
-    startWrite(act >= 0 ? act : 0);
+    startWrite(PyApp.activeExample >= 0 ? PyApp.activeExample : 0);
   });
 
   function wcheck() {

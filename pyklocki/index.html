@@ -68,6 +68,7 @@
     <section class="side" id="lessonPanel" aria-label="Lekcja, kod i schemat">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" class="tab active" data-tab="lesson" aria-selected="true">Lekcja</button>
+        <button type="button" role="tab" class="tab" data-tab="guide" aria-selected="false" title="Instrukcja budowania krok po kroku">Instrukcja</button>
         <button type="button" role="tab" class="tab" data-tab="code" aria-selected="false" title="Kod w Pythonie z wyjaśnieniem każdej linijki">Kod</button>
         <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false" title="Opis słowny algorytmu">Kroki</button>
         <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false" title="Schemat blokowy">Schemat</button>
@@ -91,13 +92,24 @@
           <summary>Co warto wiedzieć</summary>
           <ul id="lessonTheory"></ul>
         </details>
-        <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
-        <ol class="examples" id="examplesList"></ol>
         <section class="task" id="taskBox" hidden aria-live="polite">
           <h3>Spróbuj samodzielnie</h3>
           <p id="taskText"></p>
         </section>
+        <button type="button" class="btn wide accent" id="btnStartGuide">🧩 Zbuduj przykład krok po kroku</button>
         <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
+      </div>
+      <div class="panel" id="panel-guide" role="tabpanel">
+        <p class="guide-empty" id="coachEmpty">Wybierz przykład z listy <b>📚 Przykłady</b> nad planszą – tutaj pojawi się instrukcja: jaki klocek wziąć, skąd i gdzie go położyć.</p>
+        <section class="coach tabbed" id="coach" hidden aria-live="polite" aria-labelledby="coachTitle">
+          <header class="coach-head">
+            <div><span class="coach-step" id="coachStep">Krok 1</span><h3 id="coachTitle">Zbuduj program</h3></div>
+            <button type="button" class="coach-ic" id="coachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+          </header>
+          <div class="coach-track"><i id="coachBar"></i></div>
+          <div class="coach-body" id="coachBody"></div>
+          <footer class="coach-foot"><button type="button" class="coach-link" id="coachReady">Pokaż gotowe klocki</button></footer>
+        </section>
       </div>
       <div class="panel" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
       <div class="panel" id="panel-steps" role="tabpanel">
@@ -120,6 +132,7 @@
 
     <section class="workspace-wrap" aria-label="Obszar klocków">
       <div class="ws-toolbar">
+        <label class="ws-ex"><span class="sr-only">Przykłady</span><select id="wsExamples" aria-label="Przykłady z lekcji"></select></label>
         <button type="button" id="btnNew" class="btn small ghost" title="Wyczyść obszar roboczy">Nowy</button>
         <button type="button" id="btnSave" class="btn small ghost" title="Zapisz projekt do pliku">Zapisz</button>
         <button type="button" id="btnOpen" class="btn small ghost" title="Wczytaj projekt z pliku">Wczytaj</button>
@@ -128,16 +141,6 @@
         <input type="file" id="fileInput" accept=".json,application/json" hidden>
       </div>
       <div class="ws-area"><div id="blocklyDiv"></div>
-        <section class="coach" id="coach" hidden aria-live="polite" aria-labelledby="coachTitle">
-          <header class="coach-head">
-            <div><span class="coach-step" id="coachStep">Krok 1</span><h3 id="coachTitle">Zbuduj program</h3></div>
-            <button type="button" class="coach-ic" id="coachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
-            <button type="button" class="coach-ic" id="coachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
-          </header>
-          <div class="coach-track"><i id="coachBar"></i></div>
-          <div class="coach-body" id="coachBody"></div>
-          <footer class="coach-foot"><button type="button" class="coach-link" id="coachReady">Pokaż gotowe klocki</button></footer>
-        </section>
       </div>
     </section>
 
