@@ -110,16 +110,46 @@
 
   // „🧹 Wyczyść” – nowy uczeń przy komputerze: usuwa rozwiązania, szkice i postęp.
   // Zostają ustawienia komputera: wybrana klasa, temat, tryb nauczyciela, duży tekst.
-  const KEEP = ['pyklocki.course', 'pyklocki.lesson', 'pyklocki.teacher', 'pyklocki.big'];
+  const KEEP = ['pyklocki.course', 'pyklocki.lesson', 'pyklocki.teacher', 'pyklocki.zoom'];
   $('btnClearAll').addEventListener('click', () => {
     if (!confirm('Nowy uczeń?\n\nZostaną usunięte z tego komputera: wszystkie rozwiązania, klocki, kod w edytorze i postęp w lekcjach oraz ćwiczeniach.\n\nWybrana klasa i temat zostaną.')) return;
+    clearAll();
+  });
+  function clearAll() {
     try {
       Object.keys(localStorage).filter((k) => k.startsWith('pyklocki.') && !KEEP.includes(k)).forEach((k) => localStorage.removeItem(k));
       sessionStorage.clear();
     } catch (e) { /* brak dostępu */ }
     PyApp.clearing = true; // nic już nie zapisujemy przed przeładowaniem
     location.href = location.pathname + location.search; // świeży start (bez #widoku)
-  });
+  }
+
+  // Automatyczne czyszczenie po 1 h od uruchomienia (następna lekcja = następny uczeń).
+  // Przy starcie: sesja starsza niż 1 h → czysto. W trakcie: pasek z odliczaniem 60 s i „Pracuję dalej”.
+  // Komputer nauczyciela (?nauczyciel) nie jest czyszczony.
+  const SESSION_MS = 60 * 60 * 1000;
+  const STARTED = 'pyklocki.started';
+  function autoClear() {
+    if (PyApp.isTeacher) return;
+    let started = 0;
+    try { started = +localStorage.getItem(STARTED) || 0; } catch (e) { return; }
+    const hasWork = () => Object.keys(localStorage).some((k) => k.startsWith('pyklocki.') && !KEEP.includes(k) && k !== STARTED);
+    if (started && Date.now() - started > SESSION_MS && hasWork()) { clearAll(); return; }
+    if (!started || Date.now() - started > SESSION_MS) { started = Date.now(); try { localStorage.setItem(STARTED, started); } catch (e) { /* brak */ } }
+    let bar = null, tick = null;
+    function warn() {
+      if (bar) return;
+      let left = 60;
+      bar = document.createElement('div'); bar.className = 'session-bar'; bar.setAttribute('role', 'alert');
+      bar.innerHTML = '<span>⏱ Minęła godzina pracy. Za <b>60</b> s rozwiązania zostaną wyczyszczone dla następnego ucznia.</span><button type="button" class="btn small accent">Pracuję dalej</button><button type="button" class="btn small ghost">Wyczyść teraz</button>';
+      document.body.appendChild(bar);
+      const [keep, now] = bar.querySelectorAll('button');
+      keep.addEventListener('click', () => { clearInterval(tick); bar.remove(); bar = null; started = Date.now(); try { localStorage.setItem(STARTED, started); } catch (e) { /* brak */ } });
+      now.addEventListener('click', clearAll);
+      tick = setInterval(() => { left--; const b = bar && bar.querySelector('b'); if (b) b.textContent = left; if (left <= 0) { clearInterval(tick); clearAll(); } }, 1000);
+    }
+    setInterval(() => { if (!PyApp.clearing && Date.now() - started > SESSION_MS) warn(); }, 15000);
+  }
   // zamknięcie okna (Esc) też zapamiętuje bieżącą klasę – okno nie wróci przy każdym uruchomieniu
   $('courseDialog').addEventListener('close', () => { try { if (!localStorage.getItem('pyklocki.course')) localStorage.setItem('pyklocki.course', currentCourse.id); } catch (e) { /* brak dostępu */ } });
   $('btnCourse').addEventListener('click', courseChooser);
@@ -140,6 +170,7 @@
     PyApp.isTeacher = on;
     document.body.classList.toggle('is-teacher', on);
   })();
+  autoClear();
 
   // =========================================================
   //  TRYB KLOCKI
@@ -244,13 +275,28 @@
   });
 
   // duży tekst (rzutnik)
-  $('btnBig').addEventListener('click', () => {
-    const on = document.body.classList.toggle('big');
-    $('btnBig').setAttribute('aria-pressed', on);
-    ws.setScale(on ? 1.1 : 0.8);
-    try { localStorage.setItem('pyklocki.big', on ? '1' : ''); } catch (e) { /* brak dostępu */ }
-    setTimeout(() => Blockly.svgResize(ws), 50);
-  });
+  // Wielkość widoku (− 75% +): szeroki monitor domyślnie 75%, mniejsze ekrany łagodniej.
+  // Plansza Blockly ma własną skalę – zoom CSS na niej psułby przeciąganie klocków.
+  const ZOOMS = [0.5, 0.6, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  const defaultZoom = () => { const w = window.innerWidth; return w >= 1700 ? 0.75 : w >= 1440 ? 0.8 : w >= 1200 ? 0.9 : 1; };
+  let zoomSaved = null;
+  try { zoomSaved = parseFloat(localStorage.getItem('pyklocki.zoom')) || null; } catch (e) { /* brak dostępu */ }
+  let zoom = zoomSaved || defaultZoom();
+  function applyZoom(z, remember) {
+    zoom = z;
+    document.documentElement.style.setProperty('--z', z);
+    $('zoomVal').textContent = Math.round(z * 100) + '%';
+    $('zoomOut').disabled = z <= ZOOMS[0]; $('zoomIn').disabled = z >= ZOOMS[ZOOMS.length - 1];
+    ws.setScale(0.8 * z);
+    if (remember !== undefined) { try { if (remember) localStorage.setItem('pyklocki.zoom', z); else localStorage.removeItem('pyklocki.zoom'); } catch (e) { /* brak dostępu */ } zoomSaved = remember ? z : null; }
+    // lista kategorii zmienia szerokość – plansza musi się przeliczyć
+    setTimeout(() => { try { const tb = ws.getToolbox(); if (tb) tb.position(); } catch (e) { /* starsza wersja */ } Blockly.svgResize(ws); ws.resize(); if (ws.getTopBlocks(false).length) ws.scrollCenter(); }, 60);
+  }
+  $('zoomIn').addEventListener('click', () => applyZoom(ZOOMS.find((v) => v > zoom + 0.001) || zoom, true));
+  $('zoomOut').addEventListener('click', () => applyZoom([...ZOOMS].reverse().find((v) => v < zoom - 0.001) || zoom, true));
+  $('zoomVal').addEventListener('click', () => applyZoom(defaultZoom(), false));
+  window.addEventListener('resize', () => { if (!zoomSaved && defaultZoom() !== zoom) applyZoom(defaultZoom()); });
+  applyZoom(zoom);
 
   let lastAnalysis = { code: '', lines: [] };
   let snapshot = '';
@@ -274,9 +320,9 @@
       btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
       btn.addEventListener('click', () => { startBuild(i); showTab('code'); });
       const ready = document.createElement('button');
-      ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = 'gotowe';
-      ready.title = 'Wczytaj gotowe klocki (np. do pokazu)';
-      ready.addEventListener('click', () => { loadExample(i); showTab('code'); });
+      ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = PyApp.isTeacher ? 'gotowe' : '🔒 gotowe';
+      ready.title = 'Gotowe klocki – tylko dla nauczyciela (PIN)';
+      ready.addEventListener('click', () => withPin(() => { loadExample(i); showTab('code'); }));
       li.append(btn, ready); ol.appendChild(li);
     });
     $('taskBox').hidden = true;
@@ -302,6 +348,9 @@
     $('blocksTrace').innerHTML = '';
     update();
   }
+
+  // gotowe rozwiązania tylko po PIN-ie nauczyciela (PIN obsługuje js/path.js)
+  function withPin(fn) { if (PyApp.askTeacherPin) PyApp.askTeacherPin(fn, 'Gotowe klocki pokazują całe rozwiązanie przykładu. Uczeń buduje program sam – z instrukcją krok po kroku.'); else fn(); }
 
   // ---------- Zbuduj krok po kroku (instrukcje: jaki klocek, skąd, gdzie) ----------
   // Uczeń zaczyna od pustej planszy. Plan powstaje z klocków przykładu: jedna linijka kodu = jeden krok.
@@ -422,7 +471,8 @@
 
   $('coachClose').addEventListener('click', endBuild);
   $('coachMin').addEventListener('click', () => $('coach').classList.toggle('min'));
-  $('coachReady').addEventListener('click', () => { if (coach) loadExample(coach.exIndex, true); });
+  $('coachReady').addEventListener('click', () => { if (coach) { const i = coach.exIndex; withPin(() => loadExample(i, true)); } });
+  if (!PyApp.isTeacher) $('coachReady').textContent = '🔒 Pokaż gotowe klocki (nauczyciel)';
   PyApp.startBuild = startBuild;
 
   // ---------- Kod + wyjaśnienia ----------
@@ -607,7 +657,6 @@
     try { chosen = localStorage.getItem('pyklocki.course'); } catch (e) { /* brak dostępu */ }
     if (!chosen && COURSES.length > 1) courseChooser();
     if (restored) update(); // snapshot pusty → przywrócona praca traktowana jako zmieniona
-    try { if (localStorage.getItem('pyklocki.big') === '1') $('btnBig').click(); } catch (e) { /* brak dostępu */ }
     const hashView = location.hash.replace('#', '');
     if (['blocks', 'editor', 'exercises', 'cheat'].includes(hashView) || (hashView === 'teacher' && PyApp.isTeacher)) PyApp.showView(hashView);
   });

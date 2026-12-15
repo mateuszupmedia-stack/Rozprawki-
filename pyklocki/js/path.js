@@ -722,6 +722,23 @@
       default: return `<pre class="code-view">${PyUtil.highlightBlock(step.solution || '')}</pre>`;
     }
   }
+  // PIN przed akcją tylko dla nauczyciela (np. „gotowe klocki”, gotowy kod w edytorze)
+  function askTeacherPin(onOk, what) {
+    if (teacherActive()) { onOk(); return; }
+    const d = $('ptDialog');
+    d.innerHTML = `<form method="dialog" class="pt-pin"><h2>🎓 Tylko dla nauczyciela</h2><p class="muted">${esc(what || 'Ta opcja pokazuje gotowe rozwiązanie.')}</p><label>PIN nauczyciela <input type="password" inputmode="numeric" autocomplete="off" id="ptPinIn" maxlength="8"></label>
+      <p class="pt-pinerr" hidden>Nieprawidłowy PIN</p><div class="ex-actions"><button class="btn accent" value="ok">Pokaż</button><button class="btn ghost" value="cancel" formnovalidate>Anuluj</button></div></form>`;
+    d.showModal(); $('ptPinIn').focus();
+    d.querySelector('form').addEventListener('submit', (e) => {
+      if (e.submitter && e.submitter.value === 'cancel') return;
+      e.preventDefault();
+      if ($('ptPinIn').value === PIN) { teacherUntil = Date.now() + 10 * 60 * 1000; d.close(); onOk(); }
+      else { d.querySelector('.pt-pinerr').hidden = false; $('ptPinIn').select(); }
+    });
+  }
+  PyApp.teacherActive = () => teacherActive();
+  PyApp.askTeacherPin = askTeacherPin;
+
   function openTeacher() {
     const d = $('ptDialog');
     if (!teacherActive()) {

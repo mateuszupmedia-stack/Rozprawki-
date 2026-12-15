@@ -22,6 +22,11 @@
       <button type="button" class="view-tab" data-view="cheat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h11.5a2 2 0 012 2V20H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h11.5M9 8.5h6"/></svg><span>Ściągawka</span></button>
       <button type="button" class="view-tab teacher-only" data-view="teacher" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c3 2.6 8 2.6 11 0v-4.2M21.5 9.5v5"/></svg><span>Nauczyciel</span></button>
     </nav>
+    <div class="zoom-ctl" role="group" aria-label="Wielkość widoku">
+      <button type="button" id="zoomOut" title="Pomniejsz widok" aria-label="Pomniejsz widok">−</button>
+      <button type="button" id="zoomVal" title="Przywróć domyślną wielkość">100%</button>
+      <button type="button" id="zoomIn" title="Powiększ widok (np. do rzutnika)" aria-label="Powiększ widok">+</button>
+    </div>
     <div class="course-pick">
       <button type="button" class="btn ghost" id="btnCourse" title="Wybierz klasę" aria-label="Wybierz klasę"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M5 20.5V10l7-5 7 5v10.5"/><path d="M10 20.5v-5h4v5M12 11.5h.01"/></svg></button>
       <label for="courseSelect" class="course-label">Klasa:</label>
@@ -32,7 +37,6 @@
       <select id="lessonSelect" aria-label="Temat lekcji"></select>
     </label>
     <button type="button" class="btn ghost" id="btnClearAll" aria-label="Wyczyść – nowy uczeń" title="Nowy uczeń – usuń wszystkie rozwiązania i postęp z tego komputera"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 107.5-7.5H8"/><path d="M10.5 1.8L7.8 4.5l2.7 2.7"/></svg><span>Wyczyść</span></button>
-    <button type="button" class="btn ghost" id="btnBig" title="Duży tekst – do rzutnika" aria-pressed="false">A+</button>
   </header>
 
   <dialog class="course-dialog" id="courseDialog" aria-labelledby="courseDialogTitle">
@@ -57,7 +61,6 @@
       <button type="button" class="btn ghost" id="ptPrev"><span>Wstecz</span></button>
       <button type="button" class="btn accent" id="ptNext"><span>Dalej</span></button>
     </nav>
-    <dialog class="pt-dialog" id="ptDialog"></dialog>
   </main>
 
   <!-- ==================== KLOCKI ==================== -->
@@ -227,6 +230,7 @@
     <div class="doc" id="teacherDoc"></div>
   </main>
 
+  <dialog class="pt-dialog" id="ptDialog"></dialog>
   <footer class="app-footer">PY Blocks · autor: <b>Mateusz Rozmysłowski</b></footer>
 
   <script src="vendor/blockly_compressed.js"></script>

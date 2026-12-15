@@ -40,6 +40,12 @@ Można też wrzucić folder `pyklocki/` na dowolny hosting (GitHub Pages, serwer
 - **Edytor:** „✍️ Pisz krok po kroku” (albo lista przykładów → „Napisz sam”). Uczeń pisze linijka po linijce. Pomoc jest stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka. Spacje i rodzaj cudzysłowu nie mają znaczenia, wcięcia – tak.
 - Po zbudowaniu z klocków karta proponuje „✍️ Napisz to samo w Pythonie” – most od klocków do kodu.
 
+## Wielkość widoku, PIN i automatyczne czyszczenie
+
+- **− 75% +** na środku górnego paska. Na dużych monitorach domyślnie 75%, na mniejszych 80–100%. Plansza klocków ma własną skalę, żeby przeciąganie było dokładne.
+- **Gotowe rozwiązania** (gotowe klocki, gotowy kod w edytorze) wymagają PIN-u nauczyciela (domyślnie 2580, zmiana w `js/path-data.js`). PIN działa 10 minut.
+- **Czyszczenie po 1 h:** godzinę po uruchomieniu pojawia się pasek z odliczaniem 60 s i przyciskiem „Pracuję dalej”. Aplikacja otwarta po ponad godzinie startuje czysta. Tryb `?nauczyciel` – bez czyszczenia.
+
 ## Wybór klasy
 
 Przy pierwszym uruchomieniu pojawia się okno **„Wybierz klasę”**. Później klasę zmienia się polem **Klasa** (albo przyciskiem 🏫) na górnym pasku. Lista tematów, ścieżka „Lekcja”, ćwiczenia i licznik postępu pokazują tylko tematy wybranej klasy. Wybór zapamiętuje się na danym komputerze.

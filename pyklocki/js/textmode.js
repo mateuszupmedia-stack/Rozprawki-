@@ -57,7 +57,7 @@
     sel.innerHTML = `<option value="">📂 Przykłady z lekcji ${PyApp.lessonNo(lesson)}…</option>` +
       '<optgroup label="✍️ Napisz sam – krok po kroku">' +
       lesson.examples.map((ex, i) => `<option value="w${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>' +
-      '<optgroup label="📂 Wczytaj gotowy kod">' +
+      (PyApp.isTeacher ? '<optgroup label="📂 Wczytaj gotowy kod">' : '<optgroup label="🔒 Gotowy kod – nauczyciel (PIN)">') +
       lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
   }
   PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); });
@@ -65,13 +65,14 @@
     if (e.target.value === '') return;
     if (e.target.value[0] === 'w') { const wi = +e.target.value.slice(1); e.target.value = ''; startWrite(wi); return; }
     const lesson = PyApp.lesson(); const i = +e.target.value; const ex = lesson.examples[i];
-    if (confirmReplace()) {
+    e.target.value = '';
+    const load = () => { if (confirmReplace()) {
       endWrite();
       editor.setValue('# ' + ex.title + '\n# ' + ex.desc + '\n# Spróbuj: ' + ex.task + '\n\n' + PyApp.exampleCode(lesson, i));
       editor.onChange && editor.onChange();
       try { localStorage.setItem(KEY, editor.getValue()); } catch (err) { /* brak miejsca */ }
-    }
-    e.target.value = '';
+    } };
+    if (PyApp.askTeacherPin) PyApp.askTeacherPin(load, 'Gotowy kod pokazuje całe rozwiązanie przykładu. Uczeń pisze program sam – „✍️ Pisz krok po kroku”.'); else load();
   });
   function confirmReplace() {
     const v = editor.getValue().trim();

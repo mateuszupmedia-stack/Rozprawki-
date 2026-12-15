@@ -996,3 +996,30 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
   #view-blocks .console-col { min-height: 50vh; border-left: 0; }
   #view-blocks .console.full { min-height: 45vh; }
 }
+
+/* =========================================================
+   WIELKOŚĆ WIDOKU (− 75% +) – skalujemy wszystko poza planszą Blockly
+   (zoom na przodku planszy psuje przeciąganie klocków; plansza ma własną skalę)
+   ========================================================= */
+:root { --z: 1; }
+.topbar, .app-footer, main.view:not(#view-blocks), dialog, .turtle-panel,
+#view-blocks > .side, #view-blocks > .console-col, #view-blocks .ws-toolbar, #view-blocks .coach { zoom: var(--z); }
+#view-blocks.layout { grid-template-columns: minmax(calc(330px * var(--z)), calc(28vw * var(--z))) minmax(380px, 1fr) minmax(calc(300px * var(--z)), calc(25vw * var(--z))); }
+@media (max-width: 1280px) {
+  #view-blocks.layout { grid-template-columns: minmax(calc(300px * var(--z)), calc(30vw * var(--z))) minmax(340px, 1fr) minmax(calc(260px * var(--z)), calc(26vw * var(--z))); }
+}
+@media (max-width: 960px) { #view-blocks.layout { grid-template-columns: 1fr; } }
+.blocklyToolboxCategoryLabel, .blocklyTreeLabel { font-size: calc(15px * var(--z)) !important; }
+.blocklyToolboxCategory, .blocklyTreeRow { min-height: calc(25px * var(--z)) !important; }
+
+.zoom-ctl { display: flex; align-items: center; gap: 2px; margin: 0 auto; background: var(--fill); border-radius: 999px; padding: 2px; }
+.zoom-ctl button { border: 0; background: transparent; color: var(--text); font: 600 15px/1 var(--sans); height: 30px; min-width: 30px; padding: 0 8px; border-radius: 999px; cursor: pointer; }
+.zoom-ctl button:hover:not(:disabled) { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+.zoom-ctl button:disabled { color: var(--tertiary); cursor: default; }
+.zoom-ctl #zoomVal { font-size: 13px; font-weight: 500; min-width: 50px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .zoom-ctl { display: none; } }
+/* pasek „minęła godzina – czyszczenie” */
+.session-bar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 32px); padding: 12px 14px 12px 18px; border-radius: 16px; background: rgba(29, 29, 31, .92); color: #fff; font-size: 14.5px;
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.session-bar .btn.ghost { background: rgba(255, 255, 255, .14); color: #fff; }
