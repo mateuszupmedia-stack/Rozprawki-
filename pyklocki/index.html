@@ -156,6 +156,39 @@
 
   <!-- ==================== EDYTOR ==================== -->
   <main class="view" id="view-editor" hidden>
+    <section class="side ed-side" id="edSide" aria-label="Lekcja i instrukcja">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-stab="lesson" aria-selected="true">Lekcja</button>
+        <button type="button" role="tab" class="tab" data-stab="guide" aria-selected="false" title="Instrukcja pisania linijka po linijce">Instrukcja</button>
+      </div>
+      <div class="panel active lesson" id="spanel-lesson" role="tabpanel" aria-labelledby="edLessonTitle">
+        <div class="lesson-head">
+          <span class="lesson-nr" id="edLessonNr">9</span>
+          <div>
+            <p class="lesson-group" id="edLessonGroup"></p>
+            <h1 id="edLessonTitle">Temat</h1>
+          </div>
+        </div>
+        <p class="lesson-goal" id="edLessonGoal"></p>
+        <details class="theory" open>
+          <summary>Co warto wiedzieć</summary>
+          <ul id="edLessonTheory"></ul>
+        </details>
+        <button type="button" class="btn wide accent" id="edStartWrite">✍️ Napisz przykład krok po kroku</button>
+        <button type="button" class="btn wide" id="edGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
+      </div>
+      <div class="panel" id="spanel-guide" role="tabpanel">
+        <p class="guide-empty" id="wcoachEmpty">Wybierz przykład z listy <b>📂 Przykłady</b> nad edytorem (grupa „✍️ Napisz sam – krok po kroku”) albo kliknij <b>✍️ Pisz krok po kroku</b> – tutaj pojawi się instrukcja: co napisać w kolejnej linijce.</p>
+        <section class="coach tabbed" id="wcoach" hidden aria-live="polite" aria-labelledby="wcoachTitle">
+        <header class="coach-head">
+          <div><span class="coach-step" id="wcoachStep">Linijka 1</span><h3 id="wcoachTitle">Napisz program</h3></div>
+          <button type="button" class="coach-ic" id="wcoachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+        </header>
+        <div class="coach-track"><i id="wcoachBar"></i></div>
+        <div class="coach-body" id="wcoachBody"></div>
+      </section>
+      </div>
+    </section>
     <section class="ed-main">
       <div class="ed-toolbar">
         <button type="button" class="btn run" id="edRun" title="Ctrl+Enter">▶ Uruchom</button>
@@ -172,15 +205,6 @@
         <button type="button" class="btn small ghost" id="edSave">Zapisz .py</button>
         <input type="file" id="edFile" accept=".py,.txt,text/x-python,text/plain" hidden>
       </div>
-      <section class="coach inline" id="wcoach" hidden aria-live="polite" aria-labelledby="wcoachTitle">
-        <header class="coach-head">
-          <div><span class="coach-step" id="wcoachStep">Linijka 1</span><h3 id="wcoachTitle">Napisz program</h3></div>
-          <button type="button" class="coach-ic" id="wcoachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
-          <button type="button" class="coach-ic" id="wcoachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
-        </header>
-        <div class="coach-track"><i id="wcoachBar"></i></div>
-        <div class="coach-body" id="wcoachBody"></div>
-      </section>
       <div class="ed-host" id="edHost"></div>
       <p class="ed-help">Tab – wcięcie (4 spacje), Shift+Tab – cofnij wcięcie, Enter po dwukropku – automatyczne wcięcie, Ctrl+Enter – uruchom, Ctrl+Z – cofnij.</p>
     </section>

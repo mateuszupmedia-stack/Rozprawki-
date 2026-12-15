@@ -1088,6 +1088,19 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 .blocks-trace .trace-head span { color: var(--muted, #64748b); font-size: 13px; flex: 1; }
 .blocks-trace #blocksTrace { overflow: auto; padding: 0 12px 12px; min-height: 0; }
 
+/* ---------- Edytor: lewy panel Lekcja | Instrukcja (jak w Klockach) ---------- */
+#view-editor { grid-template-columns: minmax(300px, 26vw) minmax(380px, 1fr) minmax(320px, 32vw); }
+#view-editor .ed-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); border-right: 1px solid var(--hair); }
+#view-editor .ed-side .tabs { flex: none; gap: 0; padding: 8px; }
+#view-editor .ed-side .tab { flex: 1 1 auto; white-space: nowrap; padding: 6px 7px; font-size: 13.5px; }
+#view-editor .ed-side .panel { flex: 1 1 auto; }
+#view-editor .ed-side .panel.lesson { border: 0; padding: 16px; }
+#view-editor .ed-side #wcoachEmpty[hidden] { display: none; }
+@media (max-width: 960px) {
+  #view-editor .ed-side { border-right: 0; border-bottom: 1px solid var(--hair); }
+  #view-editor .ed-side .panel { max-height: 55vh; }
+}
+
 </style>
 </head>
 <body>
@@ -1238,6 +1251,39 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 
   <!-- ==================== EDYTOR ==================== -->
   <main class="view" id="view-editor" hidden>
+    <section class="side ed-side" id="edSide" aria-label="Lekcja i instrukcja">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-stab="lesson" aria-selected="true">Lekcja</button>
+        <button type="button" role="tab" class="tab" data-stab="guide" aria-selected="false" title="Instrukcja pisania linijka po linijce">Instrukcja</button>
+      </div>
+      <div class="panel active lesson" id="spanel-lesson" role="tabpanel" aria-labelledby="edLessonTitle">
+        <div class="lesson-head">
+          <span class="lesson-nr" id="edLessonNr">9</span>
+          <div>
+            <p class="lesson-group" id="edLessonGroup"></p>
+            <h1 id="edLessonTitle">Temat</h1>
+          </div>
+        </div>
+        <p class="lesson-goal" id="edLessonGoal"></p>
+        <details class="theory" open>
+          <summary>Co warto wiedzieć</summary>
+          <ul id="edLessonTheory"></ul>
+        </details>
+        <button type="button" class="btn wide accent" id="edStartWrite">✍️ Napisz przykład krok po kroku</button>
+        <button type="button" class="btn wide" id="edGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
+      </div>
+      <div class="panel" id="spanel-guide" role="tabpanel">
+        <p class="guide-empty" id="wcoachEmpty">Wybierz przykład z listy <b>📂 Przykłady</b> nad edytorem (grupa „✍️ Napisz sam – krok po kroku”) albo kliknij <b>✍️ Pisz krok po kroku</b> – tutaj pojawi się instrukcja: co napisać w kolejnej linijce.</p>
+        <section class="coach tabbed" id="wcoach" hidden aria-live="polite" aria-labelledby="wcoachTitle">
+        <header class="coach-head">
+          <div><span class="coach-step" id="wcoachStep">Linijka 1</span><h3 id="wcoachTitle">Napisz program</h3></div>
+          <button type="button" class="coach-ic" id="wcoachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
+        </header>
+        <div class="coach-track"><i id="wcoachBar"></i></div>
+        <div class="coach-body" id="wcoachBody"></div>
+      </section>
+      </div>
+    </section>
     <section class="ed-main">
       <div class="ed-toolbar">
         <button type="button" class="btn run" id="edRun" title="Ctrl+Enter">▶ Uruchom</button>
@@ -1254,15 +1300,6 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <button type="button" class="btn small ghost" id="edSave">Zapisz .py</button>
         <input type="file" id="edFile" accept=".py,.txt,text/x-python,text/plain" hidden>
       </div>
-      <section class="coach inline" id="wcoach" hidden aria-live="polite" aria-labelledby="wcoachTitle">
-        <header class="coach-head">
-          <div><span class="coach-step" id="wcoachStep">Linijka 1</span><h3 id="wcoachTitle">Napisz program</h3></div>
-          <button type="button" class="coach-ic" id="wcoachMin" title="Zwiń / rozwiń instrukcję" aria-label="Zwiń lub rozwiń instrukcję">–</button>
-          <button type="button" class="coach-ic" id="wcoachClose" title="Zakończ instrukcję" aria-label="Zakończ instrukcję">✕</button>
-        </header>
-        <div class="coach-track"><i id="wcoachBar"></i></div>
-        <div class="coach-body" id="wcoachBody"></div>
-      </section>
       <div class="ed-host" id="edHost"></div>
       <p class="ed-help">Tab – wcięcie (4 spacje), Shift+Tab – cofnij wcięcie, Enter po dwukropku – automatyczne wcięcie, Ctrl+Enter – uruchom, Ctrl+Z – cofnij.</p>
     </section>
@@ -6827,7 +6864,7 @@ window.PyTeacherGuide = [
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Budowanie i pisanie z instrukcją', 'Klocki: kliknięcie przykładu daje pustą planszę i kartę z instrukcją – jaki klocek, z której kategorii i gdzie go podłączyć. Krok zalicza się sam, gdy klocek pasuje; „Prawie!” pokazuje różnicę. Mały przycisk „gotowe” wczytuje cały program (do pokazu). Edytor: „✍️ Pisz krok po kroku” – uczeń pisze sam linijka po linijce; pomoc stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – uczeń zbuduje go według instrukcji (do pokazu na rzutniku użyj przycisku „gotowe”). Przy rzutniku powiększ widok przyciskiem + na środku górnego paska.'],
-  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod i Schemat. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal; przycisk „🔍 Krok po kroku” pokazuje pod wynikiem tabelę wartości zmiennych (✕ ją zamyka).'],
+  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod i Schemat. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal; przycisk „🔍 Krok po kroku” pokazuje pod wynikiem tabelę wartości zmiennych (✕ ją zamyka). Edytor ma ten sam układ: po lewej Lekcja i Instrukcja (pisanie linijka po linijce), na środku kod, po prawej konsola.'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
   ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „🔍 Krok po kroku” (w edytorze „Śledź krok po kroku”) pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
   ['Ćwiczenia', 'Zakładka Ćwiczenia ma zadania sprawdzane automatycznie. Postęp zapisuje się w przeglądarce ucznia. Rozwiązanie uczeń zobaczy dopiero po 3 nieudanych próbach.'],
@@ -8532,11 +8569,11 @@ window.PyPaths = {
 
   // ---------- zakładki ----------
   function showTab(name) {
-    document.querySelectorAll('#view-editor .tab').forEach((t) => { const on = t.dataset.etab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#view-editor .right .tab').forEach((t) => { const on = t.dataset.etab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
     document.querySelectorAll('#view-editor .epanel').forEach((p) => p.classList.toggle('active', p.id === 'epanel-' + name));
     if (name === 'repl') $('replIn').focus();
   }
-  document.querySelectorAll('#view-editor .tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.etab)));
+  document.querySelectorAll('#view-editor .right .tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.etab)));
 
   // ---------- uruchamianie ----------
   async function run(trace) {
@@ -8571,7 +8608,23 @@ window.PyPaths = {
       (PyApp.isTeacher ? '<optgroup label="📂 Wczytaj gotowy kod">' : '<optgroup label="🔒 Gotowy kod – nauczyciel (PIN)">') +
       lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
   }
-  PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); });
+  PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); showLesson(l); showSide('lesson'); });
+
+  // ---------- lewy panel: Lekcja | Instrukcja (jak w Klockach) ----------
+  function showSide(name) {
+    document.querySelectorAll('#edSide .tab').forEach((t) => { const on = t.dataset.stab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#edSide .panel').forEach((p) => p.classList.toggle('active', p.id === 'spanel-' + name));
+  }
+  document.querySelectorAll('#edSide .tab').forEach((t) => t.addEventListener('click', () => showSide(t.dataset.stab)));
+  function showLesson(l) {
+    $('edLessonNr').textContent = PyApp.lessonNo(l);
+    $('edLessonGroup').textContent = PyApp.lessonGroup(l);
+    $('edLessonTitle').textContent = l.title;
+    $('edLessonGoal').textContent = l.goal;
+    $('edLessonTheory').innerHTML = l.theory.map((t) => '<li>' + t + '</li>').join('');
+  }
+  $('edStartWrite').addEventListener('click', () => startWrite(PyApp.activeExample >= 0 ? PyApp.activeExample : 0));
+  $('edGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
   $('edExamples').addEventListener('change', (e) => {
     if (e.target.value === '') return;
     if (e.target.value[0] === 'w') { const wi = +e.target.value.slice(1); e.target.value = ''; startWrite(wi); return; }
@@ -8642,12 +8695,12 @@ window.PyPaths = {
     editor.setValue('# ' + ex.title + ' – napisz program linijka po linijce\n');
     try { localStorage.setItem(KEY, editor.getValue()); } catch (e) { /* brak miejsca */ }
     cons.clear(); showTab('console');
-    $('wcoach').hidden = false; $('wcoach').classList.remove('min');
+    $('wcoach').hidden = false; $('wcoachEmpty').hidden = true; showSide('guide');
     $('wcoachTitle').textContent = ex.title;
     wcheck();
     const ta = editor.textarea; ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length;
   }
-  function endWrite() { wcoach = null; const c = $('wcoach'); if (c) c.hidden = true; }
+  function endWrite() { wcoach = null; $('wcoach').hidden = true; $('wcoachEmpty').hidden = false; }
   PyApp.startWrite = startWrite;
   $('edWrite').addEventListener('click', () => {
     startWrite(PyApp.activeExample >= 0 ? PyApp.activeExample : 0);
@@ -8710,7 +8763,6 @@ window.PyPaths = {
     if (hb) hb.addEventListener('click', () => { wcoach.hint = h + 1; wrender(wcoach.done, fb, false); editor.focus(); });
   }
   $('wcoachClose').addEventListener('click', endWrite);
-  $('wcoachMin').addEventListener('click', () => $('wcoach').classList.toggle('min'));
 
   // ---------- plik ----------
   $('edNew').addEventListener('click', () => { if (confirmReplace()) { endWrite(); editor.setValue(''); editor.focus(); } });

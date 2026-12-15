@@ -21,11 +21,11 @@
 
   // ---------- zakładki ----------
   function showTab(name) {
-    document.querySelectorAll('#view-editor .tab').forEach((t) => { const on = t.dataset.etab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#view-editor .right .tab').forEach((t) => { const on = t.dataset.etab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
     document.querySelectorAll('#view-editor .epanel').forEach((p) => p.classList.toggle('active', p.id === 'epanel-' + name));
     if (name === 'repl') $('replIn').focus();
   }
-  document.querySelectorAll('#view-editor .tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.etab)));
+  document.querySelectorAll('#view-editor .right .tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.etab)));
 
   // ---------- uruchamianie ----------
   async function run(trace) {
@@ -60,7 +60,23 @@
       (PyApp.isTeacher ? '<optgroup label="📂 Wczytaj gotowy kod">' : '<optgroup label="🔒 Gotowy kod – nauczyciel (PIN)">') +
       lesson.examples.map((ex, i) => `<option value="${i}">${i + 1}. ${esc(ex.title)}</option>`).join('') + '</optgroup>';
   }
-  PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); });
+  PyApp.on('lesson', (l) => { fillExamples(l); endWrite(); showLesson(l); showSide('lesson'); });
+
+  // ---------- lewy panel: Lekcja | Instrukcja (jak w Klockach) ----------
+  function showSide(name) {
+    document.querySelectorAll('#edSide .tab').forEach((t) => { const on = t.dataset.stab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+    document.querySelectorAll('#edSide .panel').forEach((p) => p.classList.toggle('active', p.id === 'spanel-' + name));
+  }
+  document.querySelectorAll('#edSide .tab').forEach((t) => t.addEventListener('click', () => showSide(t.dataset.stab)));
+  function showLesson(l) {
+    $('edLessonNr').textContent = PyApp.lessonNo(l);
+    $('edLessonGroup').textContent = PyApp.lessonGroup(l);
+    $('edLessonTitle').textContent = l.title;
+    $('edLessonGoal').textContent = l.goal;
+    $('edLessonTheory').innerHTML = l.theory.map((t) => '<li>' + t + '</li>').join('');
+  }
+  $('edStartWrite').addEventListener('click', () => startWrite(PyApp.activeExample >= 0 ? PyApp.activeExample : 0));
+  $('edGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
   $('edExamples').addEventListener('change', (e) => {
     if (e.target.value === '') return;
     if (e.target.value[0] === 'w') { const wi = +e.target.value.slice(1); e.target.value = ''; startWrite(wi); return; }
@@ -131,12 +147,12 @@
     editor.setValue('# ' + ex.title + ' – napisz program linijka po linijce\n');
     try { localStorage.setItem(KEY, editor.getValue()); } catch (e) { /* brak miejsca */ }
     cons.clear(); showTab('console');
-    $('wcoach').hidden = false; $('wcoach').classList.remove('min');
+    $('wcoach').hidden = false; $('wcoachEmpty').hidden = true; showSide('guide');
     $('wcoachTitle').textContent = ex.title;
     wcheck();
     const ta = editor.textarea; ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length;
   }
-  function endWrite() { wcoach = null; const c = $('wcoach'); if (c) c.hidden = true; }
+  function endWrite() { wcoach = null; $('wcoach').hidden = true; $('wcoachEmpty').hidden = false; }
   PyApp.startWrite = startWrite;
   $('edWrite').addEventListener('click', () => {
     startWrite(PyApp.activeExample >= 0 ? PyApp.activeExample : 0);
@@ -199,7 +215,6 @@
     if (hb) hb.addEventListener('click', () => { wcoach.hint = h + 1; wrender(wcoach.done, fb, false); editor.focus(); });
   }
   $('wcoachClose').addEventListener('click', endWrite);
-  $('wcoachMin').addEventListener('click', () => $('wcoach').classList.toggle('min'));
 
   // ---------- plik ----------
   $('edNew').addEventListener('click', () => { if (confirmReplace()) { endWrite(); editor.setValue(''); editor.focus(); } });
