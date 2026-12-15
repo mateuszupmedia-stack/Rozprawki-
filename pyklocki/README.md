@@ -23,7 +23,7 @@ W trybie Lekcja kliknij 🎓 i wpisz PIN (domyślnie **2580** – zmień w `js/p
 Otwórz `index.html?nauczyciel`. Zakładka 🎓 pojawi się i zostanie zapamiętana na tym komputerze (`index.html?uczen` albo przycisk w panelu ją ukrywa).
 To **nie jest zabezpieczenie hasłem** (aplikacja działa bez serwera) – nie podawaj uczniom tego adresu.
 
-Przycisk **A+** powiększa tekst – przydaje się przy rzutniku.
+Przyciski **− 75% +** na środku górnego paska zmieniają wielkość widoku – przy rzutniku użyj **+**.
 
 ## Uruchomienie
 
