@@ -272,17 +272,17 @@
       btn.type = 'button'; btn.className = 'example';
       btn.title = 'Zbuduj ten program sam – krok po kroku, z instrukcjami';
       btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
-      btn.addEventListener('click', () => startBuild(i));
+      btn.addEventListener('click', () => { startBuild(i); showTab('code'); });
       const ready = document.createElement('button');
       ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = 'gotowe';
       ready.title = 'Wczytaj gotowe klocki (np. do pokazu)';
-      ready.addEventListener('click', () => loadExample(i));
+      ready.addEventListener('click', () => { loadExample(i); showTab('code'); });
       li.append(btn, ready); ol.appendChild(li);
     });
     $('taskBox').hidden = true;
     if (loadFirst) startBuild(0, true);
   }
-  PyApp.on('lesson', (l, opts) => showLesson(l, !opts.keepBlocks));
+  PyApp.on('lesson', (l, opts) => { showLesson(l, !opts.keepBlocks); showTab('lesson'); });
   $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
 
   function loadExample(i, silent) {
@@ -391,7 +391,7 @@
     $('coach').classList.toggle('done', finished);
     if (finished) {
       const next = PyApp.lesson().examples[coach.exIndex + 1];
-      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania z lewej strony.</p>' +
+      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania w zakładce <b>Lekcja</b>.</p>' +
         '<div class="coach-actions"><button type="button" class="btn small" id="coachWrite">✍️ Napisz to samo w Pythonie</button>' +
         (next ? `<button type="button" class="btn small accent" id="coachNext">Zbuduj następny: ${esc(next.title)}</button>` : '') + '</div>';
       $('taskBox').hidden = false;
@@ -514,9 +514,10 @@
 
   // ---------- Zakładki panelu ----------
   function showTab(name) {
+    if (!document.querySelector(`#view-blocks .tab[data-tab="${name}"]`)) name = 'lesson';
     document.querySelectorAll('#view-blocks .tab').forEach((t) => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
     document.querySelectorAll('#view-blocks .panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + name));
-    $('codeTools').style.visibility = name === 'code' ? 'visible' : 'hidden';
+    $('codeTools').hidden = name !== 'code';
     if (name === 'flow') renderFlow();
   }
   document.querySelectorAll('#view-blocks .tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));

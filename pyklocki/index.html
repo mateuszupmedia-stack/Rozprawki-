@@ -62,27 +62,58 @@
 
   <!-- ==================== KLOCKI ==================== -->
   <main class="view layout" id="view-blocks" hidden>
-    <aside class="lesson" id="lessonPanel" aria-labelledby="lessonTitle">
-      <div class="lesson-head">
-        <span class="lesson-nr" id="lessonNr">9</span>
-        <div>
-          <p class="lesson-group" id="lessonGroup"></p>
-          <h1 id="lessonTitle">Temat</h1>
-        </div>
+    <section class="side" id="lessonPanel" aria-label="Lekcja, kod i schemat">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-tab="lesson" aria-selected="true">Lekcja</button>
+        <button type="button" role="tab" class="tab" data-tab="code" aria-selected="false" title="Kod w Pythonie z wyjaśnieniem każdej linijki">Kod</button>
+        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false" title="Opis słowny algorytmu">Kroki</button>
+        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false" title="Schemat blokowy">Schemat</button>
+        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false" title="Tabela wartości zmiennych">Śledzenie</button>
       </div>
-      <p class="lesson-goal" id="lessonGoal"></p>
-      <details class="theory" open>
-        <summary>Co warto wiedzieć</summary>
-        <ul id="lessonTheory"></ul>
-      </details>
-      <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
-      <ol class="examples" id="examplesList"></ol>
-      <section class="task" id="taskBox" hidden aria-live="polite">
-        <h3>Spróbuj samodzielnie</h3>
-        <p id="taskText"></p>
-      </section>
-      <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
-    </aside>
+      <div class="tab-tools" id="codeTools" hidden>
+        <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
+        <label class="switch"><input type="checkbox" id="toggleTips" checked> słowniczek</label>
+        <button type="button" class="btn small ghost" id="btnCopy">Kopiuj kod</button>
+      </div>
+      <div class="panel active lesson" id="panel-lesson" role="tabpanel" aria-labelledby="lessonTitle">
+        <div class="lesson-head">
+          <span class="lesson-nr" id="lessonNr">9</span>
+          <div>
+            <p class="lesson-group" id="lessonGroup"></p>
+            <h1 id="lessonTitle">Temat</h1>
+          </div>
+        </div>
+        <p class="lesson-goal" id="lessonGoal"></p>
+        <details class="theory" open>
+          <summary>Co warto wiedzieć</summary>
+          <ul id="lessonTheory"></ul>
+        </details>
+        <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
+        <ol class="examples" id="examplesList"></ol>
+        <section class="task" id="taskBox" hidden aria-live="polite">
+          <h3>Spróbuj samodzielnie</h3>
+          <p id="taskText"></p>
+        </section>
+        <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
+      </div>
+      <div class="panel" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
+      <div class="panel" id="panel-steps" role="tabpanel">
+        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
+        <ol class="steps" id="stepsList"></ol>
+      </div>
+      <div class="panel" id="panel-flow" role="tabpanel">
+        <div class="flow-legend">
+          <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
+          <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
+        </div>
+        <div id="flowchart"></div>
+      </div>
+      <div class="panel" id="panel-trace" role="tabpanel">
+        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> nad terminalem (po prawej) – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
+        <div id="blocksTrace"></div>
+      </div>
+
+    </section>
 
     <section class="workspace-wrap" aria-label="Obszar klocków">
       <div class="ws-toolbar">
@@ -107,36 +138,8 @@
       </div>
     </section>
 
-    <section class="right" aria-label="Kod i wynik">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" class="tab active" data-tab="code" aria-selected="true">Kod + wyjaśnienia</button>
-        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false">Lista kroków</button>
-        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false">Schemat</button>
-        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false">Śledzenie</button>
-      </div>
-      <div class="tab-tools" id="codeTools">
-        <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
-        <label class="switch"><input type="checkbox" id="toggleTips" checked> słowniczek</label>
-        <button type="button" class="btn small ghost" id="btnCopy">Kopiuj kod</button>
-      </div>
-      <div class="panel active" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
-      <div class="panel" id="panel-steps" role="tabpanel">
-        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
-        <ol class="steps" id="stepsList"></ol>
-      </div>
-      <div class="panel" id="panel-flow" role="tabpanel">
-        <div class="flow-legend">
-          <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
-          <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
-        </div>
-        <div id="flowchart"></div>
-      </div>
-      <div class="panel" id="panel-trace" role="tabpanel">
-        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> pod spodem – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
-        <div id="blocksTrace"></div>
-      </div>
-
-      <div class="console">
+    <section class="right console-col" aria-label="Terminal">
+      <div class="console full">
         <div class="console-bar">
           <strong>Konsola</strong>
           <div>

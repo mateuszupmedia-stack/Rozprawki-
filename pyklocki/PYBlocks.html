@@ -982,6 +982,30 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
   .pt-code.has-notes td.note { min-width: 140px; }
 }
 
+/* =========================================================
+   KLOCKI: [Lekcja | Kod | Kroki | Schemat | Śledzenie] · plansza · terminal
+   ========================================================= */
+#view-blocks.layout { grid-template-columns: minmax(330px, 28vw) minmax(380px, 1fr) minmax(300px, 25vw); }
+#view-blocks .side { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); border-right: 1px solid var(--hair); }
+#view-blocks .side .tabs { flex: none; overflow-x: auto; scrollbar-width: none; }
+#view-blocks .side .tab { white-space: nowrap; flex: 1 1 auto; }
+#view-blocks .side .tab-tools { flex: none; }
+#view-blocks .side .panel { flex: 1 1 auto; }
+#view-blocks .panel.lesson { border: 0; padding: 16px; }
+#view-blocks .console-col { border-left: 1px solid var(--hair); }
+#view-blocks .console.full { flex: 1 1 auto; min-height: 0; border-top: 0; }
+#view-blocks .console.full .console-bar { flex-wrap: wrap; row-gap: 6px; }
+#view-blocks .console.full .console-bar > div { flex-wrap: wrap; }
+@media (max-width: 1280px) {
+  #view-blocks.layout { grid-template-columns: minmax(300px, 30vw) minmax(340px, 1fr) minmax(260px, 26vw); }
+}
+@media (max-width: 960px) {
+  #view-blocks .side { max-height: none; border-right: 0; border-bottom: 1px solid var(--hair); }
+  #view-blocks .side .panel { max-height: 55vh; }
+  #view-blocks .console-col { min-height: 50vh; border-left: 0; }
+  #view-blocks .console.full { min-height: 45vh; }
+}
+
 </style>
 </head>
 <body>
@@ -1038,27 +1062,58 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 
   <!-- ==================== KLOCKI ==================== -->
   <main class="view layout" id="view-blocks" hidden>
-    <aside class="lesson" id="lessonPanel" aria-labelledby="lessonTitle">
-      <div class="lesson-head">
-        <span class="lesson-nr" id="lessonNr">9</span>
-        <div>
-          <p class="lesson-group" id="lessonGroup"></p>
-          <h1 id="lessonTitle">Temat</h1>
-        </div>
+    <section class="side" id="lessonPanel" aria-label="Lekcja, kod i schemat">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" data-tab="lesson" aria-selected="true">Lekcja</button>
+        <button type="button" role="tab" class="tab" data-tab="code" aria-selected="false" title="Kod w Pythonie z wyjaśnieniem każdej linijki">Kod</button>
+        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false" title="Opis słowny algorytmu">Kroki</button>
+        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false" title="Schemat blokowy">Schemat</button>
+        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false" title="Tabela wartości zmiennych">Śledzenie</button>
       </div>
-      <p class="lesson-goal" id="lessonGoal"></p>
-      <details class="theory" open>
-        <summary>Co warto wiedzieć</summary>
-        <ul id="lessonTheory"></ul>
-      </details>
-      <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
-      <ol class="examples" id="examplesList"></ol>
-      <section class="task" id="taskBox" hidden aria-live="polite">
-        <h3>Spróbuj samodzielnie</h3>
-        <p id="taskText"></p>
-      </section>
-      <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
-    </aside>
+      <div class="tab-tools" id="codeTools" hidden>
+        <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
+        <label class="switch"><input type="checkbox" id="toggleTips" checked> słowniczek</label>
+        <button type="button" class="btn small ghost" id="btnCopy">Kopiuj kod</button>
+      </div>
+      <div class="panel active lesson" id="panel-lesson" role="tabpanel" aria-labelledby="lessonTitle">
+        <div class="lesson-head">
+          <span class="lesson-nr" id="lessonNr">9</span>
+          <div>
+            <p class="lesson-group" id="lessonGroup"></p>
+            <h1 id="lessonTitle">Temat</h1>
+          </div>
+        </div>
+        <p class="lesson-goal" id="lessonGoal"></p>
+        <details class="theory" open>
+          <summary>Co warto wiedzieć</summary>
+          <ul id="lessonTheory"></ul>
+        </details>
+        <h2 class="ex-heading">Przykłady <small>kliknij, aby zbudować krok po kroku</small></h2>
+        <ol class="examples" id="examplesList"></ol>
+        <section class="task" id="taskBox" hidden aria-live="polite">
+          <h3>Spróbuj samodzielnie</h3>
+          <p id="taskText"></p>
+        </section>
+        <button type="button" class="btn wide" id="btnGoExercises">✅ Przejdź do ćwiczeń z tego tematu</button>
+      </div>
+      <div class="panel" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
+      <div class="panel" id="panel-steps" role="tabpanel">
+        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
+        <ol class="steps" id="stepsList"></ol>
+      </div>
+      <div class="panel" id="panel-flow" role="tabpanel">
+        <div class="flow-legend">
+          <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
+          <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
+        </div>
+        <div id="flowchart"></div>
+      </div>
+      <div class="panel" id="panel-trace" role="tabpanel">
+        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> nad terminalem (po prawej) – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
+        <div id="blocksTrace"></div>
+      </div>
+
+    </section>
 
     <section class="workspace-wrap" aria-label="Obszar klocków">
       <div class="ws-toolbar">
@@ -1083,36 +1138,8 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
       </div>
     </section>
 
-    <section class="right" aria-label="Kod i wynik">
-      <div class="tabs" role="tablist">
-        <button type="button" role="tab" class="tab active" data-tab="code" aria-selected="true">Kod + wyjaśnienia</button>
-        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false">Lista kroków</button>
-        <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false">Schemat</button>
-        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false">Śledzenie</button>
-      </div>
-      <div class="tab-tools" id="codeTools">
-        <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
-        <label class="switch"><input type="checkbox" id="toggleTips" checked> słowniczek</label>
-        <button type="button" class="btn small ghost" id="btnCopy">Kopiuj kod</button>
-      </div>
-      <div class="panel active" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
-      <div class="panel" id="panel-steps" role="tabpanel">
-        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
-        <ol class="steps" id="stepsList"></ol>
-      </div>
-      <div class="panel" id="panel-flow" role="tabpanel">
-        <div class="flow-legend">
-          <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
-          <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
-        </div>
-        <div id="flowchart"></div>
-      </div>
-      <div class="panel" id="panel-trace" role="tabpanel">
-        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> pod spodem – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
-        <div id="blocksTrace"></div>
-      </div>
-
-      <div class="console">
+    <section class="right console-col" aria-label="Terminal">
+      <div class="console full">
         <div class="console-bar">
           <strong>Konsola</strong>
           <div>
@@ -6714,6 +6741,7 @@ window.PyTeacherGuide = [
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Budowanie i pisanie z instrukcją', 'Klocki: kliknięcie przykładu daje pustą planszę i kartę z instrukcją – jaki klocek, z której kategorii i gdzie go podłączyć. Krok zalicza się sam, gdy klocek pasuje; „Prawie!” pokazuje różnicę. Mały przycisk „gotowe” wczytuje cały program (do pokazu). Edytor: „✍️ Pisz krok po kroku” – uczeń pisze sam linijka po linijce; pomoc stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – uczeń zbuduje go według instrukcji (do pokazu na rzutniku użyj przycisku „gotowe”). Przy rzutniku włącz „Duży tekst” (przycisk A+).'],
+  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria i przykłady), Kod (Python z wyjaśnieniami), Kroki, Schemat i Śledzenie. Środek to plansza, prawa kolumna to terminal z przyciskami Uruchom / Krok po kroku / Stop. Po kliknięciu przykładu otwiera się zakładka Kod – widać, jak z klocków powstaje Python.'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
   ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „Śledź krok po kroku” pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
   ['Ćwiczenia', 'Zakładka Ćwiczenia ma zadania sprawdzane automatycznie. Postęp zapisuje się w przeglądarce ucznia. Rozwiązanie uczeń zobaczy dopiero po 3 nieudanych próbach.'],
@@ -8002,17 +8030,17 @@ window.PyPaths = {
       btn.type = 'button'; btn.className = 'example';
       btn.title = 'Zbuduj ten program sam – krok po kroku, z instrukcjami';
       btn.innerHTML = `<span class="ex-title">${esc(ex.title)}</span><span class="ex-desc">${esc(ex.desc)}</span>`;
-      btn.addEventListener('click', () => startBuild(i));
+      btn.addEventListener('click', () => { startBuild(i); showTab('code'); });
       const ready = document.createElement('button');
       ready.type = 'button'; ready.className = 'ex-ready'; ready.textContent = 'gotowe';
       ready.title = 'Wczytaj gotowe klocki (np. do pokazu)';
-      ready.addEventListener('click', () => loadExample(i));
+      ready.addEventListener('click', () => { loadExample(i); showTab('code'); });
       li.append(btn, ready); ol.appendChild(li);
     });
     $('taskBox').hidden = true;
     if (loadFirst) startBuild(0, true);
   }
-  PyApp.on('lesson', (l, opts) => showLesson(l, !opts.keepBlocks));
+  PyApp.on('lesson', (l, opts) => { showLesson(l, !opts.keepBlocks); showTab('lesson'); });
   $('btnGoExercises').addEventListener('click', () => PyApp.showView('exercises'));
 
   function loadExample(i, silent) {
@@ -8121,7 +8149,7 @@ window.PyPaths = {
     $('coach').classList.toggle('done', finished);
     if (finished) {
       const next = PyApp.lesson().examples[coach.exIndex + 1];
-      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania z lewej strony.</p>' +
+      $('coachBody').innerHTML = '<p class="coach-text"><b>🎉 Program zbudowany!</b> Kliknij <b>▶ Uruchom</b> pod kodem i sprawdź, co robi. Potem spróbuj zadania w zakładce <b>Lekcja</b>.</p>' +
         '<div class="coach-actions"><button type="button" class="btn small" id="coachWrite">✍️ Napisz to samo w Pythonie</button>' +
         (next ? `<button type="button" class="btn small accent" id="coachNext">Zbuduj następny: ${esc(next.title)}</button>` : '') + '</div>';
       $('taskBox').hidden = false;
@@ -8244,9 +8272,10 @@ window.PyPaths = {
 
   // ---------- Zakładki panelu ----------
   function showTab(name) {
+    if (!document.querySelector(`#view-blocks .tab[data-tab="${name}"]`)) name = 'lesson';
     document.querySelectorAll('#view-blocks .tab').forEach((t) => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
     document.querySelectorAll('#view-blocks .panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + name));
-    $('codeTools').style.visibility = name === 'code' ? 'visible' : 'hidden';
+    $('codeTools').hidden = name !== 'code';
     if (name === 'flow') renderFlow();
   }
   document.querySelectorAll('#view-blocks .tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));

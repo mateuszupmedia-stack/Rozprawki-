@@ -972,3 +972,27 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 @media (max-width: 760px) {
   .pt-code.has-notes td.note { min-width: 140px; }
 }
+
+/* =========================================================
+   KLOCKI: [Lekcja | Kod | Kroki | Schemat | Śledzenie] · plansza · terminal
+   ========================================================= */
+#view-blocks.layout { grid-template-columns: minmax(330px, 28vw) minmax(380px, 1fr) minmax(300px, 25vw); }
+#view-blocks .side { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface); border-right: 1px solid var(--hair); }
+#view-blocks .side .tabs { flex: none; overflow-x: auto; scrollbar-width: none; }
+#view-blocks .side .tab { white-space: nowrap; flex: 1 1 auto; }
+#view-blocks .side .tab-tools { flex: none; }
+#view-blocks .side .panel { flex: 1 1 auto; }
+#view-blocks .panel.lesson { border: 0; padding: 16px; }
+#view-blocks .console-col { border-left: 1px solid var(--hair); }
+#view-blocks .console.full { flex: 1 1 auto; min-height: 0; border-top: 0; }
+#view-blocks .console.full .console-bar { flex-wrap: wrap; row-gap: 6px; }
+#view-blocks .console.full .console-bar > div { flex-wrap: wrap; }
+@media (max-width: 1280px) {
+  #view-blocks.layout { grid-template-columns: minmax(300px, 30vw) minmax(340px, 1fr) minmax(260px, 26vw); }
+}
+@media (max-width: 960px) {
+  #view-blocks .side { max-height: none; border-right: 0; border-bottom: 1px solid var(--hair); }
+  #view-blocks .side .panel { max-height: 55vh; }
+  #view-blocks .console-col { min-height: 50vh; border-left: 0; }
+  #view-blocks .console.full { min-height: 45vh; }
+}
