@@ -91,13 +91,13 @@
       goal: 'Algorytm to przepis: skończony ciąg kroków prowadzący do rozwiązania problemu. Ten sam algorytm można zapisać słownie, jako listę kroków, schematem blokowym albo w języku programowania.',
       theory: [
         '<b>Opis słowny</b> – zwykłe zdania, np. „Pobierz dwie liczby, dodaj je i podziel przez 2”.',
-        '<b>Lista kroków</b> – ponumerowane, krótkie polecenia wykonywane po kolei. Zobacz zakładkę <i>Lista kroków</i>.',
+        '<b>Lista kroków</b> – ponumerowane, krótkie polecenia wykonywane po kolei. Zobacz zakładkę <i>Kod</i> – przy każdej linijce jest jej opis słowny.',
         '<b>Schemat blokowy</b> – rysunek z figur: owal (start/stop), równoległobok (wczytaj/wypisz), prostokąt (oblicz), romb (warunek). Zobacz zakładkę <i>Schemat</i>.',
-        '<b>Program</b> – zapis zrozumiały dla komputera. Klocki po lewej to właśnie program w Pythonie.'
+        '<b>Program</b> – zapis zrozumiały dla komputera. Klocki na planszy to właśnie program w Pythonie.'
       ],
       examples: [
         {
-          title: 'Średnia dwóch liczb', desc: 'Klasyczny algorytm liniowy: wczytaj → oblicz → wypisz. Porównaj trzy zakładki po prawej: kod, listę kroków i schemat.',
+          title: 'Średnia dwóch liczb', desc: 'Klasyczny algorytm liniowy: wczytaj → oblicz → wypisz. Porównaj zakładki po lewej: Kod (z opisem każdej linijki) i Schemat.',
           task: 'Zmień program tak, aby liczył średnią TRZECH liczb. Jak zmieni się schemat blokowy?',
           blocks: P([set('a', inpInt('Podaj pierwszą liczbę: ')), set('b', inpInt('Podaj drugą liczbę: ')), set('srednia', ar(ar(v('a'), '+', v('b')), '/', n(2))), print2(t('Średnia wynosi:'), v('srednia'))])
         },

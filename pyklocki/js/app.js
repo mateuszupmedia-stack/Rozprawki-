@@ -278,7 +278,7 @@
   // Wielkość widoku (− 75% +): szeroki monitor domyślnie 75%, mniejsze ekrany łagodniej.
   // Plansza Blockly ma własną skalę – zoom CSS na niej psułby przeciąganie klocków.
   const ZOOMS = [0.5, 0.6, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-  const defaultZoom = () => { const w = window.innerWidth; return w >= 1700 ? 0.75 : w >= 1440 ? 0.8 : w >= 1200 ? 0.9 : 1; };
+  const defaultZoom = () => 1; // domyślnie 100%
   let zoomSaved = null;
   try { zoomSaved = parseFloat(localStorage.getItem('pyklocki.zoom')) || null; } catch (e) { /* brak dostępu */ }
   let zoom = zoomSaved || defaultZoom();
@@ -351,7 +351,7 @@
     setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = false;
     consoleApi.clear();
-    $('blocksTrace').innerHTML = '';
+    hideTrace();
     update();
   }
 
@@ -415,7 +415,7 @@
     coach = { exIndex: i, steps, done: 0, finished: false };
     setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = true;
-    consoleApi.clear(); $('blocksTrace').innerHTML = '';
+    consoleApi.clear(); hideTrace();
     $('coach').hidden = false; $('coachEmpty').hidden = true;
     $('coachTitle').textContent = ex.title;
     coachRender(0, null);
@@ -496,15 +496,6 @@
     }).join('');
   }
 
-  function renderSteps(a) {
-    const ol = $('stepsList');
-    const items = a.lines.filter((l) => !l.blank && !/^\s*#/.test(l.code));
-    if (!items.length) { ol.innerHTML = '<li class="empty">Brak kroków – ułóż program z klocków.</li>'; return; }
-    ol.innerHTML = items.map((l) => {
-      const lvl = Math.floor(l.code.match(/^\s*/)[0].length / 4);
-      return `<li style="margin-left:${lvl * 1.4}rem" data-id="${l.blockId || ''}"><span class="step-text">${esc(l.explain || l.code.trim())}</span><code>${esc(l.code.trim())}</code></li>`;
-    }).join('');
-  }
 
   // ---------- Schemat blokowy ----------
   const flowSeq = (nodes) => nodes.map((nd) => `<div class="fc-step">${flowNode(nd)}</div>`).join('');
@@ -535,7 +526,7 @@
     timer = setTimeout(() => {
       try {
         lastAnalysis = PyBlocks.analyze(ws);
-        renderCode(lastAnalysis); renderSteps(lastAnalysis);
+        renderCode(lastAnalysis);
         if (coach) coachCheck(lastAnalysis);
         if ($('panel-flow').classList.contains('active')) renderFlow();
         markSelected();
@@ -567,7 +558,7 @@
       b.select(); ws.centerOnBlock(b.id);
     });
   }
-  bindRowEvents($('codeLines')); bindRowEvents($('stepsList'));
+  bindRowEvents($('codeLines'));
 
   // ---------- Zakładki panelu ----------
   function showTab(name) {
@@ -600,7 +591,7 @@
     if (!r) return;
     if (!r.ok && r.errorLine) markErrorLine(r.errorLine);
     if (trace) {
-      showTab('trace');
+      $('blocksTraceBox').hidden = false;
       PyTrace.render($('blocksTrace'), r.steps, lastAnalysis.code.split('\n'), (line) => {
         const row = lastAnalysis.lines[line - 1];
         document.querySelectorAll('#codeLines .row').forEach((el) => el.classList.toggle('selected', +el.dataset.line === line));
@@ -608,7 +599,10 @@
       }, r.ok ? null : r.error);
     }
   }
-  $('btnRun').addEventListener('click', () => runBlocks(false));
+  // Śledzenie pokazuje się pod wynikiem w terminalu (bez osobnej zakładki)
+  function hideTrace() { $('blocksTrace').innerHTML = ''; $('blocksTraceBox').hidden = true; }
+  $('btnTraceClose').addEventListener('click', hideTrace);
+  $('btnRun').addEventListener('click', () => { hideTrace(); runBlocks(false); });
   $('btnTrace').addEventListener('click', () => runBlocks(true));
   $('btnStop').addEventListener('click', () => consoleApi.stop());
   $('btnClear').addEventListener('click', () => consoleApi.clear());

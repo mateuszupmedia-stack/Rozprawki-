@@ -70,9 +70,7 @@
         <button type="button" role="tab" class="tab active" data-tab="lesson" aria-selected="true">Lekcja</button>
         <button type="button" role="tab" class="tab" data-tab="guide" aria-selected="false" title="Instrukcja budowania krok po kroku">Instrukcja</button>
         <button type="button" role="tab" class="tab" data-tab="code" aria-selected="false" title="Kod w Pythonie z wyjaśnieniem każdej linijki">Kod</button>
-        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false" title="Opis słowny algorytmu">Kroki</button>
         <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false" title="Schemat blokowy">Schemat</button>
-        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false" title="Tabela wartości zmiennych">Śledzenie</button>
       </div>
       <div class="tab-tools" id="codeTools" hidden>
         <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
@@ -112,20 +110,12 @@
         </section>
       </div>
       <div class="panel" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
-      <div class="panel" id="panel-steps" role="tabpanel">
-        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
-        <ol class="steps" id="stepsList"></ol>
-      </div>
       <div class="panel" id="panel-flow" role="tabpanel">
         <div class="flow-legend">
           <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
           <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
         </div>
         <div id="flowchart"></div>
-      </div>
-      <div class="panel" id="panel-trace" role="tabpanel">
-        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> nad terminalem (po prawej) – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
-        <div id="blocksTrace"></div>
       </div>
 
     </section>
@@ -156,6 +146,10 @@
           </div>
         </div>
         <pre class="console-out" id="consoleOut" aria-live="polite" tabindex="0"></pre>
+        <div class="blocks-trace" id="blocksTraceBox" hidden>
+          <div class="trace-head"><strong>🔍 Krok po kroku</strong><span>Kliknij wiersz, aby zobaczyć klocek.</span><button type="button" class="btn small ghost" id="btnTraceClose" aria-label="Zamknij śledzenie">✕</button></div>
+          <div id="blocksTrace"></div>
+        </div>
       </div>
     </section>
   </main>

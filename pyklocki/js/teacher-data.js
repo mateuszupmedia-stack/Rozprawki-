@@ -28,7 +28,7 @@ window.PyTeacher = {
     ]
   },
   11: {
-    plan: ['5 min – zmienna jako pudełko z etykietą (rysunek na tablicy).', '10 min – przykład „Zmienna się zmienia” + zakładka Śledzenie zmiennych.', '10 min – input() i int(): przykład „Za 5 lat” – celowo usuń int() i pokaż błąd.', '15 min – ćwiczenia: przewidywanie (a = b), popraw błąd, kwadrat.', '5 min – zasady nazywania zmiennych.'],
+    plan: ['5 min – zmienna jako pudełko z etykietą (rysunek na tablicy).', '10 min – przykład „Zmienna się zmienia” + przycisk 🔍 Krok po kroku (tabela zmiennych).', '10 min – input() i int(): przykład „Za 5 lat” – celowo usuń int() i pokaż błąd.', '15 min – ćwiczenia: przewidywanie (a = b), popraw błąd, kwadrat.', '5 min – zasady nazywania zmiennych.'],
     errors: ['Brak int() przy input() → TypeError przy dodawaniu.', 'Nazwy ze spacją lub polskimi literami: liczba uczniow, wynik_końcowy (polskie litery działają, ale w szkole lepiej ich unikać).', 'Mylenie = (przypisanie) z == (porównanie).', 'Używanie zmiennej przed jej utworzeniem → NameError.', 'Nazwa zmiennej w cudzysłowie: print("imie") wypisze słowo imie.'],
     questions: [['Co znaczy x = x + 1?', 'Weź obecną wartość x, dodaj 1 i zapisz z powrotem w x.'], ['Dlaczego "5" + 3 daje błąd?', '"5" to tekst – Python nie dodaje tekstu i liczby.'], ['Po co zmienna pomocnicza przy zamianie?', 'Żeby nie stracić wartości, którą nadpisujemy.']],
     tasks: [
@@ -53,7 +53,7 @@ window.PyTeacher = {
     ]
   },
   13: {
-    plan: ['5 min – po co pętle: „wypisz 100 razy” bez pętli vs z pętlą.', '10 min – range(5), range(1, 11), range(0, 20, 5) – uczniowie zgadują wartości, potem sprawdzamy.', '10 min – akumulator (suma 1..n) w zakładce Śledzenie zmiennych.', '15 min – ćwiczenia: ile obrotów, popraw zakres, tabliczka.', '5 min – choinka z gwiazdek jako zabawa na koniec.'],
+    plan: ['5 min – po co pętle: „wypisz 100 razy” bez pętli vs z pętlą.', '10 min – range(5), range(1, 11), range(0, 20, 5) – uczniowie zgadują wartości, potem sprawdzamy.', '10 min – akumulator (suma 1..n) z przyciskiem 🔍 Krok po kroku.', '15 min – ćwiczenia: ile obrotów, popraw zakres, tabliczka.', '5 min – choinka z gwiazdek jako zabawa na koniec.'],
     errors: ['Off-by-one: range(1, 10) zamiast range(1, 11).', 'Inicjalizacja akumulatora wewnątrz pętli (suma = 0 w środku).', 'print wyniku wewnątrz pętli zamiast po niej (wcięcie!).', 'Silnia z wynikiem startowym 0 zamiast 1.'],
     questions: [['Jakie liczby daje range(3, 8)?', '3, 4, 5, 6, 7.'], ['Dlaczego suma = 0 jest przed pętlą?', 'Bo w pętli tylko dokładamy – zerowanie w środku kasowałoby wynik.'], ['Co zrobi range(10, 0, -2)?', '10, 8, 6, 4, 2.']],
     tasks: [
@@ -66,7 +66,7 @@ window.PyTeacher = {
     ]
   },
   14: {
-    plan: ['5 min – funkcje, które już znają: print, input, len – „gotowe polecenia”.', '10 min – def bez parametrów: definicja ≠ wywołanie (Śledzenie pokazuje skok do funkcji).', '10 min – parametry i return: pole prostokąta.', '15 min – ćwiczenia: przewidywanie, popraw błąd, czy_parzysta.', '5 min – podsumowanie: kiedy warto pisać funkcje.'],
+    plan: ['5 min – funkcje, które już znają: print, input, len – „gotowe polecenia”.', '10 min – def bez parametrów: definicja ≠ wywołanie (🔍 Krok po kroku pokazuje skok do funkcji).', '10 min – parametry i return: pole prostokąta.', '15 min – ćwiczenia: przewidywanie, popraw błąd, czy_parzysta.', '5 min – podsumowanie: kiedy warto pisać funkcje.'],
     errors: ['Wywołanie funkcji przed jej definicją → NameError.', 'Brak return – funkcja zwraca None.', 'print zamiast return (wynik nie da się użyć dalej).', 'Brak nawiasów przy wywołaniu: przywitanie zamiast przywitanie().', 'Mylenie parametru (w definicji) z argumentem (przy wywołaniu).'],
     questions: [['Czym różni się print od return?', 'print pokazuje na ekranie, return oddaje wartość do dalszego użycia.'], ['Co się stanie po return?', 'Funkcja natychmiast się kończy.'], ['Ile razy wykona się kod funkcji, jeśli ją zdefiniujemy, ale nie wywołamy?', 'Ani razu.']],
     tasks: [
@@ -103,7 +103,7 @@ window.PyTeacher = {
     ]
   },
   17: {
-    plan: ['5 min – NWD „ręcznie” dla 12 i 18 (wypisanie dzielników).', '10 min – wersja z odejmowaniem – śledzenie na tablicy, potem w zakładce Śledzenie.', '10 min – wersja z resztą: porównanie liczby kroków.', '15 min – ćwiczenia: przewidywanie, luki, popraw warunek, NWW.', '5 min – zastosowanie: skracanie ułamków.'],
+    plan: ['5 min – NWD „ręcznie” dla 12 i 18 (wypisanie dzielników).', '10 min – wersja z odejmowaniem – śledzenie na tablicy, potem przyciskiem 🔍 Krok po kroku.', '10 min – wersja z resztą: porównanie liczby kroków.', '15 min – ćwiczenia: przewidywanie, luki, popraw warunek, NWW.', '5 min – zastosowanie: skracanie ułamków.'],
     errors: ['while a == b zamiast while a != b.', 'Zła kolejność przypisań: a = b; b = a % b (reszta liczona z już zmienionego a).', 'Liczenie NWW na zmiennych zniszczonych przez algorytm NWD.', 'Wersja z odejmowaniem dla liczby 0 – pętla nieskończona.'],
     questions: [['Dlaczego wersja z resztą jest szybsza?', 'Jedna operacja % zastępuje wiele odejmowań.'], ['Jak policzyć NWW znając NWD?', 'NWW = a · b / NWD(a, b).'], ['Ile wynosi NWD(17, 5)?', '1 – liczby względnie pierwsze.']],
     tasks: [
@@ -126,7 +126,7 @@ window.PyTeacher = {
     ]
   },
   19: {
-    plan: ['5 min – szukanie książki na nieuporządkowanej półce.', '10 min – wyszukiwanie liniowe z flagą i break (Śledzenie: gdzie pętla się zatrzymuje).', '10 min – liczenie wystąpień, maksimum.', '15 min – ćwiczenia: najgorszy przypadek, luki, popraw maksimum.', '5 min – porównanie z operatorem in.'],
+    plan: ['5 min – szukanie książki na nieuporządkowanej półce.', '10 min – wyszukiwanie liniowe z flagą i break (🔍 Krok po kroku: gdzie pętla się zatrzymuje).', '10 min – liczenie wystąpień, maksimum.', '15 min – ćwiczenia: najgorszy przypadek, luki, popraw maksimum.', '5 min – porównanie z operatorem in.'],
     errors: ['Wypisywanie „nie znaleziono” w każdym obrocie pętli (else przy if w pętli).', 'Inicjalizacja maks = 0 (błąd dla liczb ujemnych).', 'Zapominanie o break – dalsze, niepotrzebne porównania (lub zapamiętanie ostatniego wystąpienia zamiast pierwszego).'],
     questions: [['Ile porównań w najlepszym przypadku?', 'Jedno – element jest pierwszy.'], ['Po co wartość -1?', 'Oznacza „nie znaleziono” – nie ma takiego indeksu.'], ['Od czego zacząć maks?', 'Od pierwszego elementu listy.']],
     tasks: [
@@ -138,7 +138,7 @@ window.PyTeacher = {
     ]
   },
   20: {
-    plan: ['5 min – gra „zgadnij liczbę”: nauczyciel myśli, klasa zgaduje połowieniem.', '10 min – przykład „Komputer zgaduje” – uczniowie grają.', '10 min – wersja na liście, krok po kroku (Śledzenie: lewy, prawy, srodek).', '15 min – ćwiczenia + „wyścig” liniowe vs binarne.', '5 min – wniosek: porządek w danych bardzo przyspiesza wyszukiwanie.'],
+    plan: ['5 min – gra „zgadnij liczbę”: nauczyciel myśli, klasa zgaduje połowieniem.', '10 min – przykład „Komputer zgaduje” – uczniowie grają.', '10 min – wersja na liście, krok po kroku (🔍 Krok po kroku: lewy, prawy, srodek).', '15 min – ćwiczenia + „wyścig” liniowe vs binarne.', '5 min – wniosek: porządek w danych bardzo przyspiesza wyszukiwanie.'],
     errors: ['/ zamiast // przy liczeniu środka.', 'lewy = srodek zamiast srodek + 1 → pętla nieskończona.', 'Warunek while lewy < prawy zamiast <= (pominięcie ostatniego elementu).', 'Użycie na nieposortowanej liście.'],
     questions: [['Ile kroków dla miliona elementów?', 'Około 20 (2²⁰ ≈ milion).'], ['Dlaczego srodek + 1, a nie srodek?', 'Środek już sprawdziliśmy – nie ma sensu go powtarzać (i grozi to pętlą nieskończoną).'], ['Czy można szukać binarnie w [5, 1, 9, 3]?', 'Nie – lista musi być posortowana.']],
     tasks: [
@@ -179,14 +179,14 @@ window.PyTeacherGuide = [
   ['Powtórki ↺ i żółw 🐢', 'Rozgrzewka w trybie Lekcja zawiera pytania ↺ z tematów sprzed 1, 3 i 6 lekcji – błąd w powtórce to sygnał, że temat warto krótko przypomnieć. Programy z import turtle rysują w okienku w prawym dolnym rogu (⤢ powiększa – dobre na rzutnik).'],
   ['Gotowe rozwiązania – PIN', 'Przyciski „🔒 gotowe” w Klockach, „Pokaż gotowe klocki” w karcie instrukcji i „Gotowy kod” w Edytorze wymagają PIN-u nauczyciela. Po wpisaniu PIN-u przez 10 minut działają bez pytania (np. do pokazu na rzutniku).'],
   ['Automatyczne czyszczenie po 1 h', 'Godzinę po uruchomieniu aplikacji na komputerze ucznia pojawia się pasek z odliczaniem 60 s – potem rozwiązania są czyszczone dla następnego ucznia. Uczeń może kliknąć „Pracuję dalej” (np. na lekcji dwugodzinnej). Jeśli aplikację otworzy się po ponad godzinie, startuje czysta. Komputer w trybie ?nauczyciel nie jest czyszczony.'],
-  ['Wielkość widoku', 'Na środku górnego paska: − 75% +. Na dużych monitorach domyślnie 75%, na mniejszych łagodniej. Kliknięcie procentów przywraca wielkość domyślną. Do rzutnika użyj +.'],
+  ['Wielkość widoku', 'Na środku górnego paska: − 100% +. Domyślnie 100%. Kliknięcie procentów przywraca wielkość domyślną. Do rzutnika użyj +.'],
   ['Wybór klasy', 'Na górnym pasku pole „Klasa” (albo 🏫): SP kl. 8, LO kl. II, LO kl. III. Tematy, ćwiczenia i ścieżki dopasowują się do klasy. Na komputerach w pracowni wybierz klasę raz na początku lekcji – wybór się zapamiętuje.'],
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Budowanie i pisanie z instrukcją', 'Klocki: kliknięcie przykładu daje pustą planszę i kartę z instrukcją – jaki klocek, z której kategorii i gdzie go podłączyć. Krok zalicza się sam, gdy klocek pasuje; „Prawie!” pokazuje różnicę. Mały przycisk „gotowe” wczytuje cały program (do pokazu). Edytor: „✍️ Pisz krok po kroku” – uczeń pisze sam linijka po linijce; pomoc stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – uczeń zbuduje go według instrukcji (do pokazu na rzutniku użyj przycisku „gotowe”). Przy rzutniku powiększ widok przyciskiem + na środku górnego paska.'],
-  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod, Kroki, Schemat i Śledzenie. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal.'],
+  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod i Schemat. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal; przycisk „🔍 Krok po kroku” pokazuje pod wynikiem tabelę wartości zmiennych (✕ ją zamyka).'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
-  ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „Śledź krok po kroku” pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
+  ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „🔍 Krok po kroku” (w edytorze „Śledź krok po kroku”) pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
   ['Ćwiczenia', 'Zakładka Ćwiczenia ma zadania sprawdzane automatycznie. Postęp zapisuje się w przeglądarce ucznia. Rozwiązanie uczeń zobaczy dopiero po 3 nieudanych próbach.'],
   ['Praca domowa / oddawanie prac', 'Uczeń może zapisać projekt (Zapisz) albo pobrać plik .py i przesłać go np. przez Teams lub dziennik.'],
   ['Gdy coś nie działa', 'Komunikaty błędów są tłumaczone na polski z podpowiedzią. Najczęstsze: brak int() przy input(), brak dwukropka, złe wcięcie, = zamiast ==.']

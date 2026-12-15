@@ -23,7 +23,7 @@ W trybie Lekcja kliknij 🎓 i wpisz PIN (domyślnie **2580** – zmień w `js/p
 Otwórz `index.html?nauczyciel`. Zakładka 🎓 pojawi się i zostanie zapamiętana na tym komputerze (`index.html?uczen` albo przycisk w panelu ją ukrywa).
 To **nie jest zabezpieczenie hasłem** (aplikacja działa bez serwera) – nie podawaj uczniom tego adresu.
 
-Przyciski **− 75% +** na środku górnego paska zmieniają wielkość widoku – przy rzutniku użyj **+**.
+Przyciski **− 100% +** na środku górnego paska zmieniają wielkość widoku – przy rzutniku użyj **+**.
 
 ## Uruchomienie
 
@@ -42,7 +42,7 @@ Można też wrzucić folder `pyklocki/` na dowolny hosting (GitHub Pages, serwer
 
 ## Wielkość widoku, PIN i automatyczne czyszczenie
 
-- **− 75% +** na środku górnego paska. Na dużych monitorach domyślnie 75%, na mniejszych 80–100%. Plansza klocków ma własną skalę, żeby przeciąganie było dokładne.
+- **− 100% +** na środku górnego paska. Domyślnie 100%. Plansza klocków ma własną skalę, żeby przeciąganie było dokładne.
 - **Gotowe rozwiązania** (gotowe klocki, gotowy kod w edytorze) wymagają PIN-u nauczyciela (domyślnie 2580, zmiana w `js/path-data.js`). PIN działa 10 minut.
 - **Czyszczenie po 1 h:** godzinę po uruchomieniu pojawia się pasek z odliczaniem 60 s i przyciskiem „Pracuję dalej”. Aplikacja otwarta po ponad godzinie startuje czysta. Tryb `?nauczyciel` – bez czyszczenia.
 

@@ -1079,6 +1079,15 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 .coach.tabbed .coach-code { font-size: 16px; }
 .coach.tabbed .coach-head h3 { font-size: 20px; }
 
+/* ---------- Śledzenie krok po kroku pod terminalem (Klocki) ---------- */
+#view-blocks .console.full { display: flex; flex-direction: column; }
+#view-blocks .console.full .console-out { min-height: 90px; }
+.blocks-trace { flex: 0 1 55%; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line, #e2e8f0); background: var(--panel, #fff); }
+.blocks-trace[hidden] { display: none; }
+.blocks-trace .trace-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 14px; }
+.blocks-trace .trace-head span { color: var(--muted, #64748b); font-size: 13px; flex: 1; }
+.blocks-trace #blocksTrace { overflow: auto; padding: 0 12px 12px; min-height: 0; }
+
 </style>
 </head>
 <body>
@@ -1143,9 +1152,7 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         <button type="button" role="tab" class="tab active" data-tab="lesson" aria-selected="true">Lekcja</button>
         <button type="button" role="tab" class="tab" data-tab="guide" aria-selected="false" title="Instrukcja budowania krok po kroku">Instrukcja</button>
         <button type="button" role="tab" class="tab" data-tab="code" aria-selected="false" title="Kod w Pythonie z wyjaśnieniem każdej linijki">Kod</button>
-        <button type="button" role="tab" class="tab" data-tab="steps" aria-selected="false" title="Opis słowny algorytmu">Kroki</button>
         <button type="button" role="tab" class="tab" data-tab="flow" aria-selected="false" title="Schemat blokowy">Schemat</button>
-        <button type="button" role="tab" class="tab" data-tab="trace" aria-selected="false" title="Tabela wartości zmiennych">Śledzenie</button>
       </div>
       <div class="tab-tools" id="codeTools" hidden>
         <label class="switch"><input type="checkbox" id="toggleExplain" checked> wyjaśnienia</label>
@@ -1185,20 +1192,12 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
         </section>
       </div>
       <div class="panel" id="panel-code" role="tabpanel"><div class="code-lines" id="codeLines"></div></div>
-      <div class="panel" id="panel-steps" role="tabpanel">
-        <p class="hint">Opis słowny algorytmu – kolejne kroki w języku polskim.</p>
-        <ol class="steps" id="stepsList"></ol>
-      </div>
       <div class="panel" id="panel-flow" role="tabpanel">
         <div class="flow-legend">
           <span><i class="lg term"></i>start / stop</span><span><i class="lg io"></i>wczytaj / wypisz</span>
           <span><i class="lg proc"></i>oblicz</span><span><i class="lg dec"></i>warunek</span>
         </div>
         <div id="flowchart"></div>
-      </div>
-      <div class="panel" id="panel-trace" role="tabpanel">
-        <p class="hint">Kliknij <b>🔍 Krok po kroku</b> nad terminalem (po prawej) – program wykona się, a tabela pokaże wartości zmiennych po każdej linii. Kliknij wiersz, aby zobaczyć klocek.</p>
-        <div id="blocksTrace"></div>
       </div>
 
     </section>
@@ -1229,6 +1228,10 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
           </div>
         </div>
         <pre class="console-out" id="consoleOut" aria-live="polite" tabindex="0"></pre>
+        <div class="blocks-trace" id="blocksTraceBox" hidden>
+          <div class="trace-head"><strong>🔍 Krok po kroku</strong><span>Kliknij wiersz, aby zobaczyć klocek.</span><button type="button" class="btn small ghost" id="btnTraceClose" aria-label="Zamknij śledzenie">✕</button></div>
+          <div id="blocksTrace"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -6082,13 +6085,13 @@ Sk.builtinFiles={"files":{"src/builtin/sys.js":"var $builtinmodule=function(){va
       goal: 'Algorytm to przepis: skończony ciąg kroków prowadzący do rozwiązania problemu. Ten sam algorytm można zapisać słownie, jako listę kroków, schematem blokowym albo w języku programowania.',
       theory: [
         '<b>Opis słowny</b> – zwykłe zdania, np. „Pobierz dwie liczby, dodaj je i podziel przez 2”.',
-        '<b>Lista kroków</b> – ponumerowane, krótkie polecenia wykonywane po kolei. Zobacz zakładkę <i>Lista kroków</i>.',
+        '<b>Lista kroków</b> – ponumerowane, krótkie polecenia wykonywane po kolei. Zobacz zakładkę <i>Kod</i> – przy każdej linijce jest jej opis słowny.',
         '<b>Schemat blokowy</b> – rysunek z figur: owal (start/stop), równoległobok (wczytaj/wypisz), prostokąt (oblicz), romb (warunek). Zobacz zakładkę <i>Schemat</i>.',
-        '<b>Program</b> – zapis zrozumiały dla komputera. Klocki po lewej to właśnie program w Pythonie.'
+        '<b>Program</b> – zapis zrozumiały dla komputera. Klocki na planszy to właśnie program w Pythonie.'
       ],
       examples: [
         {
-          title: 'Średnia dwóch liczb', desc: 'Klasyczny algorytm liniowy: wczytaj → oblicz → wypisz. Porównaj trzy zakładki po prawej: kod, listę kroków i schemat.',
+          title: 'Średnia dwóch liczb', desc: 'Klasyczny algorytm liniowy: wczytaj → oblicz → wypisz. Porównaj zakładki po lewej: Kod (z opisem każdej linijki) i Schemat.',
           task: 'Zmień program tak, aby liczył średnią TRZECH liczb. Jak zmieni się schemat blokowy?',
           blocks: P([set('a', inpInt('Podaj pierwszą liczbę: ')), set('b', inpInt('Podaj drugą liczbę: ')), set('srednia', ar(ar(v('a'), '+', v('b')), '/', n(2))), print2(t('Średnia wynosi:'), v('srednia'))])
         },
@@ -6668,7 +6671,7 @@ window.PyTeacher = {
     ]
   },
   11: {
-    plan: ['5 min – zmienna jako pudełko z etykietą (rysunek na tablicy).', '10 min – przykład „Zmienna się zmienia” + zakładka Śledzenie zmiennych.', '10 min – input() i int(): przykład „Za 5 lat” – celowo usuń int() i pokaż błąd.', '15 min – ćwiczenia: przewidywanie (a = b), popraw błąd, kwadrat.', '5 min – zasady nazywania zmiennych.'],
+    plan: ['5 min – zmienna jako pudełko z etykietą (rysunek na tablicy).', '10 min – przykład „Zmienna się zmienia” + przycisk 🔍 Krok po kroku (tabela zmiennych).', '10 min – input() i int(): przykład „Za 5 lat” – celowo usuń int() i pokaż błąd.', '15 min – ćwiczenia: przewidywanie (a = b), popraw błąd, kwadrat.', '5 min – zasady nazywania zmiennych.'],
     errors: ['Brak int() przy input() → TypeError przy dodawaniu.', 'Nazwy ze spacją lub polskimi literami: liczba uczniow, wynik_końcowy (polskie litery działają, ale w szkole lepiej ich unikać).', 'Mylenie = (przypisanie) z == (porównanie).', 'Używanie zmiennej przed jej utworzeniem → NameError.', 'Nazwa zmiennej w cudzysłowie: print("imie") wypisze słowo imie.'],
     questions: [['Co znaczy x = x + 1?', 'Weź obecną wartość x, dodaj 1 i zapisz z powrotem w x.'], ['Dlaczego "5" + 3 daje błąd?', '"5" to tekst – Python nie dodaje tekstu i liczby.'], ['Po co zmienna pomocnicza przy zamianie?', 'Żeby nie stracić wartości, którą nadpisujemy.']],
     tasks: [
@@ -6693,7 +6696,7 @@ window.PyTeacher = {
     ]
   },
   13: {
-    plan: ['5 min – po co pętle: „wypisz 100 razy” bez pętli vs z pętlą.', '10 min – range(5), range(1, 11), range(0, 20, 5) – uczniowie zgadują wartości, potem sprawdzamy.', '10 min – akumulator (suma 1..n) w zakładce Śledzenie zmiennych.', '15 min – ćwiczenia: ile obrotów, popraw zakres, tabliczka.', '5 min – choinka z gwiazdek jako zabawa na koniec.'],
+    plan: ['5 min – po co pętle: „wypisz 100 razy” bez pętli vs z pętlą.', '10 min – range(5), range(1, 11), range(0, 20, 5) – uczniowie zgadują wartości, potem sprawdzamy.', '10 min – akumulator (suma 1..n) z przyciskiem 🔍 Krok po kroku.', '15 min – ćwiczenia: ile obrotów, popraw zakres, tabliczka.', '5 min – choinka z gwiazdek jako zabawa na koniec.'],
     errors: ['Off-by-one: range(1, 10) zamiast range(1, 11).', 'Inicjalizacja akumulatora wewnątrz pętli (suma = 0 w środku).', 'print wyniku wewnątrz pętli zamiast po niej (wcięcie!).', 'Silnia z wynikiem startowym 0 zamiast 1.'],
     questions: [['Jakie liczby daje range(3, 8)?', '3, 4, 5, 6, 7.'], ['Dlaczego suma = 0 jest przed pętlą?', 'Bo w pętli tylko dokładamy – zerowanie w środku kasowałoby wynik.'], ['Co zrobi range(10, 0, -2)?', '10, 8, 6, 4, 2.']],
     tasks: [
@@ -6706,7 +6709,7 @@ window.PyTeacher = {
     ]
   },
   14: {
-    plan: ['5 min – funkcje, które już znają: print, input, len – „gotowe polecenia”.', '10 min – def bez parametrów: definicja ≠ wywołanie (Śledzenie pokazuje skok do funkcji).', '10 min – parametry i return: pole prostokąta.', '15 min – ćwiczenia: przewidywanie, popraw błąd, czy_parzysta.', '5 min – podsumowanie: kiedy warto pisać funkcje.'],
+    plan: ['5 min – funkcje, które już znają: print, input, len – „gotowe polecenia”.', '10 min – def bez parametrów: definicja ≠ wywołanie (🔍 Krok po kroku pokazuje skok do funkcji).', '10 min – parametry i return: pole prostokąta.', '15 min – ćwiczenia: przewidywanie, popraw błąd, czy_parzysta.', '5 min – podsumowanie: kiedy warto pisać funkcje.'],
     errors: ['Wywołanie funkcji przed jej definicją → NameError.', 'Brak return – funkcja zwraca None.', 'print zamiast return (wynik nie da się użyć dalej).', 'Brak nawiasów przy wywołaniu: przywitanie zamiast przywitanie().', 'Mylenie parametru (w definicji) z argumentem (przy wywołaniu).'],
     questions: [['Czym różni się print od return?', 'print pokazuje na ekranie, return oddaje wartość do dalszego użycia.'], ['Co się stanie po return?', 'Funkcja natychmiast się kończy.'], ['Ile razy wykona się kod funkcji, jeśli ją zdefiniujemy, ale nie wywołamy?', 'Ani razu.']],
     tasks: [
@@ -6743,7 +6746,7 @@ window.PyTeacher = {
     ]
   },
   17: {
-    plan: ['5 min – NWD „ręcznie” dla 12 i 18 (wypisanie dzielników).', '10 min – wersja z odejmowaniem – śledzenie na tablicy, potem w zakładce Śledzenie.', '10 min – wersja z resztą: porównanie liczby kroków.', '15 min – ćwiczenia: przewidywanie, luki, popraw warunek, NWW.', '5 min – zastosowanie: skracanie ułamków.'],
+    plan: ['5 min – NWD „ręcznie” dla 12 i 18 (wypisanie dzielników).', '10 min – wersja z odejmowaniem – śledzenie na tablicy, potem przyciskiem 🔍 Krok po kroku.', '10 min – wersja z resztą: porównanie liczby kroków.', '15 min – ćwiczenia: przewidywanie, luki, popraw warunek, NWW.', '5 min – zastosowanie: skracanie ułamków.'],
     errors: ['while a == b zamiast while a != b.', 'Zła kolejność przypisań: a = b; b = a % b (reszta liczona z już zmienionego a).', 'Liczenie NWW na zmiennych zniszczonych przez algorytm NWD.', 'Wersja z odejmowaniem dla liczby 0 – pętla nieskończona.'],
     questions: [['Dlaczego wersja z resztą jest szybsza?', 'Jedna operacja % zastępuje wiele odejmowań.'], ['Jak policzyć NWW znając NWD?', 'NWW = a · b / NWD(a, b).'], ['Ile wynosi NWD(17, 5)?', '1 – liczby względnie pierwsze.']],
     tasks: [
@@ -6766,7 +6769,7 @@ window.PyTeacher = {
     ]
   },
   19: {
-    plan: ['5 min – szukanie książki na nieuporządkowanej półce.', '10 min – wyszukiwanie liniowe z flagą i break (Śledzenie: gdzie pętla się zatrzymuje).', '10 min – liczenie wystąpień, maksimum.', '15 min – ćwiczenia: najgorszy przypadek, luki, popraw maksimum.', '5 min – porównanie z operatorem in.'],
+    plan: ['5 min – szukanie książki na nieuporządkowanej półce.', '10 min – wyszukiwanie liniowe z flagą i break (🔍 Krok po kroku: gdzie pętla się zatrzymuje).', '10 min – liczenie wystąpień, maksimum.', '15 min – ćwiczenia: najgorszy przypadek, luki, popraw maksimum.', '5 min – porównanie z operatorem in.'],
     errors: ['Wypisywanie „nie znaleziono” w każdym obrocie pętli (else przy if w pętli).', 'Inicjalizacja maks = 0 (błąd dla liczb ujemnych).', 'Zapominanie o break – dalsze, niepotrzebne porównania (lub zapamiętanie ostatniego wystąpienia zamiast pierwszego).'],
     questions: [['Ile porównań w najlepszym przypadku?', 'Jedno – element jest pierwszy.'], ['Po co wartość -1?', 'Oznacza „nie znaleziono” – nie ma takiego indeksu.'], ['Od czego zacząć maks?', 'Od pierwszego elementu listy.']],
     tasks: [
@@ -6778,7 +6781,7 @@ window.PyTeacher = {
     ]
   },
   20: {
-    plan: ['5 min – gra „zgadnij liczbę”: nauczyciel myśli, klasa zgaduje połowieniem.', '10 min – przykład „Komputer zgaduje” – uczniowie grają.', '10 min – wersja na liście, krok po kroku (Śledzenie: lewy, prawy, srodek).', '15 min – ćwiczenia + „wyścig” liniowe vs binarne.', '5 min – wniosek: porządek w danych bardzo przyspiesza wyszukiwanie.'],
+    plan: ['5 min – gra „zgadnij liczbę”: nauczyciel myśli, klasa zgaduje połowieniem.', '10 min – przykład „Komputer zgaduje” – uczniowie grają.', '10 min – wersja na liście, krok po kroku (🔍 Krok po kroku: lewy, prawy, srodek).', '15 min – ćwiczenia + „wyścig” liniowe vs binarne.', '5 min – wniosek: porządek w danych bardzo przyspiesza wyszukiwanie.'],
     errors: ['/ zamiast // przy liczeniu środka.', 'lewy = srodek zamiast srodek + 1 → pętla nieskończona.', 'Warunek while lewy < prawy zamiast <= (pominięcie ostatniego elementu).', 'Użycie na nieposortowanej liście.'],
     questions: [['Ile kroków dla miliona elementów?', 'Około 20 (2²⁰ ≈ milion).'], ['Dlaczego srodek + 1, a nie srodek?', 'Środek już sprawdziliśmy – nie ma sensu go powtarzać (i grozi to pętlą nieskończoną).'], ['Czy można szukać binarnie w [5, 1, 9, 3]?', 'Nie – lista musi być posortowana.']],
     tasks: [
@@ -6819,14 +6822,14 @@ window.PyTeacherGuide = [
   ['Powtórki ↺ i żółw 🐢', 'Rozgrzewka w trybie Lekcja zawiera pytania ↺ z tematów sprzed 1, 3 i 6 lekcji – błąd w powtórce to sygnał, że temat warto krótko przypomnieć. Programy z import turtle rysują w okienku w prawym dolnym rogu (⤢ powiększa – dobre na rzutnik).'],
   ['Gotowe rozwiązania – PIN', 'Przyciski „🔒 gotowe” w Klockach, „Pokaż gotowe klocki” w karcie instrukcji i „Gotowy kod” w Edytorze wymagają PIN-u nauczyciela. Po wpisaniu PIN-u przez 10 minut działają bez pytania (np. do pokazu na rzutniku).'],
   ['Automatyczne czyszczenie po 1 h', 'Godzinę po uruchomieniu aplikacji na komputerze ucznia pojawia się pasek z odliczaniem 60 s – potem rozwiązania są czyszczone dla następnego ucznia. Uczeń może kliknąć „Pracuję dalej” (np. na lekcji dwugodzinnej). Jeśli aplikację otworzy się po ponad godzinie, startuje czysta. Komputer w trybie ?nauczyciel nie jest czyszczony.'],
-  ['Wielkość widoku', 'Na środku górnego paska: − 75% +. Na dużych monitorach domyślnie 75%, na mniejszych łagodniej. Kliknięcie procentów przywraca wielkość domyślną. Do rzutnika użyj +.'],
+  ['Wielkość widoku', 'Na środku górnego paska: − 100% +. Domyślnie 100%. Kliknięcie procentów przywraca wielkość domyślną. Do rzutnika użyj +.'],
   ['Wybór klasy', 'Na górnym pasku pole „Klasa” (albo 🏫): SP kl. 8, LO kl. II, LO kl. III. Tematy, ćwiczenia i ścieżki dopasowują się do klasy. Na komputerach w pracowni wybierz klasę raz na początku lekcji – wybór się zapamiętuje.'],
   ['PIN nauczyciela', 'Na komputerze ucznia kliknij 🎓 w prawym górnym rogu i wpisz PIN (domyślnie 2580, zmiana w pliku js/path-data.js). Zobaczysz odpowiedź do bieżącego kroku, wskazówki, liczbę prób i podpowiedzi ucznia; możesz zaliczyć krok albo odblokować przeskakiwanie.'],
   ['Budowanie i pisanie z instrukcją', 'Klocki: kliknięcie przykładu daje pustą planszę i kartę z instrukcją – jaki klocek, z której kategorii i gdzie go podłączyć. Krok zalicza się sam, gdy klocek pasuje; „Prawie!” pokazuje różnicę. Mały przycisk „gotowe” wczytuje cały program (do pokazu). Edytor: „✍️ Pisz krok po kroku” – uczeń pisze sam linijka po linijce; pomoc stopniowana: opis słowny → 💡 szablon z ▢ → 👀 cała linijka.'],
   ['Jak zacząć lekcję', 'Wybierz temat w menu u góry. W zakładce Klocki kliknij przykład nr 1 – uczeń zbuduje go według instrukcji (do pokazu na rzutniku użyj przycisku „gotowe”). Przy rzutniku powiększ widok przyciskiem + na środku górnego paska.'],
-  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod, Kroki, Schemat i Śledzenie. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal.'],
+  ['Układ zakładki Klocki', 'Lewa kolumna ma zakładki: Lekcja (teoria), Instrukcja (budowanie krok po kroku), Kod i Schemat. Przykłady wybiera się z menu „📚 Przykłady” nad planszą: „Zbuduj krok po kroku” dla ucznia, „Gotowe klocki” po PIN-ie nauczyciela. Prawa kolumna to terminal; przycisk „🔍 Krok po kroku” pokazuje pod wynikiem tabelę wartości zmiennych (✕ ją zamyka).'],
   ['Od klocków do kodu', 'Zacznij od klocków, potem kliknij „Otwórz w edytorze” – ten sam program pojawi się jako zwykły kod. Uczniowie widzą, że klocki to po prostu Python.'],
-  ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „Śledź krok po kroku” pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
+  ['Śledzenie zmiennych', 'Najlepsze narzędzie do tłumaczenia pętli i algorytmów: przycisk „🔍 Krok po kroku” (w edytorze „Śledź krok po kroku”) pokazuje tabelę wartości zmiennych po każdej linii – jak tabela śledzenia w zeszycie.'],
   ['Ćwiczenia', 'Zakładka Ćwiczenia ma zadania sprawdzane automatycznie. Postęp zapisuje się w przeglądarce ucznia. Rozwiązanie uczeń zobaczy dopiero po 3 nieudanych próbach.'],
   ['Praca domowa / oddawanie prac', 'Uczeń może zapisać projekt (Zapisz) albo pobrać plik .py i przesłać go np. przez Teams lub dziennik.'],
   ['Gdy coś nie działa', 'Komunikaty błędów są tłumaczone na polski z podpowiedzią. Najczęstsze: brak int() przy input(), brak dwukropka, złe wcięcie, = zamiast ==.']
@@ -8119,7 +8122,7 @@ window.PyPaths = {
   // Wielkość widoku (− 75% +): szeroki monitor domyślnie 75%, mniejsze ekrany łagodniej.
   // Plansza Blockly ma własną skalę – zoom CSS na niej psułby przeciąganie klocków.
   const ZOOMS = [0.5, 0.6, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
-  const defaultZoom = () => { const w = window.innerWidth; return w >= 1700 ? 0.75 : w >= 1440 ? 0.8 : w >= 1200 ? 0.9 : 1; };
+  const defaultZoom = () => 1; // domyślnie 100%
   let zoomSaved = null;
   try { zoomSaved = parseFloat(localStorage.getItem('pyklocki.zoom')) || null; } catch (e) { /* brak dostępu */ }
   let zoom = zoomSaved || defaultZoom();
@@ -8192,7 +8195,7 @@ window.PyPaths = {
     setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = false;
     consoleApi.clear();
-    $('blocksTrace').innerHTML = '';
+    hideTrace();
     update();
   }
 
@@ -8256,7 +8259,7 @@ window.PyPaths = {
     coach = { exIndex: i, steps, done: 0, finished: false };
     setActiveExample(i);
     $('taskText').textContent = ex.task; $('taskBox').hidden = true;
-    consoleApi.clear(); $('blocksTrace').innerHTML = '';
+    consoleApi.clear(); hideTrace();
     $('coach').hidden = false; $('coachEmpty').hidden = true;
     $('coachTitle').textContent = ex.title;
     coachRender(0, null);
@@ -8337,15 +8340,6 @@ window.PyPaths = {
     }).join('');
   }
 
-  function renderSteps(a) {
-    const ol = $('stepsList');
-    const items = a.lines.filter((l) => !l.blank && !/^\s*#/.test(l.code));
-    if (!items.length) { ol.innerHTML = '<li class="empty">Brak kroków – ułóż program z klocków.</li>'; return; }
-    ol.innerHTML = items.map((l) => {
-      const lvl = Math.floor(l.code.match(/^\s*/)[0].length / 4);
-      return `<li style="margin-left:${lvl * 1.4}rem" data-id="${l.blockId || ''}"><span class="step-text">${esc(l.explain || l.code.trim())}</span><code>${esc(l.code.trim())}</code></li>`;
-    }).join('');
-  }
 
   // ---------- Schemat blokowy ----------
   const flowSeq = (nodes) => nodes.map((nd) => `<div class="fc-step">${flowNode(nd)}</div>`).join('');
@@ -8376,7 +8370,7 @@ window.PyPaths = {
     timer = setTimeout(() => {
       try {
         lastAnalysis = PyBlocks.analyze(ws);
-        renderCode(lastAnalysis); renderSteps(lastAnalysis);
+        renderCode(lastAnalysis);
         if (coach) coachCheck(lastAnalysis);
         if ($('panel-flow').classList.contains('active')) renderFlow();
         markSelected();
@@ -8408,7 +8402,7 @@ window.PyPaths = {
       b.select(); ws.centerOnBlock(b.id);
     });
   }
-  bindRowEvents($('codeLines')); bindRowEvents($('stepsList'));
+  bindRowEvents($('codeLines'));
 
   // ---------- Zakładki panelu ----------
   function showTab(name) {
@@ -8441,7 +8435,7 @@ window.PyPaths = {
     if (!r) return;
     if (!r.ok && r.errorLine) markErrorLine(r.errorLine);
     if (trace) {
-      showTab('trace');
+      $('blocksTraceBox').hidden = false;
       PyTrace.render($('blocksTrace'), r.steps, lastAnalysis.code.split('\n'), (line) => {
         const row = lastAnalysis.lines[line - 1];
         document.querySelectorAll('#codeLines .row').forEach((el) => el.classList.toggle('selected', +el.dataset.line === line));
@@ -8449,7 +8443,10 @@ window.PyPaths = {
       }, r.ok ? null : r.error);
     }
   }
-  $('btnRun').addEventListener('click', () => runBlocks(false));
+  // Śledzenie pokazuje się pod wynikiem w terminalu (bez osobnej zakładki)
+  function hideTrace() { $('blocksTrace').innerHTML = ''; $('blocksTraceBox').hidden = true; }
+  $('btnTraceClose').addEventListener('click', hideTrace);
+  $('btnRun').addEventListener('click', () => { hideTrace(); runBlocks(false); });
   $('btnTrace').addEventListener('click', () => runBlocks(true));
   $('btnStop').addEventListener('click', () => consoleApi.stop());
   $('btnClear').addEventListener('click', () => consoleApi.clear());

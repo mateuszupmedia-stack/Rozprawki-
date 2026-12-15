@@ -1069,3 +1069,12 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.02em; }
 .coach.tabbed .coach-text { font-size: 17px; }
 .coach.tabbed .coach-code { font-size: 16px; }
 .coach.tabbed .coach-head h3 { font-size: 20px; }
+
+/* ---------- Śledzenie krok po kroku pod terminalem (Klocki) ---------- */
+#view-blocks .console.full { display: flex; flex-direction: column; }
+#view-blocks .console.full .console-out { min-height: 90px; }
+.blocks-trace { flex: 0 1 55%; min-height: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line, #e2e8f0); background: var(--panel, #fff); }
+.blocks-trace[hidden] { display: none; }
+.blocks-trace .trace-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-size: 14px; }
+.blocks-trace .trace-head span { color: var(--muted, #64748b); font-size: 13px; flex: 1; }
+.blocks-trace #blocksTrace { overflow: auto; padding: 0 12px 12px; min-height: 0; }
