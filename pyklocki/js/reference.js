@@ -1,5 +1,5 @@
 /* =========================================================
-   PY Blocks – ŚCIĄGAWKA (Python dla klasy 8) i PANEL NAUCZYCIELA
+   PY Blocks – ŚCIĄGAWKA (Python – nagłówek wg wybranej klasy) i PANEL NAUCZYCIELA
    (plan lekcji, typowe błędy, pytania, klucz odpowiedzi).
    ========================================================= */
 (function () {
@@ -22,6 +22,13 @@
       ['Przypisanie: zapisz wartość w zmiennej.', 'wiek = 14\nimie = "Ola"'],
       ['input() zawsze daje TEKST. Do liczenia użyj int().', 'imie = input("Imię: ")\nwiek = int(input("Wiek: "))\nprint(imie, "za rok:", wiek + 1)'],
       ['Skróty: x += 1 to x = x + 1.', 'x = 10\nx += 5   # 15\nx -= 3   # 12\nx *= 2   # 24\nprint(x)']
+    ]],
+    ['Typy danych', [
+      ['int – liczba całkowita, float – liczba dziesiętna (z kropką), str – tekst w cudzysłowie, bool – prawda/fałsz.', 'wiek = 14          # int\nwzrost = 1.65      # float (kropka, nie przecinek!)\nimie = "Ola"       # str\nzdal = True        # bool (True / False)\nt = [1, 2, 3]      # list\nprint(wiek, wzrost, imie, zdal, t)'],
+      ['type() – sprawdź, jakiego typu jest wartość.', 'print(type(14))      # <class \'int\'>\nprint(type(1.65))    # <class \'float\'>\nprint(type("Ola"))   # <class \'str\'>\nprint(type(3 > 2))   # <class \'bool\'>'],
+      ['Zamiana typów: int(), float(), str(). int() obcina część po kropce.', 'print(int("12") + 1)     # 13\nprint(float("2.5") * 2)  # 5.0\nprint(int(7.9))          # 7\nprint("Mam " + str(14) + " lat")'],
+      ['Dzielenie / zawsze daje float. round() zaokrągla.', 'print(6 / 2)              # 3.0\nprint(round(3.14159, 2))  # 3.14\nprint(round(2.7))         # 3'],
+      ['Ten sam znak, inny typ: "5" to tekst, 5 to liczba.', 'print("5" + "5")   # 55 (sklejanie tekstu)\nprint(5 + 5)       # 10 (dodawanie)\nprint("ha" * 3)    # hahaha']
     ]],
     ['Działania', [
       ['+ - * / dodawanie, odejmowanie, mnożenie, dzielenie (wynik z przecinkiem).', 'print(7 / 2)    # 3.5'],
@@ -68,7 +75,7 @@
 
   function renderCheat() {
     $('cheatDoc').innerHTML = `
-      <header class="doc-head"><h1>📘 Ściągawka – Python w klasie 8</h1>
+      <header class="doc-head"><h1>📘 Ściągawka – Python (${esc(PyApp.course().short)})</h1>
       <p>Najważniejsze polecenia z przykładami. Każdy przykład możesz otworzyć w edytorze i uruchomić.</p>
       <nav class="doc-toc">${CHEAT.map((s, i) => `<a href="#cs-${i}">${esc(s[0])}</a>`).join('')}<a href="#cs-err">Typowe błędy</a><a href="#cs-idle">IDLE</a></nav></header>
       ${CHEAT.map((s, i) => `<section class="doc-sec" id="cs-${i}"><h2>${esc(s[0])}</h2>${s[1].map(([d, c]) => `<div class="cheat-item"><p>${esc(d)}</p>${codeBox(c)}</div>`).join('')}</section>`).join('')}
@@ -146,6 +153,7 @@
   }
 
   renderCheat();
-  PyApp.on('lesson', () => { if (PyApp.view() === 'teacher') renderTeacher(); });
+  // nagłówek zależy od wybranej klasy (zmiana klasy wywołuje zdarzenie lesson)
+  PyApp.on('lesson', () => { renderCheat(); if (PyApp.view() === 'teacher') renderTeacher(); });
   PyApp.on('view', (name) => { if (name === 'teacher') renderTeacher(); });
 })();
