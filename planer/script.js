@@ -94,23 +94,76 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    // Uzupełniamy brakujące pola (np. po aktualizacji aplikacji).
-    const saved = JSON.parse(raw);
-    const base = defaultState();
-    return { ...base, ...saved, italian: { ...base.italian, ...(saved.italian || {}) } };
+    return mergeState(JSON.parse(raw));
   } catch (err) {
     console.error('Nie udało się wczytać danych', err);
     return defaultState();
   }
 }
 
+/** Uzupełnia brakujące pola (np. po aktualizacji aplikacji). */
+function mergeState(saved) {
+  const base = defaultState();
+  return { ...base, ...saved, italian: { ...base.italian, ...(saved.italian || {}) } };
+}
+
 let state = loadState();
 
 function save() {
+  state.savedAt = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
-    toast('Nie udało się zapisać danych w przeglądarce.');
+    if (!cloud.ref) toast('Nie udało się zapisać danych w przeglądarce.');
+  }
+  pushCloud();
+}
+
+/* Zapis na koncie Claude (gdy strona działa na claude.ai).
+   Dane są prywatne – widzi je tylko zalogowana osoba, która je zapisała. */
+const cloud = { ref: null, timer: null, busy: false, again: false };
+
+function pushCloud() {
+  if (!cloud.ref) return;
+  clearTimeout(cloud.timer);
+  cloud.timer = setTimeout(async () => {
+    if (cloud.busy) { cloud.again = true; return; }
+    cloud.busy = true;
+    try {
+      await cloud.ref.set({ json: JSON.stringify(state), savedAt: state.savedAt || Date.now() });
+    } catch (err) {
+      console.warn('Zapis w chmurze nieudany', err);
+    }
+    cloud.busy = false;
+    if (cloud.again) { cloud.again = false; pushCloud(); }
+  }, 1200);
+}
+
+async function initCloud() {
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc(`data/users/${id}/ogrod`);
+    const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+    if (snap.exists) {
+      const remote = snap.data();
+      if (remote.json && (remote.savedAt || 0) > (state.savedAt || 0)) {
+        state = mergeState(JSON.parse(remote.json));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) { /* brak localStorage */ }
+        if (!modal.open) render();
+        if (!state.name) welcome();
+      }
+      cloud.ref = ref;
+      if ((remote.savedAt || 0) < (state.savedAt || 0)) pushCloud();
+    } else if (!(snap.metadata && snap.metadata.fromCache)) {
+      cloud.ref = ref;
+      if (state.savedAt) pushCloud();
+    }
+  } catch (err) {
+    console.warn('Chmura niedostępna – dane tylko w tej przeglądarce', err);
   }
 }
 
@@ -488,7 +541,7 @@ function renderNav() {
   const route = currentRoute();
   $('#nav').innerHTML = NAV.map((g) => `
     ${g.group ? `<div class="nav__group">${g.group}</div>` : ''}
-    ${g.items.map(([id, label, ic]) => `<a href="#/${id}" ${id === route ? 'aria-current="page"' : ''}>${icon(ic)}${label}</a>`).join('')}
+    ${g.items.map(([id, label, ic]) => `<a href="#${id}" ${id === route ? 'aria-current="page"' : ''}>${icon(ic)}${label}</a>`).join('')}
   `).join('');
   const lv = levelInfo();
   $('#level-mini').innerHTML = `<span class="muted small">Twój ogród</span>
@@ -606,7 +659,7 @@ function todayLessonsCard() {
   const extra = state.lessons.filter((l) => l.date === k && !planned.some((s) => s.id === l.studentId));
   if (!planned.length && !extra.length) {
     return `<section class="card"><div class="card__head"><h2>Dzisiejsze korepetycje</h2>
-      <a class="btn btn--small" href="#/korepetycje">Uczniowie</a></div>
+      <a class="btn btn--small" href="#korepetycje">Uczniowie</a></div>
       <p class="empty">Dziś bez korepetycji. ${state.students.length ? 'Czas na odpoczynek ☕' : 'Dodaj uczniów i ich stały termin, a pojawią się tutaj.'}</p></section>`;
   }
   const rows = planned.map((s) => {
@@ -626,7 +679,7 @@ function todayLessonsCard() {
   }).join('');
   return `<section class="card"><div class="card__head"><div><h2>Dzisiejsze korepetycje</h2>
     <p class="card__sub">Kliknij „Odbyła się” – lekcja trafi do rozliczeń</p></div>
-    <a class="btn btn--small" href="#/korepetycje">Wszystkie</a></div><ul class="list">${rows}</ul></section>`;
+    <a class="btn btn--small" href="#korepetycje">Wszystkie</a></div><ul class="list">${rows}</ul></section>`;
 }
 
 function wordOfDayCard() {
@@ -636,7 +689,7 @@ function wordOfDayCard() {
     <div class="word__it">${esc(it)}</div>
     <div class="word__pl">${esc(pl)}</div>
     <div class="row" style="margin-top:12px">
-      <a class="btn btn--small" href="#/wloski">Fiszki</a>
+      <a class="btn btn--small" href="#wloski">Fiszki</a>
       <button type="button" class="btn btn--small" data-action="italian-minutes">+ minuty nauki</button>
     </div>
   </section>`;
@@ -660,7 +713,7 @@ function nextMatchCard() {
 function schoolSummaryCard() {
   const open = state.school.filter((t) => !t.done).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'));
   const first = open[0];
-  return `<section class="card"><div class="card__head"><h2>Szkoła</h2><a class="btn btn--small" href="#/szkola">Otwórz</a></div>
+  return `<section class="card"><div class="card__head"><h2>Szkoła</h2><a class="btn btn--small" href="#szkola">Otwórz</a></div>
     <div class="mini-stat"><span class="mini-stat__icon">${icon('clipboard')}</span>
     <div><strong>${open.length} ${plural(open.length, 'zadanie', 'zadania', 'zadań')} do zrobienia</strong>
     <span class="muted small">${first ? `Najbliżej: ${esc(first.title)}${first.deadline ? ' – ' + fmtShort(first.deadline) : ''}` : 'Wszystko zrobione 🌷'}</span></div></div>
@@ -787,7 +840,7 @@ VIEWS.szkola = () => {
     </section>
     <section class="card"><div class="card__head"><h2>Sprawdzacz rozprawek</h2>${icon('clipboard')}</div>
       <p class="muted" style="margin-top:0">AI ocenia część merytoryczną rozprawki (argumenty, przykłady, konteksty), a Ty sprawdzasz język i styl.</p>
-      <a class="btn btn--primary" href="../index.html">Otwórz sprawdzacz</a>
+      ${window.claude ? '<p class="muted small" style="margin:0">Sprawdzacz działa z plików repozytorium (index.html w folderze nadrzędnym).</p>' : '<a class="btn btn--primary" href="../index.html">Otwórz sprawdzacz</a>'}
     </section>
   </div>`;
 };
@@ -1095,8 +1148,8 @@ VIEWS.ustawienia = () => `
    --------------------------------------------------------- */
 
 function render() {
-  document.documentElement.dataset.theme = state.theme;
-  document.body.dataset.theme = state.theme;
+  // data-skin (nie data-theme), bo claude.ai ustawia własne data-theme na <html>
+  document.documentElement.dataset.skin = state.theme;
   renderNav();
   const route = currentRoute();
   $('#view').innerHTML = VIEWS[route]();
@@ -1356,6 +1409,17 @@ function quickAdd() {
 
 const byId = (list, id) => list.find((x) => x.id === id);
 
+/** Bezpieczne usuwanie: pierwsze kliknięcie „uzbraja” przycisk, drugie wykonuje akcję. */
+function armed(el, text) {
+  if (el.dataset.armed) return true;
+  el.dataset.armed = '1';
+  const old = el.innerHTML;
+  el.textContent = text;
+  el.classList.add('btn--danger');
+  setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.innerHTML = old; } }, 3500);
+  return false;
+}
+
 const ACTIONS = {
   'close-modal': () => modal.close(),
   'quick-add': quickAdd,
@@ -1378,8 +1442,8 @@ const ACTIONS = {
   },
   'new-habit': () => habitForm(),
   'edit-habit': (d) => habitForm(byId(state.habits, d.id)),
-  'delete-habit': (d) => {
-    if (!confirm('Usunąć ten nawyk razem z historią?')) return;
+  'delete-habit': (d, el) => {
+    if (!armed(el, 'Na pewno?')) return;
     state.habits = state.habits.filter((h) => h.id !== d.id);
     modal.close(); commit();
   },
@@ -1397,8 +1461,8 @@ const ACTIONS = {
 
   'new-goal': () => goalForm(),
   'edit-goal': (d) => goalForm(byId(state.goals, d.id)),
-  'delete-goal': (d) => {
-    if (!confirm('Usunąć ten cel?')) return;
+  'delete-goal': (d, el) => {
+    if (!armed(el, 'Na pewno?')) return;
     state.goals = state.goals.filter((g) => g.id !== d.id);
     modal.close(); commit();
   },
@@ -1423,8 +1487,8 @@ const ACTIONS = {
 
   'new-student': () => studentForm(),
   'edit-student': (d) => studentForm(byId(state.students, d.id)),
-  'delete-student': (d) => {
-    if (!confirm('Usunąć ucznia? Zapisane lekcje zostaną w historii.')) return;
+  'delete-student': (d, el) => {
+    if (!armed(el, 'Na pewno?')) return;
     state.students = state.students.filter((s) => s.id !== d.id);
     modal.close(); commit();
   },
@@ -1436,8 +1500,8 @@ const ACTIONS = {
     commit();
   },
   'toggle-paid': (d) => { const l = byId(state.lessons, d.id); l.paid = !l.paid; commit(); },
-  'delete-lesson': (d) => {
-    if (!confirm('Usunąć tę lekcję?')) return;
+  'delete-lesson': (d, el) => {
+    if (!armed(el, 'Na pewno?')) return;
     state.lessons = state.lessons.filter((l) => l.id !== d.id); commit();
   },
 
@@ -1474,8 +1538,8 @@ const ACTIONS = {
 
   'new-match': (d) => matchForm(null, d.team),
   'edit-match': (d) => matchForm(byId(state.matches, d.id)),
-  'delete-match': (d) => {
-    if (!confirm('Usunąć mecz?')) return;
+  'delete-match': (d, el) => {
+    if (!armed(el, 'Na pewno?')) return;
     state.matches = state.matches.filter((m) => m.id !== d.id); modal.close(); commit();
   },
   'set-theme': (d) => { state.theme = d.theme; commit(); toast(d.theme === 'lech' ? 'Kolejorz! 💙🤍' : 'Forza Inter! 🖤💙'); },
@@ -1498,7 +1562,7 @@ const ACTIONS = {
     if (first) addXP(10, 'wpis w dzienniku');
     commit();
   },
-  'go-journal': () => { modal.close(); location.hash = '#/dziennik'; },
+  'go-journal': () => { modal.close(); location.hash = '#dziennik'; },
 
   'reset-go': (d) => { resetStep = Number(d.i); render(); },
   'reset-next': () => { resetStep = Math.min(3, resetStep + 1); render(); },
@@ -1524,17 +1588,40 @@ const ACTIONS = {
     toast('Zapisano ustawienia');
   },
   export: () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `moj-ogrod-${todayKey()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    openModal(`<h2>Kopia zapasowa</h2>
+      <p class="lead">Skopiuj tekst i zachowaj go np. w notatkach lub mailu do siebie. Aby przywrócić dane, wklej go w polu poniżej i kliknij „Przywróć”.</p>
+      <label class="field"><span>Dane (JSON)</span><textarea id="backup-text" name="backup" rows="8">${esc(JSON.stringify(state))}</textarea></label>
+      <div class="modal__actions"><button type="button" class="btn" data-action="copy-backup">Kopiuj</button>
+      <button type="button" class="btn" data-action="download-backup">Pobierz plik</button><span class="spacer"></span>
+      <button type="submit" class="btn btn--primary">Przywróć z pola</button></div>`,
+    (fd) => {
+      try {
+        const data = JSON.parse(fd.get('backup'));
+        if (!Array.isArray(data.habits)) throw new Error('format');
+        state = mergeState(data);
+        commit();
+        toast('Przywrócono dane z kopii');
+      } catch (err) { toast('To nie jest poprawna kopia.'); return false; }
+    });
   },
-  wipe: () => {
-    if (!confirm('Na pewno usunąć wszystkie dane? Tego nie da się cofnąć.')) return;
-    localStorage.removeItem(STORAGE_KEY);
+  'copy-backup': async () => {
+    try { await navigator.clipboard.writeText($('#backup-text').value); toast('Skopiowano'); }
+    catch (err) { $('#backup-text').select(); toast('Zaznaczono – skopiuj ręcznie (Ctrl+C)'); }
+  },
+  'download-backup': () => {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `moj-ogrod-${todayKey()}.json`;
+      a.click();
+    } catch (err) { toast('Pobieranie niedostępne – użyj „Kopiuj”.'); }
+  },
+  wipe: (d, el) => {
+    if (!armed(el, 'Na pewno?')) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* brak localStorage */ }
     state = defaultState();
+    state.name = '';
+    save();
     render();
     welcome();
   },
@@ -1626,3 +1713,4 @@ setInterval(() => {
 
 render();
 welcome();
+initCloud();

@@ -4,7 +4,7 @@
    ========================================================= */
 
 :root,
-[data-theme="ogrod"] {
+[data-skin="ogrod"] {
   --bg: #1d1529;
   --panel: #241a33;
   --card: #2d2240;
@@ -24,7 +24,7 @@
   --sky-low: #f6c69a;
 }
 
-[data-theme="lech"] {
+[data-skin="lech"] {
   --bg: #0b1733;
   --panel: #0f1f44;
   --card: #142a59;
@@ -41,7 +41,7 @@
   --sky-low: #cfe0ff;
 }
 
-[data-theme="inter"] {
+[data-skin="inter"] {
   --bg: #0b0c10;
   --panel: #111318;
   --card: #171a22;
