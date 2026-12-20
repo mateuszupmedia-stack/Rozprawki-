@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mój ogród – planer nawyków i celów</title>
+  <meta name="description" content="Osobisty planer: ogród nawyków, cele na 2027, korepetycje z angielskiego i polskiego, nauka włoskiego, szkoła, mecze Lecha i Interu oraz niedzielny przegląd tygodnia.">
+  <meta name="theme-color" content="#2a1f3d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- ============ MENU BOCZNE ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu">
+      <button type="button" class="quick-add" id="quick-add-btn">
+        <span class="quick-add__plus" aria-hidden="true">+</span> Szybko dodaj
+      </button>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar__foot">
+        <div class="level-mini" id="level-mini"></div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- ============ TREŚĆ ============ -->
+    <main class="main" id="main">
+      <header class="mobile-bar">
+        <button type="button" class="icon-btn" id="menu-btn" aria-label="Otwórz menu" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="mobile-bar__title" id="mobile-title">Dziś</span>
+        <button type="button" class="icon-btn" id="mobile-add" aria-label="Szybko dodaj">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </header>
+      <div id="view" class="view" tabindex="-1"></div>
+    </main>
+  </div>
+
+  <!-- Okno dialogowe (wspólne dla wszystkich formularzy) -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <form method="dialog" class="modal__inner" id="modal-form" novalidate>
+      <button type="submit" value="cancel" class="modal__close" aria-label="Zamknij">×</button>
+      <div id="modal-body"></div>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
