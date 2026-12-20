@@ -1,7 +1,106 @@
 window.TERMINARZ = {
- "updated": "2026-12-20T21:25+00:00",
+ "updated": "2026-12-20T21:31+00:00",
  "season": "2026/27",
  "matches": [
+  {
+   "id": "lech-2026-07-16",
+   "team": "lech",
+   "date": "2026-07-16",
+   "time": "19:00",
+   "opponent": "Górnik Zabrze",
+   "home": "home",
+   "comp": "Superpuchar Polski",
+   "round": "",
+   "score": "3:1"
+  },
+  {
+   "id": "lech-2026-07-21",
+   "team": "lech",
+   "date": "2026-07-21",
+   "time": "19:00",
+   "opponent": "Aarhus GF",
+   "home": "away",
+   "comp": "el. Ligi Mistrzów",
+   "round": "",
+   "score": "4:1"
+  },
+  {
+   "id": "lech-2026-07-25",
+   "team": "lech",
+   "date": "2026-07-25",
+   "time": "20:15",
+   "opponent": "Cracovia",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "0:0"
+  },
+  {
+   "id": "lech-2026-07-29",
+   "team": "lech",
+   "date": "2026-07-29",
+   "time": "19:00",
+   "opponent": "Aarhus GF",
+   "home": "home",
+   "comp": "el. Ligi Mistrzów",
+   "round": "",
+   "score": "1:4"
+  },
+  {
+   "id": "lech-2026-08-01",
+   "team": "lech",
+   "date": "2026-08-01",
+   "time": "17:30",
+   "opponent": "Wieczysta Kraków",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "2:1"
+  },
+  {
+   "id": "lech-2026-08-06",
+   "team": "lech",
+   "date": "2026-08-06",
+   "time": "19:00",
+   "opponent": "KÍ Klaksvík",
+   "home": "home",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "1:0"
+  },
+  {
+   "id": "lech-2026-08-09",
+   "team": "lech",
+   "date": "2026-08-09",
+   "time": "17:30",
+   "opponent": "Piast Gliwice",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "3:0"
+  },
+  {
+   "id": "lech-2026-08-14",
+   "team": "lech",
+   "date": "2026-08-14",
+   "time": "20:00",
+   "opponent": "KÍ Klaksvík",
+   "home": "away",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "5:0"
+  },
+  {
+   "id": "lech-2026-08-20",
+   "team": "lech",
+   "date": "2026-08-20",
+   "time": "19:00",
+   "opponent": "FC Thun",
+   "home": "home",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "7:0"
+  },
   {
    "id": "inter-2026-08-22",
    "team": "inter",
@@ -12,6 +111,28 @@ window.TERMINARZ = {
    "comp": "Serie A",
    "round": "kolejka 1",
    "score": "4:1"
+  },
+  {
+   "id": "lech-2026-08-27",
+   "team": "lech",
+   "date": "2026-08-27",
+   "time": "20:00",
+   "opponent": "FC Thun",
+   "home": "away",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "2:2"
+  },
+  {
+   "id": "lech-2026-08-30",
+   "team": "lech",
+   "date": "2026-08-30",
+   "time": "20:15",
+   "opponent": "Widzew Łódź",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "3:2"
   },
   {
    "id": "inter-2026-08-30",
@@ -25,6 +146,17 @@ window.TERMINARZ = {
    "score": "1:0"
   },
   {
+   "id": "lech-2026-09-03",
+   "team": "lech",
+   "date": "2026-09-03",
+   "time": "20:30",
+   "opponent": "Jagiellonia Białystok",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "2:1"
+  },
+  {
    "id": "inter-2026-09-05",
    "team": "inter",
    "date": "2026-09-05",
@@ -34,6 +166,28 @@ window.TERMINARZ = {
    "comp": "Serie A",
    "round": "kolejka 3",
    "score": "3:2"
+  },
+  {
+   "id": "lech-2026-09-06",
+   "team": "lech",
+   "date": "2026-09-06",
+   "time": "17:30",
+   "opponent": "Raków Częstochowa",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "1:0"
+  },
+  {
+   "id": "lech-2026-09-12",
+   "team": "lech",
+   "date": "2026-09-12",
+   "time": "17:30",
+   "opponent": "Górnik Zabrze",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "1:2"
   },
   {
    "id": "inter-2026-09-14",
@@ -47,6 +201,17 @@ window.TERMINARZ = {
    "score": "5:3"
   },
   {
+   "id": "lech-2026-09-17",
+   "team": "lech",
+   "date": "2026-09-17",
+   "time": "21:00",
+   "opponent": "Crystal Palace F.C",
+   "home": "away",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "0:4"
+  },
+  {
    "id": "inter-2026-09-19",
    "team": "inter",
    "date": "2026-09-19",
@@ -58,6 +223,28 @@ window.TERMINARZ = {
    "score": "2:2"
   },
   {
+   "id": "lech-2026-09-20",
+   "team": "lech",
+   "date": "2026-09-20",
+   "time": "20:15",
+   "opponent": "Radomiak Radom",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "5:1"
+  },
+  {
+   "id": "lech-2026-10-10",
+   "team": "lech",
+   "date": "2026-10-10",
+   "time": "17:30",
+   "opponent": "Śląsk Wrocław",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "4:1"
+  },
+  {
    "id": "inter-2026-10-10",
    "team": "inter",
    "date": "2026-10-10",
@@ -66,7 +253,18 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 6",
-   "score": ""
+   "score": "3:0"
+  },
+  {
+   "id": "lech-2026-10-15",
+   "team": "lech",
+   "date": "2026-10-15",
+   "time": "18:45",
+   "opponent": "Bayer 04 Leverkusen",
+   "home": "home",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "0:4"
   },
   {
    "id": "inter-2026-10-17",
@@ -77,7 +275,29 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 7",
-   "score": ""
+   "score": "3:1"
+  },
+  {
+   "id": "lech-2026-10-18",
+   "team": "lech",
+   "date": "2026-10-18",
+   "time": "17:30",
+   "opponent": "Korona Kielce",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "6:1"
+  },
+  {
+   "id": "lech-2026-10-22",
+   "team": "lech",
+   "date": "2026-10-22",
+   "time": "18:45",
+   "opponent": "Sunderland A.F.C.",
+   "home": "home",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "1:1"
   },
   {
    "id": "inter-2026-10-25",
@@ -88,7 +308,29 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 8",
-   "score": ""
+   "score": "2:1"
+  },
+  {
+   "id": "lech-2026-10-25",
+   "team": "lech",
+   "date": "2026-10-25",
+   "time": "17:30",
+   "opponent": "Legia Warszawa",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "2:1"
+  },
+  {
+   "id": "lech-2026-10-28",
+   "team": "lech",
+   "date": "2026-10-28",
+   "time": "12:30",
+   "opponent": "Siarka Tarnobrzeg",
+   "home": "away",
+   "comp": "Puchar Polski",
+   "round": "",
+   "score": "0:1"
   },
   {
    "id": "inter-2026-10-28",
@@ -99,7 +341,18 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 9",
-   "score": ""
+   "score": "2:0"
+  },
+  {
+   "id": "lech-2026-10-31",
+   "team": "lech",
+   "date": "2026-10-31",
+   "time": "17:30",
+   "opponent": "Wisła Kraków",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "3:1"
   },
   {
    "id": "inter-2026-10-31",
@@ -110,7 +363,18 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 10",
-   "score": ""
+   "score": "1:3"
+  },
+  {
+   "id": "lech-2026-11-05",
+   "team": "lech",
+   "date": "2026-11-05",
+   "time": "21:00",
+   "opponent": "SL Benfica",
+   "home": "away",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "1:3"
   },
   {
    "id": "inter-2026-11-08",
@@ -121,7 +385,29 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 11",
-   "score": ""
+   "score": "2:0"
+  },
+  {
+   "id": "lech-2026-11-08",
+   "team": "lech",
+   "date": "2026-11-08",
+   "time": "20:15",
+   "opponent": "Zagłębie Lubin",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "2:2"
+  },
+  {
+   "id": "lech-2026-11-22",
+   "team": "lech",
+   "date": "2026-11-22",
+   "time": "14:45",
+   "opponent": "GKS Katowice",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "1:0"
   },
   {
    "id": "inter-2026-11-22",
@@ -132,7 +418,18 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 12",
-   "score": ""
+   "score": "4:4"
+  },
+  {
+   "id": "lech-2026-11-26",
+   "team": "lech",
+   "date": "2026-11-26",
+   "time": "18:45",
+   "opponent": "Royale Union SG",
+   "home": "away",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "2:2"
   },
   {
    "id": "inter-2026-11-29",
@@ -143,7 +440,29 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 13",
-   "score": ""
+   "score": "4:0"
+  },
+  {
+   "id": "lech-2026-11-29",
+   "team": "lech",
+   "date": "2026-11-29",
+   "time": "14:45",
+   "opponent": "Pogoń Szczecin",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "0:3"
+  },
+  {
+   "id": "lech-2026-12-05",
+   "team": "lech",
+   "date": "2026-12-05",
+   "time": "17:30",
+   "opponent": "Motor Lublin",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "2:2"
   },
   {
    "id": "inter-2026-12-06",
@@ -157,6 +476,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2026-12-10",
+   "team": "lech",
+   "date": "2026-12-10",
+   "time": "21:00",
+   "opponent": "Ferencvárosi TC",
+   "home": "home",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": "2:1"
+  },
+  {
    "id": "inter-2026-12-13",
    "team": "inter",
    "date": "2026-12-13",
@@ -166,6 +496,28 @@ window.TERMINARZ = {
    "comp": "Serie A",
    "round": "kolejka 15",
    "score": ""
+  },
+  {
+   "id": "lech-2026-12-13",
+   "team": "lech",
+   "date": "2026-12-13",
+   "time": "14:45",
+   "opponent": "Cracovia",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "4:1"
+  },
+  {
+   "id": "lech-2026-12-17",
+   "team": "lech",
+   "date": "2026-12-17",
+   "time": "20:00",
+   "opponent": "Wisła Płock",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "",
+   "score": "1:1"
   },
   {
    "id": "inter-2026-12-20",
@@ -223,6 +575,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-01-21",
+   "team": "lech",
+   "date": "2027-01-21",
+   "time": "21:00",
+   "opponent": "SCU Torreense",
+   "home": "home",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": ""
+  },
+  {
    "id": "inter-2027-01-24",
    "team": "inter",
    "date": "2027-01-24",
@@ -231,6 +594,28 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 21",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-01-28",
+   "team": "lech",
+   "date": "2027-01-28",
+   "time": "21:00",
+   "opponent": "OFI Crete F.C",
+   "home": "away",
+   "comp": "Liga Europy",
+   "round": "",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-01-30",
+   "team": "lech",
+   "date": "2027-01-30",
+   "time": "",
+   "opponent": "Wieczysta Kraków",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 19 · termin wstępny",
    "score": ""
   },
   {
@@ -245,6 +630,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-02-06",
+   "team": "lech",
+   "date": "2027-02-06",
+   "time": "",
+   "opponent": "Piast Gliwice",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 20 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-02-07",
    "team": "inter",
    "date": "2027-02-07",
@@ -253,6 +649,17 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 23",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-02-13",
+   "team": "lech",
+   "date": "2027-02-13",
+   "time": "",
+   "opponent": "Wisła Płock",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 21 · termin wstępny",
    "score": ""
   },
   {
@@ -267,6 +674,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-02-20",
+   "team": "lech",
+   "date": "2027-02-20",
+   "time": "",
+   "opponent": "Jagiellonia Białystok",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 22 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-02-21",
    "team": "inter",
    "date": "2027-02-21",
@@ -275,6 +693,17 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 25",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-02-27",
+   "team": "lech",
+   "date": "2027-02-27",
+   "time": "",
+   "opponent": "Widzew Łódź",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 23 · termin wstępny",
    "score": ""
   },
   {
@@ -289,6 +718,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-03-06",
+   "team": "lech",
+   "date": "2027-03-06",
+   "time": "",
+   "opponent": "Raków Częstochowa",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 24 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-03-07",
    "team": "inter",
    "date": "2027-03-07",
@@ -297,6 +737,17 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 27",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-03-13",
+   "team": "lech",
+   "date": "2027-03-13",
+   "time": "",
+   "opponent": "Górnik Zabrze",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 25 · termin wstępny",
    "score": ""
   },
   {
@@ -311,6 +762,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-03-20",
+   "team": "lech",
+   "date": "2027-03-20",
+   "time": "",
+   "opponent": "Radomiak Radom",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 26 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-03-21",
    "team": "inter",
    "date": "2027-03-21",
@@ -319,6 +781,17 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 29",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-04-03",
+   "team": "lech",
+   "date": "2027-04-03",
+   "time": "",
+   "opponent": "Śląsk Wrocław",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 27 · termin wstępny",
    "score": ""
   },
   {
@@ -333,6 +806,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-04-10",
+   "team": "lech",
+   "date": "2027-04-10",
+   "time": "",
+   "opponent": "Korona Kielce",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 28 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-04-11",
    "team": "inter",
    "date": "2027-04-11",
@@ -341,6 +825,17 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 31",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-04-17",
+   "team": "lech",
+   "date": "2027-04-17",
+   "time": "",
+   "opponent": "Legia Warszawa",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 29 · termin wstępny",
    "score": ""
   },
   {
@@ -355,6 +850,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-04-23",
+   "team": "lech",
+   "date": "2027-04-23",
+   "time": "",
+   "opponent": "Wisła Kraków",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 30 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-04-25",
    "team": "inter",
    "date": "2027-04-25",
@@ -363,6 +869,17 @@ window.TERMINARZ = {
    "home": "home",
    "comp": "Serie A",
    "round": "kolejka 33",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-05-01",
+   "team": "lech",
+   "date": "2027-05-01",
+   "time": "",
+   "opponent": "Zagłębie Lubin",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 31 · termin wstępny",
    "score": ""
   },
   {
@@ -377,6 +894,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-05-08",
+   "team": "lech",
+   "date": "2027-05-08",
+   "time": "",
+   "opponent": "GKS Katowice",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 32 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-05-09",
    "team": "inter",
    "date": "2027-05-09",
@@ -388,6 +916,17 @@ window.TERMINARZ = {
    "score": ""
   },
   {
+   "id": "lech-2027-05-15",
+   "team": "lech",
+   "date": "2027-05-15",
+   "time": "",
+   "opponent": "Pogoń Szczecin",
+   "home": "away",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 33 · termin wstępny",
+   "score": ""
+  },
+  {
    "id": "inter-2027-05-16",
    "team": "inter",
    "date": "2027-05-16",
@@ -396,6 +935,17 @@ window.TERMINARZ = {
    "home": "away",
    "comp": "Serie A",
    "round": "kolejka 36",
+   "score": ""
+  },
+  {
+   "id": "lech-2027-05-22",
+   "team": "lech",
+   "date": "2027-05-22",
+   "time": "",
+   "opponent": "Motor Lublin",
+   "home": "home",
+   "comp": "Ekstraklasa",
+   "round": "kolejka 34 · termin wstępny",
    "score": ""
   },
   {

@@ -1010,7 +1010,7 @@ VIEWS.kibic = () => {
   };
   return `
   <div class="page-head row"><div><h1>Kibic</h1><p>Kolejorz i Nerazzurri – terminy, odliczanie i forma.
-    ${window.TERMINARZ ? `<br><span class="small">Terminarz ${esc(window.TERMINARZ.season || '')} wczytany automatycznie · aktualizacja ${esc(String(window.TERMINARZ.updated || '').slice(0, 10))}${autoMatches().some((m) => m.team === 'lech') ? '' : ' · Lech: dodaj mecze ręcznie (+ mecz)'}</span>` : ''}</p></div>
+    ${window.TERMINARZ ? `<br><span class="small">Terminarz ${esc(window.TERMINARZ.season || '')} wczytany automatycznie · aktualizacja ${esc(String(window.TERMINARZ.updated || '').slice(0, 10))}${autoMatches().some((m) => m.team === 'lech') ? ' · źródła: lechpoznan.pl, openfootball' : ' · Lech: dodaj mecze ręcznie (+ mecz)'}</span>` : ''}</p></div>
     <span class="spacer"></span>
     <button type="button" class="btn btn--small" data-action="set-theme" data-theme="lech">Motyw Kolejorz</button>
     <button type="button" class="btn btn--small" data-action="set-theme" data-theme="inter">Motyw Nerazzurri</button></div>

@@ -6,7 +6,8 @@ Uruchomienie (z katalogu repozytorium):
 
 Źródła:
   * Inter – Serie A z otwartych danych openfootball (raw.githubusercontent.com),
-  * Lech  – Ekstraklasa z 90minut.pl (jeśli strona jest osiągalna).
+  * Lech  – wszystkie mecze z oficjalnej strony lechpoznan.pl (+ wstępne terminy wiosny
+            z pliku lech_wiosna_wstepny.json, dopóki klub nie poda dokładnych).
 Gdy któreś źródło nie odpowiada, zostają mecze tej drużyny z poprzedniej wersji pliku.
 """
 import json
@@ -47,6 +48,8 @@ def short_name(name: str) -> str:
 def fetch_inter(year: int) -> list:
     url = f"https://raw.githubusercontent.com/openfootball/football.json/master/{year}-{str(year + 1)[-2:]}/it.1.json"
     data = json.loads(get(url))
+    extra = json.loads((Path(__file__).resolve().parent / "wyniki_uzupelnienia.json").read_text(encoding="utf-8")).get("inter", {})
+    today = date.today().isoformat()
     out = []
     for m in data["matches"]:
         t1, t2 = m["team1"], m["team2"]
@@ -58,12 +61,15 @@ def fetch_inter(year: int) -> list:
         if ft:
             ours, theirs = (ft[0], ft[1]) if home else (ft[1], ft[0])
             score = f"{ours}:{theirs}"
+        opponent = short_name(t2 if home else t1)
+        if not score and m["date"] < today:
+            score = extra.get(opponent, "")
         out.append({
             "id": f"inter-{m['date']}",
             "team": "inter",
             "date": m["date"],
             "time": m.get("time", ""),
-            "opponent": short_name(t2 if home else t1),
+            "opponent": opponent,
             "home": "home" if home else "away",
             "comp": "Serie A",
             "round": m.get("round", "").replace("Matchday", "kolejka"),
@@ -72,11 +78,95 @@ def fetch_inter(year: int) -> list:
     return out
 
 
-# ---------------- Lech (90minut.pl) ----------------
+# ---------------- Lech (oficjalna strona klubu) ----------------
+
+HERE = Path(__file__).resolve().parent
+LECH_URL = "https://www.lechpoznan.pl/pierwsza-druzyna,61.html"
+# Rozgrywki rozpoznajemy po logo przy meczu (początek nazwy pliku obrazka).
+LECH_COMPS = {
+    "8b03d1": "Ekstraklasa",
+    "6733d3": "Liga Europy",
+    "fd4b73": "el. Ligi Mistrzów",
+    "34dc08": "Superpuchar Polski",
+}
+
+
+def next_matches(year: int, known_dates: set) -> list:
+    """Czyta blok „Następne mecze” ze strony Ekstraklasy na lechpoznan.pl."""
+    import html as htmllib
+    page = get("https://www.lechpoznan.pl/ekstraklasa,63.html").decode("utf-8", "replace")
+    page = re.sub(r"<script.*?</script>|<style.*?</style>", "", page, flags=re.S)
+    lines = [l.strip() for l in htmllib.unescape(re.sub(r"<[^>]+>", "\n", page)).split("\n") if l.strip()]
+    if "Następne mecze" not in lines:
+        return []
+    lines = lines[lines.index("Następne mecze") + 1:]
+    out = []
+    for i, line in enumerate(lines[:40]):
+        d = re.match(r"\w+ (\d\d)\.(\d\d) godz\.(\d\d:\d\d)", line)
+        if not d or i + 3 >= len(lines) or lines[i + 2] != "vs":
+            continue
+        t1 = lines[i + 1]
+        t2 = lines[i + 4] if lines[i + 3] == "|" else lines[i + 3]
+        month = int(d[2])
+        y = year + 1 if month < 7 else year
+        iso = f"{y}-{d[2]}-{d[1]}"
+        if iso in known_dates:
+            continue
+        home = "Lech" in t1
+        # Czwartek = puchary (w tym sezonie Liga Europy), pozostałe dni = liga.
+        weekday = date(y, month, int(d[1])).isoweekday()
+        out.append({
+            "id": f"lech-{iso}", "team": "lech", "date": iso, "time": d[3],
+            "opponent": t2 if home else t1, "home": "home" if home else "away",
+            "comp": "Liga Europy" if weekday == 4 else "Ekstraklasa", "round": "", "score": "",
+        })
+    return out
+
 
 def fetch_lech(year: int) -> list:
-    """Parsuje terminarz Lecha z 90minut.pl. Rzuca wyjątek, gdy się nie uda."""
-    raise NotImplementedError("Parser 90minut.pl dodawany po uzyskaniu dostępu do strony")
+    page = get(LECH_URL).decode("utf-8", "replace")
+    out = []
+    for item in re.findall(r'<div class="Item">(.*?)<div class="Beam">', page, flags=re.S):
+        d = re.search(r"<b>(\d\d) \| (\d\d) \| (\d{4})</b>\s*([\d:]*)", item)
+        teams = re.findall(r"<p>\s*<span>([^<]+)</span>\s*<span>(.*?)</span>\s*<span>([^<]+)</span>", item, flags=re.S)
+        if not d or not teams:
+            continue
+        logo = re.search(r"rth_0x21_([0-9a-f]{6})", item)
+        t1, score_html, t2 = (x.strip() for x in teams[0])
+        home = "Lech" in t1
+        sc = re.search(r"(\d+)<ins>:</ins>(\d+)", score_html)
+        score = ""
+        if sc:
+            a, b = int(sc[1]), int(sc[2])
+            score = f"{a}:{b}" if home else f"{b}:{a}"
+        iso = f"{d[3]}-{d[2]}-{d[1]}"
+        out.append({
+            "id": f"lech-{iso}", "team": "lech", "date": iso, "time": d[4],
+            "opponent": t2 if home else t1, "home": "home" if home else "away",
+            "comp": LECH_COMPS.get(logo[1] if logo else "", "Puchar Polski"),
+            "round": "", "score": score,
+        })
+    if not out:
+        raise ValueError("nie znaleziono meczów na stronie klubu")
+
+    # Sekcja „Następne mecze” bywa dłuższa niż lista sezonu – dopisujemy brakujące.
+    try:
+        out += next_matches(year, {m["date"] for m in out})
+    except Exception as err:
+        print(f"lech: pominięto „Następne mecze” ({err})")
+
+    # Wiosna: wstępne terminy kolejek, dopóki klub nie poda dokładnych.
+    spring = json.loads((HERE / "lech_wiosna_wstepny.json").read_text(encoding="utf-8"))
+    known = {(m["opponent"], m["home"]) for m in out if m["comp"] == "Ekstraklasa" and m["date"] >= f"{year + 1}-01-01"}
+    for iso, opp, where, rnd in spring["matches"]:
+        if (opp, where) in known:
+            continue
+        out.append({
+            "id": f"lech-{iso}", "team": "lech", "date": iso, "time": "",
+            "opponent": opp, "home": where, "comp": "Ekstraklasa",
+            "round": f"kolejka {rnd} · termin wstępny", "score": "",
+        })
+    return out
 
 
 def main() -> int:

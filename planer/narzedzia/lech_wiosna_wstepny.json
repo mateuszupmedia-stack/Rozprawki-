@@ -1,0 +1,21 @@
+{
+ "_opis": "Wstępne terminy kolejek Ekstraklasy wiosną 2027 (weekend kolejki, bez godzin). Źródło: zestawienia terminarza z wyszukiwania (m.in. meczeonline.com.pl, kkslech.com). Gdy klub poda dokładny termin na lechpoznan.pl, skrypt użyje oficjalnych danych.",
+ "matches": [
+  ["2027-01-30", "Wieczysta Kraków", "home", 19],
+  ["2027-02-06", "Piast Gliwice", "away", 20],
+  ["2027-02-13", "Wisła Płock", "home", 21],
+  ["2027-02-20", "Jagiellonia Białystok", "away", 22],
+  ["2027-02-27", "Widzew Łódź", "home", 23],
+  ["2027-03-06", "Raków Częstochowa", "away", 24],
+  ["2027-03-13", "Górnik Zabrze", "home", 25],
+  ["2027-03-20", "Radomiak Radom", "away", 26],
+  ["2027-04-03", "Śląsk Wrocław", "home", 27],
+  ["2027-04-10", "Korona Kielce", "away", 28],
+  ["2027-04-17", "Legia Warszawa", "home", 29],
+  ["2027-04-23", "Wisła Kraków", "away", 30],
+  ["2027-05-01", "Zagłębie Lubin", "away", 31],
+  ["2027-05-08", "GKS Katowice", "home", 32],
+  ["2027-05-15", "Pogoń Szczecin", "away", 33],
+  ["2027-05-22", "Motor Lublin", "home", 34]
+ ]
+}

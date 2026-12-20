@@ -734,3 +734,9 @@ a.btn { color: inherit; text-decoration: none; }
 [data-skin="kawa"] .levels span { background: #f6eee3; }
 [data-skin="kawa"] .habit.is-done { background: linear-gradient(160deg, #ead7c2, #f6eee3); }
 [data-skin="kawa"] .modal::backdrop { background: rgba(58, 42, 31, .45); }
+
+/* Forma na kartach klubów – pełne kolory dla kontrastu */
+.club-card .pill { font-weight: 600; }
+.club-card .pill--ok { background: #8fd6a8; color: #0d2a18; }
+.club-card .pill--warn { background: #f3d27a; color: #3a2a06; }
+.club-card .pill--bad { background: #ff9a9a; color: #3a0d0d; }
