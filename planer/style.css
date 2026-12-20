@@ -24,6 +24,26 @@
   --sky-low: #f6c69a;
 }
 
+/* Kawa z mlekiem – beże i brązy (domyślny) */
+[data-skin="kawa"] {
+  --bg: #f1e8dc;
+  --panel: #e8dccb;
+  --card: #fbf6ef;
+  --card-2: #fffaf4;
+  --line: rgba(74, 52, 36, .12);
+  --text: #3a2a1f;
+  --muted: #84705f;
+  --accent: #8b5e3c;
+  --accent-ink: #fffaf4;
+  --accent-soft: rgba(139, 94, 60, .13);
+  --ok: #5e8a57;
+  --warn: #b07a22;
+  --bad: #b0473a;
+  --glow: rgba(139, 94, 60, .3);
+  --field: #fffdf9;
+  --sh: 0 1px 2px rgba(74, 52, 36, .06), 0 6px 20px rgba(74, 52, 36, .06);
+}
+
 [data-skin="lech"] {
   --bg: #0b1733;
   --panel: #0f1f44;
@@ -192,6 +212,7 @@ svg { width: 1em; height: 1em; }
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 18px;
+  box-shadow: var(--sh, none);
 }
 .card h2 { font-size: 22px; }
 .card__head {
@@ -319,7 +340,7 @@ a.btn { color: inherit; text-decoration: none; }
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(0, 0, 0, .2);
+  background: var(--field, rgba(0, 0, 0, .2));
 }
 .field textarea { min-height: 90px; resize: vertical; }
 .field input:focus,
@@ -337,7 +358,7 @@ a.btn { color: inherit; text-decoration: none; }
   width: 38px; height: 38px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, .2);
+  background: var(--field, rgba(0, 0, 0, .2));
   color: var(--muted);
 }
 .icon-pick button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
@@ -401,11 +422,14 @@ a.btn { color: inherit; text-decoration: none; }
   border: 1px solid var(--line);
 }
 .hero__scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero { color: #fff; }
+.hero--light { color: #3a2a1f; }
+.hero--light .hero__text { text-shadow: 0 1px 10px rgba(255, 255, 255, .4); }
 .hero__text { position: relative; padding: 22px 24px; max-width: 70%; text-shadow: 0 1px 12px rgba(0, 0, 0, .25); }
 .hero__text h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.05; }
 .hero__text p { margin: 6px 0 0; font-size: 14px; opacity: .9; }
 .hero__stats { position: absolute; top: 18px; right: 18px; display: flex; gap: 8px; }
-.hero__stats .pill { background: rgba(20, 10, 35, .35); backdrop-filter: blur(6px); }
+.hero__stats .pill { background: rgba(20, 10, 35, .35); color: #fff; backdrop-filter: blur(6px); }
 
 .balloon { animation: float 9s ease-in-out infinite; transform-box: fill-box; }
 @keyframes float { 50% { transform: translate(-14px, -8px); } }
@@ -509,7 +533,7 @@ a.btn { color: inherit; text-decoration: none; }
 }
 .ev--lesson { background: rgba(143, 214, 168, .18); }
 .ev--lech { background: rgba(93, 155, 255, .25); }
-.ev--inter { background: rgba(20, 20, 30, .7); box-shadow: inset 3px 0 0 #2f8fe0; }
+.ev--inter { background: #1b1e26; color: #fff; box-shadow: inset 3px 0 0 #2f8fe0; }
 .ev--school { background: rgba(246, 196, 83, .2); }
 .ev--goal { background: rgba(244, 163, 181, .2); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -532,7 +556,7 @@ a.btn { color: inherit; text-decoration: none; }
 .ms-editor { display: grid; gap: 6px; margin-bottom: 14px; }
 .ms-editor__row { display: flex; gap: 8px; align-items: center; }
 .ms-editor__row span { width: 20px; color: var(--muted); font-size: 13px; }
-.ms-editor__row input { flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, .2); }
+.ms-editor__row input { flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--field, rgba(0, 0, 0, .2)); }
 
 /* =========================================================
    KOREPETYCJE / SZKOŁA / MECZE
@@ -579,7 +603,7 @@ a.btn { color: inherit; text-decoration: none; }
   min-height: 160px;
   padding: 20px;
   border-radius: 18px;
-  background: rgba(0, 0, 0, .2);
+  background: var(--field, rgba(0, 0, 0, .2));
   border: 1px solid var(--line);
   text-align: center;
 }
@@ -604,7 +628,7 @@ a.btn { color: inherit; text-decoration: none; }
   width: 48px; height: 48px;
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, .2);
+  background: var(--field, rgba(0, 0, 0, .2));
   font-size: 24px;
 }
 .moods button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.06); }
@@ -702,3 +726,11 @@ a.btn { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Jasny motyw: karty nawyków i wpisy na lekko przyciemnionym tle */
+[data-skin="kawa"] .habit,
+[data-skin="kawa"] .list-item,
+[data-skin="kawa"] .entry,
+[data-skin="kawa"] .levels span { background: #f6eee3; }
+[data-skin="kawa"] .habit.is-done { background: linear-gradient(160deg, #ead7c2, #f6eee3); }
+[data-skin="kawa"] .modal::backdrop { background: rgba(58, 42, 31, .45); }

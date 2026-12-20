@@ -54,7 +54,8 @@ function defaultState() {
   const year = new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0);
   return {
     name: 'Kinga',
-    theme: 'ogrod',
+    theme: 'kawa',
+    skinV2: true,
     xp: 0,
     xpLog: {},
     waterGoal: 8,
@@ -104,7 +105,10 @@ function loadState() {
 /** Uzupełnia brakujące pola (np. po aktualizacji aplikacji). */
 function mergeState(saved) {
   const base = defaultState();
-  return { ...base, ...saved, italian: { ...base.italian, ...(saved.italian || {}) } };
+  const merged = { ...base, ...saved, italian: { ...base.italian, ...(saved.italian || {}) } };
+  // Jednorazowo: nowy domyślny motyw „Kawa z mlekiem” (beże i brązy).
+  if (!saved.skinV2) { merged.theme = 'kawa'; merged.skinV2 = true; }
+  return merged;
 }
 
 let state = loadState();
@@ -292,7 +296,7 @@ function eventsOn(k) {
       }
     });
   }
-  state.matches.filter((m) => m.date === k).forEach((m) => {
+  allMatches().filter((m) => m.date === k).forEach((m) => {
     events.push({ cls: m.team === 'lech' ? 'ev--lech' : 'ev--inter', time: m.time, label: matchTitle(m), sub: m.comp });
   });
   state.school.filter((t) => t.deadline === k && !t.done).forEach((t) => {
@@ -321,10 +325,22 @@ function matchResult(m) {
   return a > b ? 'W' : a < b ? 'P' : 'R';
 }
 
+/* Mecze: z automatycznego terminarza (terminarz.js) + dodane ręcznie. */
+function autoMatches() {
+  const t = window.TERMINARZ;
+  if (!t || !Array.isArray(t.matches)) return [];
+  const scores = state.autoScores || {};
+  return t.matches
+    .filter((m) => m && (m.team === 'lech' || m.team === 'inter') && /^\d{4}-\d{2}-\d{2}$/.test(m.date))
+    .filter((m) => !state.matches.some((x) => x.team === m.team && x.date === m.date))
+    .map((m) => ({ ...m, auto: true, score: scores[m.id] || m.score || '' }));
+}
+const allMatches = () => [...state.matches, ...autoMatches()];
+
 function nextMatch(team) {
   const now = new Date();
-  return state.matches
-    .filter((m) => (!team || m.team === team) && !m.score && new Date(`${m.date}T${m.time || '23:59'}`) >= addDays(now, -0.1))
+  return allMatches()
+    .filter((m) => (!team || m.team === team) && !m.score && new Date(`${m.date}T${m.time || '23:59'}`) >= new Date(now.getTime() - 3 * 3600000))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
 }
 
@@ -408,12 +424,20 @@ function heroSceneSVG() {
     day: ['#5f9de4', '#a5caf2', '#e6f2ff'],
     evening: ['#5b4a8f', '#d9879a', '#f6c69a'],
   };
+  const warm = state.theme === 'kawa';
+  if (warm) {
+    skies.night = ['#21160f', '#3d2a1d', '#5e4330'];
+    skies.morning = ['#e3cdb2', '#f0dcc5', '#faeedf'];
+    skies.day = ['#d6bc9a', '#e9d4b8', '#f8eddd'];
+    skies.evening = ['#7a4f35', '#c48a5c', '#efc89c'];
+  }
   const [s1, s2, s3] = skies[tod];
   const night = tod === 'night';
-  const hillBack = night ? '#2c2b52' : tod === 'evening' ? '#8a7aa6' : '#8db59a';
-  const hillMid = night ? '#22304a' : tod === 'evening' ? '#5f6f86' : '#6f9e7e';
-  const ground = night ? '#1b2a33' : tod === 'evening' ? '#3f5a4d' : '#5b8a63';
-  const lake = night ? '#3a3f78' : tod === 'evening' ? '#c99ab1' : '#9cc9ec';
+  const pick = (n, e, d) => (night ? n : tod === 'evening' ? e : d);
+  const hillBack = warm ? pick('#3a2a1e', '#a57c5c', '#c2a27f') : pick('#2c2b52', '#8a7aa6', '#8db59a');
+  const hillMid = warm ? pick('#2e2118', '#8a6447', '#a8845f') : pick('#22304a', '#5f6f86', '#6f9e7e');
+  const ground = warm ? pick('#241a12', '#6b4c35', '#86684a') : pick('#1b2a33', '#3f5a4d', '#5b8a63');
+  const lake = warm ? pick('#4a3a30', '#d8b08c', '#e6d3bb') : pick('#3a3f78', '#c99ab1', '#9cc9ec');
   const sunX = tod === 'morning' ? 180 : tod === 'day' ? 520 : 860;
   const sunY = tod === 'day' ? 60 : 120;
 
@@ -496,15 +520,15 @@ function waterGlassSVG(count, goal) {
   const top = 140 - ratio * 112; // poziom wody
   return `<svg class="water__glass" viewBox="0 0 120 150" role="img" aria-label="Wypito ${count} z ${goal} szklanek">
     <defs><clipPath id="glass-clip"><path d="M18 18 L28 142 H92 L102 18 Z"/></clipPath></defs>
-    <path d="M18 18 L28 142 H92 L102 18 Z" fill="rgba(255,255,255,.06)"/>
+    <path d="M18 18 L28 142 H92 L102 18 Z" fill="var(--accent-soft)"/>
     <g clip-path="url(#glass-clip)">
       <g class="water__wave" style="transform:translateY(${top}px)">
         <path d="M0 6 Q15 0 30 6 T60 6 T90 6 T120 6 V160 H0 Z" fill="#7cc6f2" opacity=".85"/>
         <path d="M0 10 Q15 4 30 10 T60 10 T90 10 T120 10 V160 H0 Z" fill="#5aa9e0" opacity=".9"/>
       </g>
     </g>
-    <path d="M18 18 L28 142 H92 L102 18" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M30 30 L37 128" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+    <path d="M18 18 L28 142 H92 L102 18" fill="none" stroke="var(--muted)" stroke-opacity=".7" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M30 30 L37 128" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
 }
 
@@ -571,7 +595,7 @@ VIEWS.dzis = () => {
   const total = state.habits.length;
   const streak = dayStreak();
   const xpToday = state.xpLog[k] || 0;
-  const todayMatch = state.matches.find((m) => m.date === k && !m.score);
+  const todayMatch = allMatches().find((m) => m.date === k && !m.score);
 
   // Tydzień: kropki od poniedziałku do niedzieli
   const monday = addDays(now, -(weekdayOf(now) - 1));
@@ -600,7 +624,7 @@ VIEWS.dzis = () => {
   return `
   <div class="today">
     <div class="today__main">
-      <section class="hero" aria-label="Powitanie">
+      <section class="hero ${['morning', 'day'].includes(timeOfDay()) ? 'hero--light' : ''}" aria-label="Powitanie">
         ${heroSceneSVG()}
         <div class="hero__stats">
           <span class="pill" title="Dni z rzędu z co najmniej jednym nawykiem">${icon('flame')} ${streak} ${plural(streak, 'dzień', 'dni', 'dni')}</span>
@@ -955,7 +979,7 @@ VIEWS.kibic = () => {
   const club = (team) => {
     const t = TEAMS[team];
     const next = nextMatch(team);
-    const played = state.matches.filter((m) => m.team === team && m.score).sort((a, b) => b.date.localeCompare(a.date));
+    const played = allMatches().filter((m) => m.team === team && m.score).sort((a, b) => b.date.localeCompare(a.date));
     const form = played.slice(0, 5).map((m) => {
       const r = matchResult(m);
       return `<span class="pill ${r === 'W' ? 'pill--ok' : r === 'P' ? 'pill--bad' : 'pill--warn'}" title="${esc(matchTitle(m))} ${esc(m.score)}">${r}</span>`;
@@ -970,19 +994,23 @@ VIEWS.kibic = () => {
       ${form ? `<div class="row" style="margin-top:12px"><span class="muted small">Forma:</span>${form}</div>` : ''}
     </section>`;
   };
-  const all = [...state.matches].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const upcoming = all.filter((m) => !m.score);
-  const past = all.filter((m) => m.score).reverse();
+  const all = allMatches().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const k = todayKey();
+  const upcoming = all.filter((m) => !m.score && m.date >= k);
+  const past = all.filter((m) => m.score || m.date < k).reverse();
   const row = (m) => {
     const r = matchResult(m);
     return `<li class="list-item"><span class="pill ${m.team === 'lech' ? 'ev--lech' : 'ev--inter'}">${m.team === 'lech' ? 'Lech' : 'Inter'}</span>
       <div class="list-item__main"><div class="list-item__title">${esc(matchTitle(m))}</div>
-      <div class="list-item__meta">${fmtShort(m.date)}${m.time ? ' ' + esc(m.time) : ''} · ${esc(m.comp || '')} · ${m.home === 'away' ? 'wyjazd' : 'u siebie'}</div></div>
+      <div class="list-item__meta">${fmtShort(m.date)}${m.time ? ' ' + esc(m.time) : m.auto && !m.score ? ' · godz. do ustalenia' : ''} · ${esc(m.comp || '')}${m.round ? ' ' + esc(m.round) : ''} · ${m.home === 'away' ? 'wyjazd' : 'u siebie'}</div></div>
       ${m.score ? `<span class="score">${esc(m.score)}</span><span class="pill ${r === 'W' ? 'pill--ok' : r === 'P' ? 'pill--bad' : 'pill--warn'}">${r === 'W' ? 'wygrana' : r === 'P' ? 'porażka' : 'remis'}</span>` : ''}
-      <button type="button" class="btn btn--small" data-action="edit-match" data-id="${m.id}">${m.score ? 'Edytuj' : 'Wynik'}</button></li>`;
+      ${m.auto
+        ? (m.date <= k ? `<button type="button" class="btn btn--small" data-action="auto-score" data-id="${esc(m.id)}">${m.score ? 'Popraw' : 'Wynik'}</button>` : '')
+        : `<button type="button" class="btn btn--small" data-action="edit-match" data-id="${m.id}">${m.score ? 'Edytuj' : 'Wynik'}</button>`}</li>`;
   };
   return `
-  <div class="page-head row"><div><h1>Kibic</h1><p>Kolejorz i Nerazzurri – terminy, odliczanie i forma.</p></div>
+  <div class="page-head row"><div><h1>Kibic</h1><p>Kolejorz i Nerazzurri – terminy, odliczanie i forma.
+    ${window.TERMINARZ ? `<br><span class="small">Terminarz ${esc(window.TERMINARZ.season || '')} wczytany automatycznie · aktualizacja ${esc(String(window.TERMINARZ.updated || '').slice(0, 10))}${autoMatches().some((m) => m.team === 'lech') ? '' : ' · Lech: dodaj mecze ręcznie (+ mecz)'}</span>` : ''}</p></div>
     <span class="spacer"></span>
     <button type="button" class="btn btn--small" data-action="set-theme" data-theme="lech">Motyw Kolejorz</button>
     <button type="button" class="btn btn--small" data-action="set-theme" data-theme="inter">Motyw Nerazzurri</button></div>
@@ -1117,6 +1145,7 @@ VIEWS.ustawienia = () => `
       <label class="field"><span>Imię (do powitania)</span><input id="set-name" value="${esc(state.name)}" placeholder="np. Kinga"></label>
       <label class="field"><span>Motyw</span>
         <select id="set-theme">
+          <option value="kawa" ${state.theme === 'kawa' ? 'selected' : ''}>Kawa z mlekiem (beże i brązy)</option>
           <option value="ogrod" ${state.theme === 'ogrod' ? 'selected' : ''}>Ogród o zmierzchu (fiolet)</option>
           <option value="lech" ${state.theme === 'lech' ? 'selected' : ''}>Kolejorz (niebiesko-biały)</option>
           <option value="inter" ${state.theme === 'inter' ? 'selected' : ''}>Nerazzurri (czarno-niebieski)</option>
@@ -1542,6 +1571,19 @@ const ACTIONS = {
     if (!armed(el, 'Na pewno?')) return;
     state.matches = state.matches.filter((m) => m.id !== d.id); modal.close(); commit();
   },
+  'auto-score': (d) => {
+    const m = autoMatches().find((x) => x.id === d.id);
+    if (!m) return;
+    openModal(`<h2>${esc(matchTitle(m))}</h2><p class="lead">${esc(m.comp)} · ${fmtShort(m.date)}</p>
+      <label class="field"><span>Wynik (nasi : rywal)</span><input name="score" value="${esc(m.score)}" placeholder="np. 2:1"></label>
+      ${modalActions('Zapisz')}`,
+    (fd) => {
+      const score = fd.get('score').replace(/\s/g, '').replace('-', ':');
+      if (score && !/^\d+:\d+$/.test(score)) { toast('Wynik wpisz jako np. 2:1'); return false; }
+      state.autoScores = { ...(state.autoScores || {}), [m.id]: score };
+      commit();
+    });
+  },
   'set-theme': (d) => { state.theme = d.theme; commit(); toast(d.theme === 'lech' ? 'Kolejorz! 💙🤍' : 'Forza Inter! 🖤💙'); },
 
   'cal-move': (d) => { calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + Number(d.delta), 1); render(); },
@@ -1694,7 +1736,7 @@ function welcome() {
     <p class="lead">To Twój ogród: każdy odhaczony nawyk to kwiat, który zakwita. Jak masz na imię?</p>
     <label class="field"><span>Imię</span><input name="name" placeholder="np. Kinga" required></label>
     <label class="field"><span>Motyw</span><select name="theme">
-      <option value="ogrod">Ogród o zmierzchu</option><option value="lech">Kolejorz</option><option value="inter">Nerazzurri</option></select></label>
+      <option value="kawa">Kawa z mlekiem</option><option value="ogrod">Ogród o zmierzchu</option><option value="lech">Kolejorz</option><option value="inter">Nerazzurri</option></select></label>
     <div class="modal__actions"><button type="submit" class="btn btn--primary">Zaczynamy</button></div>`,
   (fd) => {
     const name = fd.get('name').trim();

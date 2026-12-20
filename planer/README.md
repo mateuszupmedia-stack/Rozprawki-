@@ -25,3 +25,17 @@ Osobisty planer w stylu „ogrodu nawyków”: każdy odhaczony nawyk to kwiat, 
 Dane zapisują się w przeglądarce (localStorage). Kopię zapasową zrobisz w **Ustawienia → Pobierz kopię**.
 
 Terminów meczów aplikacja nie pobiera sama – wpisuje się je ręcznie z terminarza.
+
+## Terminarz meczów
+
+Plik `terminarz.js` jest generowany skryptem:
+
+```bash
+python3 planer/narzedzia/aktualizuj_terminarz.py
+```
+
+- **Inter** – Serie A z otwartych danych [openfootball](https://github.com/openfootball/football.json).
+- **Lech** – parser 90minut.pl do dodania (strona była niedostępna z sesji). Do tego czasu mecze Lecha dodaje się w aplikacji przyciskiem „+ mecz”.
+
+Strona na claude.ai nie może sama pobierać danych z internetu, dlatego terminarz jest dołączony jako plik i odświeżany skryptem.
+Wyniki, których brakuje w danych, można wpisać w zakładce Kibic („Wynik”).
